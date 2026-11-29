@@ -1,0 +1,878 @@
+{
+ "regions": [
+  {
+   "id": 1,
+   "name": "双创大厦",
+   "level": 1,
+   "parent_id": null
+  },
+  {
+   "id": 2,
+   "name": "双创大厦-1楼",
+   "level": 2,
+   "parent_id": 1
+  },
+  {
+   "id": 3,
+   "name": "双创大厦-1楼-大厅",
+   "level": 3,
+   "parent_id": 2
+  },
+  {
+   "id": 4,
+   "name": "双创大厦-1楼-服务台",
+   "level": 3,
+   "parent_id": 2
+  },
+  {
+   "id": 5,
+   "name": "双创大厦-5楼",
+   "level": 2,
+   "parent_id": 1
+  },
+  {
+   "id": 6,
+   "name": "双创大厦-5楼-办公区",
+   "level": 3,
+   "parent_id": 5
+  },
+  {
+   "id": 7,
+   "name": "双创大厦-8楼",
+   "level": 2,
+   "parent_id": 1
+  },
+  {
+   "id": 8,
+   "name": "双创大厦-8楼-路演厅",
+   "level": 3,
+   "parent_id": 7
+  },
+  {
+   "id": 9,
+   "name": "双创大厦-12楼",
+   "level": 2,
+   "parent_id": 1
+  },
+  {
+   "id": 10,
+   "name": "双创大厦-12楼-孵化区",
+   "level": 3,
+   "parent_id": 9
+  },
+  {
+   "id": 11,
+   "name": "双创大厦-17楼",
+   "level": 2,
+   "parent_id": 1
+  },
+  {
+   "id": 12,
+   "name": "双创大厦-17楼-观景平台",
+   "level": 3,
+   "parent_id": 11
+  },
+  {
+   "id": 13,
+   "name": "图文信息中心",
+   "level": 1,
+   "parent_id": null
+  },
+  {
+   "id": 14,
+   "name": "图文信息中心-1楼",
+   "level": 2,
+   "parent_id": 13
+  },
+  {
+   "id": 15,
+   "name": "图文信息中心-1楼-自助还书区",
+   "level": 3,
+   "parent_id": 14
+  },
+  {
+   "id": 16,
+   "name": "图文信息中心-1楼-休闲阅读区",
+   "level": 3,
+   "parent_id": 14
+  },
+  {
+   "id": 17,
+   "name": "图文信息中心-2楼",
+   "level": 2,
+   "parent_id": 13
+  },
+  {
+   "id": 18,
+   "name": "图文信息中心-2楼-期刊阅览室",
+   "level": 3,
+   "parent_id": 17
+  },
+  {
+   "id": 19,
+   "name": "图文信息中心-3楼",
+   "level": 2,
+   "parent_id": 13
+  },
+  {
+   "id": 20,
+   "name": "图文信息中心-3楼-电子阅览室",
+   "level": 3,
+   "parent_id": 19
+  },
+  {
+   "id": 21,
+   "name": "图文信息中心-4楼",
+   "level": 2,
+   "parent_id": 13
+  },
+  {
+   "id": 22,
+   "name": "图文信息中心-4楼-讨论自习室",
+   "level": 3,
+   "parent_id": 21
+  },
+  {
+   "id": 23,
+   "name": "教学楼A栋",
+   "level": 1,
+   "parent_id": null
+  },
+  {
+   "id": 24,
+   "name": "教学楼A栋-1楼",
+   "level": 2,
+   "parent_id": 23
+  },
+  {
+   "id": 25,
+   "name": "教学楼A栋-1楼-101教室",
+   "level": 3,
+   "parent_id": 24
+  },
+  {
+   "id": 26,
+   "name": "教学楼A栋-1楼-102教室",
+   "level": 3,
+   "parent_id": 24
+  },
+  {
+   "id": 27,
+   "name": "教学楼A栋-1楼-103教室",
+   "level": 3,
+   "parent_id": 24
+  },
+  {
+   "id": 28,
+   "name": "教学楼A栋-1楼-104教室",
+   "level": 3,
+   "parent_id": 24
+  },
+  {
+   "id": 29,
+   "name": "教学楼A栋-1楼-105教室",
+   "level": 3,
+   "parent_id": 24
+  },
+  {
+   "id": 30,
+   "name": "教学楼A栋-1楼-106教室",
+   "level": 3,
+   "parent_id": 24
+  },
+  {
+   "id": 31,
+   "name": "教学楼A栋-1楼-107教室",
+   "level": 3,
+   "parent_id": 24
+  },
+  {
+   "id": 32,
+   "name": "教学楼A栋-1楼-108教室",
+   "level": 3,
+   "parent_id": 24
+  },
+  {
+   "id": 33,
+   "name": "教学楼A栋-2楼",
+   "level": 2,
+   "parent_id": 23
+  },
+  {
+   "id": 34,
+   "name": "教学楼A栋-2楼-201教室",
+   "level": 3,
+   "parent_id": 33
+  },
+  {
+   "id": 35,
+   "name": "教学楼A栋-2楼-202教室",
+   "level": 3,
+   "parent_id": 33
+  },
+  {
+   "id": 36,
+   "name": "教学楼A栋-3楼",
+   "level": 2,
+   "parent_id": 23
+  },
+  {
+   "id": 37,
+   "name": "教学楼A栋-3楼-301教室",
+   "level": 3,
+   "parent_id": 36
+  },
+  {
+   "id": 38,
+   "name": "教学楼A栋-3楼-302教室",
+   "level": 3,
+   "parent_id": 36
+  },
+  {
+   "id": 39,
+   "name": "教学楼A栋-4楼",
+   "level": 2,
+   "parent_id": 23
+  },
+  {
+   "id": 40,
+   "name": "教学楼A栋-4楼-401教室",
+   "level": 3,
+   "parent_id": 39
+  },
+  {
+   "id": 41,
+   "name": "教学楼A栋-4楼-402教室",
+   "level": 3,
+   "parent_id": 39
+  },
+  {
+   "id": 42,
+   "name": "教学楼A栋-5楼",
+   "level": 2,
+   "parent_id": 23
+  },
+  {
+   "id": 43,
+   "name": "教学楼A栋-5楼-501教室",
+   "level": 3,
+   "parent_id": 42
+  },
+  {
+   "id": 44,
+   "name": "教学楼A栋-5楼-502教室",
+   "level": 3,
+   "parent_id": 42
+  },
+  {
+   "id": 45,
+   "name": "教学楼A栋-6楼",
+   "level": 2,
+   "parent_id": 23
+  },
+  {
+   "id": 46,
+   "name": "教学楼A栋-6楼-601教室",
+   "level": 3,
+   "parent_id": 45
+  },
+  {
+   "id": 47,
+   "name": "教学楼A栋-6楼-602教室",
+   "level": 3,
+   "parent_id": 45
+  },
+  {
+   "id": 48,
+   "name": "教学楼B栋",
+   "level": 1,
+   "parent_id": null
+  },
+  {
+   "id": 49,
+   "name": "教学楼B栋-1楼",
+   "level": 2,
+   "parent_id": 48
+  },
+  {
+   "id": 50,
+   "name": "教学楼B栋-1楼-101教室",
+   "level": 3,
+   "parent_id": 49
+  },
+  {
+   "id": 51,
+   "name": "教学楼B栋-1楼-102教室",
+   "level": 3,
+   "parent_id": 49
+  },
+  {
+   "id": 52,
+   "name": "教学楼B栋-1楼-103教室",
+   "level": 3,
+   "parent_id": 49
+  },
+  {
+   "id": 53,
+   "name": "教学楼B栋-1楼-104教室",
+   "level": 3,
+   "parent_id": 49
+  },
+  {
+   "id": 54,
+   "name": "教学楼B栋-1楼-105教室",
+   "level": 3,
+   "parent_id": 49
+  },
+  {
+   "id": 55,
+   "name": "教学楼B栋-1楼-106教室",
+   "level": 3,
+   "parent_id": 49
+  },
+  {
+   "id": 56,
+   "name": "教学楼B栋-2楼",
+   "level": 2,
+   "parent_id": 48
+  },
+  {
+   "id": 57,
+   "name": "教学楼B栋-2楼-201教室",
+   "level": 3,
+   "parent_id": 56
+  },
+  {
+   "id": 58,
+   "name": "教学楼B栋-2楼-202教室",
+   "level": 3,
+   "parent_id": 56
+  },
+  {
+   "id": 59,
+   "name": "教学楼B栋-3楼",
+   "level": 2,
+   "parent_id": 48
+  },
+  {
+   "id": 60,
+   "name": "教学楼B栋-3楼-301教室",
+   "level": 3,
+   "parent_id": 59
+  },
+  {
+   "id": 61,
+   "name": "教学楼B栋-3楼-302教室",
+   "level": 3,
+   "parent_id": 59
+  },
+  {
+   "id": 62,
+   "name": "教学楼B栋-4楼",
+   "level": 2,
+   "parent_id": 48
+  },
+  {
+   "id": 63,
+   "name": "教学楼B栋-4楼-401教室",
+   "level": 3,
+   "parent_id": 62
+  },
+  {
+   "id": 64,
+   "name": "教学楼B栋-4楼-402教室",
+   "level": 3,
+   "parent_id": 62
+  },
+  {
+   "id": 65,
+   "name": "教学楼B栋-5楼",
+   "level": 2,
+   "parent_id": 48
+  },
+  {
+   "id": 66,
+   "name": "教学楼B栋-5楼-501教室",
+   "level": 3,
+   "parent_id": 65
+  },
+  {
+   "id": 67,
+   "name": "教学楼B栋-5楼-502教室",
+   "level": 3,
+   "parent_id": 65
+  },
+  {
+   "id": 68,
+   "name": "教学楼B栋-6楼",
+   "level": 2,
+   "parent_id": 48
+  },
+  {
+   "id": 69,
+   "name": "教学楼B栋-6楼-601教室",
+   "level": 3,
+   "parent_id": 68
+  },
+  {
+   "id": 70,
+   "name": "教学楼B栋-6楼-602教室",
+   "level": 3,
+   "parent_id": 68
+  },
+  {
+   "id": 71,
+   "name": "教学楼C栋",
+   "level": 1,
+   "parent_id": null
+  },
+  {
+   "id": 72,
+   "name": "教学楼C栋-1楼",
+   "level": 2,
+   "parent_id": 71
+  },
+  {
+   "id": 73,
+   "name": "教学楼C栋-1楼-101教室",
+   "level": 3,
+   "parent_id": 72
+  },
+  {
+   "id": 74,
+   "name": "教学楼C栋-1楼-102教室",
+   "level": 3,
+   "parent_id": 72
+  },
+  {
+   "id": 75,
+   "name": "教学楼C栋-1楼-103教室",
+   "level": 3,
+   "parent_id": 72
+  },
+  {
+   "id": 76,
+   "name": "教学楼C栋-1楼-104教室",
+   "level": 3,
+   "parent_id": 72
+  },
+  {
+   "id": 77,
+   "name": "教学楼C栋-1楼-105教室",
+   "level": 3,
+   "parent_id": 72
+  },
+  {
+   "id": 78,
+   "name": "教学楼C栋-1楼-106教室",
+   "level": 3,
+   "parent_id": 72
+  },
+  {
+   "id": 79,
+   "name": "教学楼C栋-1楼-107教室",
+   "level": 3,
+   "parent_id": 72
+  },
+  {
+   "id": 80,
+   "name": "教学楼C栋-1楼-108教室",
+   "level": 3,
+   "parent_id": 72
+  },
+  {
+   "id": 81,
+   "name": "教学楼C栋-2楼",
+   "level": 2,
+   "parent_id": 71
+  },
+  {
+   "id": 82,
+   "name": "教学楼C栋-2楼-201教室",
+   "level": 3,
+   "parent_id": 81
+  },
+  {
+   "id": 83,
+   "name": "教学楼C栋-2楼-202教室",
+   "level": 3,
+   "parent_id": 81
+  },
+  {
+   "id": 84,
+   "name": "教学楼C栋-3楼",
+   "level": 2,
+   "parent_id": 71
+  },
+  {
+   "id": 85,
+   "name": "教学楼C栋-3楼-301教室",
+   "level": 3,
+   "parent_id": 84
+  },
+  {
+   "id": 86,
+   "name": "教学楼C栋-3楼-302教室",
+   "level": 3,
+   "parent_id": 84
+  },
+  {
+   "id": 87,
+   "name": "教学楼C栋-4楼",
+   "level": 2,
+   "parent_id": 71
+  },
+  {
+   "id": 88,
+   "name": "教学楼C栋-4楼-401教室",
+   "level": 3,
+   "parent_id": 87
+  },
+  {
+   "id": 89,
+   "name": "教学楼C栋-4楼-402教室",
+   "level": 3,
+   "parent_id": 87
+  },
+  {
+   "id": 90,
+   "name": "教学楼C栋-5楼",
+   "level": 2,
+   "parent_id": 71
+  },
+  {
+   "id": 91,
+   "name": "教学楼C栋-5楼-501教室",
+   "level": 3,
+   "parent_id": 90
+  },
+  {
+   "id": 92,
+   "name": "教学楼C栋-5楼-502教室",
+   "level": 3,
+   "parent_id": 90
+  },
+  {
+   "id": 93,
+   "name": "教学楼C栋-6楼",
+   "level": 2,
+   "parent_id": 71
+  },
+  {
+   "id": 94,
+   "name": "教学楼C栋-6楼-601教室",
+   "level": 3,
+   "parent_id": 93
+  },
+  {
+   "id": 95,
+   "name": "教学楼C栋-6楼-602教室",
+   "level": 3,
+   "parent_id": 93
+  },
+  {
+   "id": 96,
+   "name": "实验实训中心",
+   "level": 1,
+   "parent_id": null
+  },
+  {
+   "id": 97,
+   "name": "实验实训中心-1楼",
+   "level": 2,
+   "parent_id": 96
+  },
+  {
+   "id": 98,
+   "name": "实验实训中心-1楼-实训车间",
+   "level": 3,
+   "parent_id": 97
+  },
+  {
+   "id": 99,
+   "name": "实验实训中心-1楼-设备室",
+   "level": 3,
+   "parent_id": 97
+  },
+  {
+   "id": 100,
+   "name": "实验实训中心-2楼",
+   "level": 2,
+   "parent_id": 96
+  },
+  {
+   "id": 101,
+   "name": "实验实训中心-2楼-机房A",
+   "level": 3,
+   "parent_id": 100
+  },
+  {
+   "id": 102,
+   "name": "实验实训中心-2楼-机房B",
+   "level": 3,
+   "parent_id": 100
+  },
+  {
+   "id": 103,
+   "name": "实验实训中心-3楼",
+   "level": 2,
+   "parent_id": 96
+  },
+  {
+   "id": 104,
+   "name": "实验实训中心-3楼-实验室1",
+   "level": 3,
+   "parent_id": 103
+  },
+  {
+   "id": 105,
+   "name": "实验实训中心-3楼-实验室2",
+   "level": 3,
+   "parent_id": 103
+  },
+  {
+   "id": 106,
+   "name": "实验实训中心-4楼",
+   "level": 2,
+   "parent_id": 96
+  },
+  {
+   "id": 107,
+   "name": "实验实训中心-4楼-实验室3",
+   "level": 3,
+   "parent_id": 106
+  },
+  {
+   "id": 108,
+   "name": "实验实训中心-5楼",
+   "level": 2,
+   "parent_id": 96
+  },
+  {
+   "id": 109,
+   "name": "实验实训中心-5楼-创新实验室",
+   "level": 3,
+   "parent_id": 108
+  },
+  {
+   "id": 110,
+   "name": "学生公寓群楼",
+   "level": 1,
+   "parent_id": null
+  },
+  {
+   "id": 111,
+   "name": "学生公寓群楼-1栋",
+   "level": 2,
+   "parent_id": 110
+  },
+  {
+   "id": 112,
+   "name": "学生公寓群楼-1栋-一楼门厅",
+   "level": 3,
+   "parent_id": 111
+  },
+  {
+   "id": 113,
+   "name": "学生公寓群楼-2栋",
+   "level": 2,
+   "parent_id": 110
+  },
+  {
+   "id": 114,
+   "name": "学生公寓群楼-2栋-一楼门厅",
+   "level": 3,
+   "parent_id": 113
+  },
+  {
+   "id": 115,
+   "name": "学生公寓群楼-3栋",
+   "level": 2,
+   "parent_id": 110
+  },
+  {
+   "id": 116,
+   "name": "学生公寓群楼-3栋-一楼门厅",
+   "level": 3,
+   "parent_id": 115
+  },
+  {
+   "id": 117,
+   "name": "学生公寓群楼-打印店附近",
+   "level": 2,
+   "parent_id": 110
+  },
+  {
+   "id": 118,
+   "name": "学生公寓群楼-打印店附近-快递点",
+   "level": 3,
+   "parent_id": 117
+  },
+  {
+   "id": 119,
+   "name": "学生公寓群楼-打印店附近-打印店",
+   "level": 3,
+   "parent_id": 117
+  },
+  {
+   "id": 120,
+   "name": "学生公寓群楼-打印店附近-便利店",
+   "level": 3,
+   "parent_id": 117
+  },
+  {
+   "id": 121,
+   "name": "第一食堂",
+   "level": 1,
+   "parent_id": null
+  },
+  {
+   "id": 122,
+   "name": "第一食堂-1楼",
+   "level": 2,
+   "parent_id": 121
+  },
+  {
+   "id": 123,
+   "name": "第一食堂-1楼-打饭窗口",
+   "level": 3,
+   "parent_id": 122
+  },
+  {
+   "id": 124,
+   "name": "第一食堂-1楼-座位区",
+   "level": 3,
+   "parent_id": 122
+  },
+  {
+   "id": 125,
+   "name": "第一食堂-2楼",
+   "level": 2,
+   "parent_id": 121
+  },
+  {
+   "id": 126,
+   "name": "第一食堂-2楼-风味窗口",
+   "level": 3,
+   "parent_id": 125
+  },
+  {
+   "id": 127,
+   "name": "第一食堂-2楼-座位区",
+   "level": 3,
+   "parent_id": 125
+  },
+  {
+   "id": 128,
+   "name": "第二食堂",
+   "level": 1,
+   "parent_id": null
+  },
+  {
+   "id": 129,
+   "name": "第二食堂-1楼",
+   "level": 2,
+   "parent_id": 128
+  },
+  {
+   "id": 130,
+   "name": "第二食堂-1楼-打饭窗口",
+   "level": 3,
+   "parent_id": 129
+  },
+  {
+   "id": 131,
+   "name": "第二食堂-1楼-座位区",
+   "level": 3,
+   "parent_id": 129
+  },
+  {
+   "id": 132,
+   "name": "第二食堂-2楼",
+   "level": 2,
+   "parent_id": 128
+  },
+  {
+   "id": 133,
+   "name": "第二食堂-2楼-风味窗口",
+   "level": 3,
+   "parent_id": 132
+  },
+  {
+   "id": 134,
+   "name": "第二食堂-2楼-座位区",
+   "level": 3,
+   "parent_id": 132
+  },
+  {
+   "id": 135,
+   "name": "运动场",
+   "level": 1,
+   "parent_id": null
+  },
+  {
+   "id": 136,
+   "name": "运动场-田径场",
+   "level": 2,
+   "parent_id": 135
+  },
+  {
+   "id": 137,
+   "name": "运动场-田径场-跑道",
+   "level": 3,
+   "parent_id": 136
+  },
+  {
+   "id": 138,
+   "name": "运动场-田径场-看台",
+   "level": 3,
+   "parent_id": 136
+  },
+  {
+   "id": 139,
+   "name": "运动场-篮球场",
+   "level": 2,
+   "parent_id": 135
+  },
+  {
+   "id": 140,
+   "name": "运动场-篮球场-东侧场地",
+   "level": 3,
+   "parent_id": 139
+  },
+  {
+   "id": 141,
+   "name": "运动场-篮球场-西侧场地",
+   "level": 3,
+   "parent_id": 139
+  },
+  {
+   "id": 142,
+   "name": "运动场-体育馆",
+   "level": 2,
+   "parent_id": 135
+  },
+  {
+   "id": 143,
+   "name": "运动场-体育馆-篮球馆",
+   "level": 3,
+   "parent_id": 142
+  },
+  {
+   "id": 144,
+   "name": "运动场-体育馆-器材室",
+   "level": 3,
+   "parent_id": 142
+  }
+ ],
+ "categories": [
+  "电子数码",
+  "数码配件",
+  "证件卡片",
+  "学习用品",
+  "服饰箱包",
+  "生活用品",
+  "运动器材",
+  "其他"
+ ]
+}
