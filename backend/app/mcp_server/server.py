@@ -201,8 +201,8 @@ def mcp_main() -> None:
         # Uvicorn runs the lifespan on the serving loop, so the psycopg pool
         # (loop-bound) is opened and closed on exactly that loop.
         await database.open()
-        await database.ensure_schema()
         try:
+            await database.ensure_schema()
             yield None
         finally:
             await database.close()

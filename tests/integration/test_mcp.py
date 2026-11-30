@@ -395,3 +395,67 @@ async def test_connect_is_idempotent_and_works_after_close(mcp_harness):
             "get_item_public_detail", {"item_id": posted["item_id"]}
         )
         assert detail_again["id"] == posted["item_id"]
+
+
+async def test_connect_call_and_close_from_different_tasks(mcp_harness):
+    """Enter, use and exit the MCP session from three separate tasks."""
+    async with mcp_harness() as harness:
+        posted = await _persist(harness, raw_text="捡到蓝色保温杯")
+
+        # A second client so this test controls its own lifecycle end to end.
+        client = MCPClient(
+            f"http://127.0.0.1:{harness.port}/mcp", timeout=30.0
+        )
+        # Task A: connect (the owner task enters all AnyIO cancel scopes).
+        await asyncio.create_task(client.connect(retries=20, delay=0.05))
+        owner_task = client._owner.task
+        assert owner_task is not None and not owner_task.done()
+        assert client.connected is True
+
+        # Task B: consume the session.
+        detail = await asyncio.create_task(
+            client.call_tool(
+                "get_item_public_detail", {"item_id": posted["item_id"]}
+            )
+        )
+        assert detail["id"] == posted["item_id"]
+
+        # Task C: shut everything down; no cross-task cancel-scope error and
+        # no owner task left behind.
+        await asyncio.create_task(client.close())
+        assert client._owner is None
+        assert client.connected is False
+        assert owner_task.done()
+        assert owner_task.cancelled() is False
+
+
+async def test_tool_error_does_not_reconnect(mcp_harness):
+    """An ``is_error`` result is a well-formed response, not a transport failure."""
+    async with mcp_harness(demo_mode=False) as harness:
+        posted = await _persist(harness, raw_text="捡到一把黑色雨伞")
+        claim = await harness.repo.create_claim(
+            target_item_id=posted["item_id"], claimant_demo_id="student_a"
+        )
+        owner = harness.client._owner
+        assert owner is not None
+        session_before = owner.session
+
+        with pytest.raises(MCPToolError):
+            await harness.client.call_tool(
+                "verify_and_unlock_claim",
+                {
+                    "claim_id": claim["claim_id"],
+                    "claimant_answer": "",
+                    "manual_approve": True,
+                },
+            )
+
+        # Same owner task, same session: no close/reopen happened.
+        assert harness.client.connected is True
+        assert harness.client._owner is owner
+        assert owner.session is session_before
+
+        detail = await harness.client.call_tool(
+            "get_item_public_detail", {"item_id": posted["item_id"]}
+        )
+        assert detail["id"] == posted["item_id"]
