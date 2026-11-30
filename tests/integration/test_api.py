@@ -636,9 +636,13 @@ async def test_claim_wrong_then_right_returns_contact_only_in_done(api_harness):
 
 
 async def test_eval_report_404_and_serves_file_when_present(api_harness, tmp_path, monkeypatch):
+    missing_report = tmp_path / "missing-report.json"
     async with api_harness() as harness:
         from backend.app.api import routes as api_routes
 
+        # Task 10 commits eval/report.json, so simulate a missing report instead
+        # of relying on the repository never having produced one.
+        monkeypatch.setattr(api_routes, "EVAL_REPORT_PATH", missing_report)
         response = await harness.http.get("/eval/report")
         assert response.status_code == 404
 
