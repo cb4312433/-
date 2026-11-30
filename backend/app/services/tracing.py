@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 import uuid
 from datetime import datetime, timezone
@@ -38,7 +39,26 @@ _SENSITIVE_KEYS = {
     "authorization",
 }
 _MAX_STRING = 500
+_MAX_ERROR_STRING = 200
 _DEFAULT_TRACE_LOG_PATH = "logs/traces.jsonl"
+
+# Exception/validation messages can echo private values ("contact_info=...",
+# "secret_clue=...").  Redact the whole key=value fragment before the text is
+# written to JSONL or exported to Langfuse.
+_SENSITIVE_ASSIGNMENT = re.compile(
+    r"(?i)(contact_info_enc|contact_info|secret_clue|authorization|api_key)"
+    r"['\"]?\s*[=:]\s*"
+    r"(?:'[^']*'|\"[^\"]*\"|[^\n,;)\]}]*)"
+)
+
+
+def _redact_text(value: Any, *, max_string: int = _MAX_ERROR_STRING) -> str:
+    """Redact ``sensitive_key=value`` fragments, then truncate like safe_payload."""
+    redacted = _SENSITIVE_ASSIGNMENT.sub(
+        lambda match: f"{match.group(1)}<redacted>", str(value)
+    )
+    sanitized = safe_payload(redacted, max_string=max_string)
+    return sanitized if isinstance(sanitized, str) else str(sanitized)[:max_string]
 
 
 def _is_sensitive(key: Any) -> bool:
@@ -119,14 +139,15 @@ class _SpanContext:
 
     async def __aexit__(self, exc_type, exc, traceback) -> bool:
         latency_ms = round((time.perf_counter() - self._started_at) * 1000, 3)
-        error = f"{exc_type.__name__}: {exc}" if exc_type is not None else None
+        raw_error = f"{exc_type.__name__}: {exc}" if exc_type is not None else None
+        error = _redact_text(raw_error) if raw_error is not None else None
 
         if self._langfuse_span is not None:
             try:
                 if exc_type is not None:
                     self._langfuse_span.update(
                         level="ERROR",
-                        status_message=str(exc)[:200],
+                        status_message=_redact_text(str(exc)),
                     )
                 self._langfuse_cm.__exit__(exc_type, exc, traceback)
             except Exception as export_error:  # pragma: no cover - SDK issue

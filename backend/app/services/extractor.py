@@ -296,7 +296,13 @@ class Extractor:
                     vision_used = True
                     for field in _VISION_MERGE_FIELDS:
                         value = features.get(field)
-                        if isinstance(value, str) and value.strip():
+                        current = getattr(attrs, field)
+                        # "vision 只补": only fill fields that rule/text left empty.
+                        if (
+                            isinstance(value, str)
+                            and value.strip()
+                            and not (current or "").strip()
+                        ):
                             setattr(attrs, field, value.strip())
                 elif features is not None:
                     warnings.append("vision_invalid_output")

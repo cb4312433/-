@@ -168,12 +168,12 @@ async def test_image_without_vision_client_warns_and_keeps_text_method(tmp_path)
     assert "vision_skipped_no_key" in result.warnings
 
 
-async def test_vision_merges_only_allowed_public_fields(tmp_path):
+async def test_vision_only_fills_fields_rule_left_empty(tmp_path):
     image = _image(tmp_path)
     vision = FakeVisionAnalyzer(
         features={
             "color": "白色",
-            "category": "生活用品",
+            "category": "电子数码",
             "distinctive_features": "外壳有明显的划痕",
             "brand": "华为",
             "visible_text": "HUAWEI",
@@ -182,15 +182,46 @@ async def test_vision_merges_only_allowed_public_fields(tmp_path):
         }
     )
     extractor = Extractor(vision_analyzer=vision)
-    result = await extractor.extract(raw_text="黑色耳机掉在图书馆", image_path=image)
+    raw_text = "黑色AirPods Pro 掉在教学楼B栋-3楼"
+    rule_attributes = rule_extract(raw_text)["attributes"]
+    assert rule_attributes["category"] is None  # precondition: an empty field
+
+    result = await extractor.extract(raw_text=raw_text, image_path=image)
 
     assert result.method == "llm_vision"
-    assert result.attributes.color == "白色"
-    assert result.attributes.category == "生活用品"
-    assert result.attributes.distinctive_features == "外壳有明显的划痕"
-    assert result.attributes.brand is None  # not in the allowed vision merge set
+    # Only the empty field was filled; text-derived fields are preserved.
+    assert result.attributes.category == "电子数码"
+    assert result.attributes.color == rule_attributes["color"] == "黑色"
+    assert result.attributes.distinctive_features == rule_attributes["distinctive_features"]
+    assert result.attributes.brand == "AirPods"  # vision brand is never merged
     assert len(vision.calls) == 1
     assert vision.calls[0] == image
+
+
+async def test_vision_never_overrides_existing_rule_fields(tmp_path):
+    image = _image(tmp_path)
+    vision = FakeVisionAnalyzer(
+        features={
+            "color": "白色",
+            "category": "生活用品",
+            "distinctive_features": "外壳有明显的划痕",
+            "brand": "华为",
+            "visible_text": "HUAWEI",
+        }
+    )
+    extractor = Extractor(vision_analyzer=vision)
+    raw_text = "黑色耳机掉在图书馆"
+    rule_attributes = rule_extract(raw_text)["attributes"]
+
+    result = await extractor.extract(raw_text=raw_text, image_path=image)
+
+    assert result.method == "llm_vision"
+    assert result.attributes.color == rule_attributes["color"] == "黑色"
+    assert result.attributes.category == rule_attributes["category"] == "电子数码"
+    assert result.attributes.distinctive_features == rule_attributes[
+        "distinctive_features"
+    ]
+    assert result.attributes.brand is None  # not in the allowed vision merge set
 
 
 async def test_vision_failure_degrades_with_warning(tmp_path):

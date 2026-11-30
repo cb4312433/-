@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from backend.app.config import Settings
 from backend.app.services.tracing import Tracer, build_tracer, safe_payload
 
@@ -197,6 +199,45 @@ async def test_langfuse_span_export_receives_sanitized_payload(tmp_path):
     assert fake.observations[0]["input"] == {"raw_text": "黑色耳机"}
     assert fake.spans[0].updates[-1]["output"] == {"category": "电子数码"}
     assert fake.events[0]["input"] == {"count": 1}
+
+
+async def test_exception_text_is_redacted_in_jsonl_and_langfuse(tmp_path):
+    fake = _FakeLangfuse()
+    log_path = tmp_path / "traces.jsonl"
+    tracer = Tracer(
+        trace_log_path=str(log_path),
+        trace_id="trace-redact",
+        langfuse_client=fake,
+    )
+
+    class BoomError(Exception):
+        pass
+
+    with pytest.raises(BoomError):
+        async with tracer.span("extract_attributes", metadata={}):
+            raise BoomError(
+                "validation failed: contact_info=13800001111, "
+                "secret_clue=金色贴纸"
+            )
+
+    raw = log_path.read_text(encoding="utf-8")
+    assert "13800001111" not in raw
+    assert "金色贴纸" not in raw
+
+    record = _records(log_path)[0]
+    assert record["error"].startswith("BoomError: ")
+    assert "13800001111" not in record["error"]
+    assert "金色贴纸" not in record["error"]
+    assert len(record["error"]) <= 200
+
+    status_updates = [
+        update for update in fake.spans[0].updates if "status_message" in update
+    ]
+    assert status_updates
+    status_message = status_updates[-1]["status_message"]
+    assert "13800001111" not in status_message
+    assert "金色贴纸" not in status_message
+    assert len(status_message) <= 200
 
 
 def test_build_tracer_returns_tracer_without_langfuse_keys(tmp_path):
