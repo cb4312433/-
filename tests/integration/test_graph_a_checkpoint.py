@@ -161,6 +161,7 @@ async def test_interrupt_checkpoint_is_persisted_and_resumed_by_a_rebuilt_graph(
         snapshot = await graph.aget_state(config)
         assert snapshot.next == ("ask_clarification",)
         assert snapshot.values.get("pending_question") == "请问它是什么颜色？"
+        assert snapshot.values.get("current_node") == "ask_clarification"
         assert snapshot.tasks, "checkpoint must expose the pending task"
         assert snapshot.tasks[0].interrupts[0].value["question"] == "请问它是什么颜色？"
         assert CONTACT not in _dump(snapshot.values)

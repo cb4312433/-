@@ -329,7 +329,9 @@ def build_post_graph(
                     if needs_clarification
                     else None
                 ),
-                "current_node": "extract_attributes",
+                "current_node": (
+                    "ask_clarification" if needs_clarification else "extract_attributes"
+                ),
             }
             if result.warnings:
                 updates["warnings"] = list(result.warnings)

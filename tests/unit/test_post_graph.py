@@ -96,11 +96,13 @@ class FakeMCP:
         vector_results: list[dict[str, Any]] | None = None,
         keyword_results: list[dict[str, Any]] | None = None,
         errors: dict[str, Exception] | None = None,
+        persist_payload: Any = None,
     ) -> None:
         self.calls: list[tuple[str, dict[str, Any]]] = []
         self.vector_results = list(vector_results or [])
         self.keyword_results = list(keyword_results or [])
         self.errors = dict(errors or {})
+        self.persist_payload = persist_payload
 
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
         self.calls.append((name, dict(arguments)))
@@ -108,6 +110,8 @@ class FakeMCP:
         if exc is not None:
             raise exc
         if name == "persist_item_post":
+            if self.persist_payload is not None:
+                return self.persist_payload
             return {
                 "item_id": arguments["item_id"],
                 "verification_question": None,
@@ -370,6 +374,9 @@ async def test_graph_a_interrupts_on_missing_color_then_resumes_without_leaking_
     snapshot = await graph.aget_state(config)
     assert snapshot.next == ("ask_clarification",)
     assert snapshot.values.get("pending_question") == _QUESTION_BY_FIELD["color"]
+    # GET /threads reports the paused node, so the marker must not stay on the
+    # node that routed to the interrupt.
+    assert snapshot.values.get("current_node") == "ask_clarification"
     # No secret/contact value may be checkpointed, not even in the interrupt.
     assert FAKE_CONTACT not in _dump(snapshot.values)
     assert FAKE_CLUE not in _dump(snapshot.values)
@@ -672,6 +679,58 @@ async def test_persist_item_raises_when_pending_secret_cache_is_missing():
 
     # No MCP persistence may be attempted for an expired pending post.
     assert deps.mcp.names() == []
+
+
+async def test_persist_item_raises_when_pending_ref_was_already_consumed():
+    ref = f"pending-{uuid.uuid4().hex}"
+    cache = PendingSecretCache()
+    cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
+    # Simulate a TTL expiry / double resume: the staged secrets are gone.
+    assert cache.pop(ref) == (FAKE_CONTACT, FAKE_CLUE)
+    deps = make_deps(cache=cache)
+
+    with pytest.raises(unlock_cache.PendingPostExpired):
+        await build_post_graph(deps, MemorySaver()).ainvoke(
+            initial_state("黑色耳机教学楼B栋-3楼", pending_ref=ref),
+            thread_config(f"thread-{uuid.uuid4().hex}"),
+        )
+
+    assert deps.mcp.names() == []
+
+
+async def test_mcp_persist_failure_propagates_out_of_ainvoke():
+    ref = f"pending-{uuid.uuid4().hex}"
+    cache = PendingSecretCache()
+    cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
+    mcp = FakeMCP(errors={"persist_item_post": RuntimeError("write failed")})
+    deps = make_deps(mcp=mcp, cache=cache)
+
+    with pytest.raises(RuntimeError, match="write failed"):
+        await build_post_graph(deps, MemorySaver()).ainvoke(
+            initial_state("黑色耳机教学楼B栋-3楼", pending_ref=ref),
+            thread_config(f"thread-{uuid.uuid4().hex}"),
+        )
+
+    # Persistence was attempted once (API turns this into an SSE error) and the
+    # one-shot secret cache stays consumed.
+    assert mcp.names().count("persist_item_post") == 1
+    assert cache.pop(ref) is None
+
+
+async def test_mcp_persist_payload_without_item_id_raises_runtime_error():
+    ref = f"pending-{uuid.uuid4().hex}"
+    cache = PendingSecretCache()
+    cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
+    mcp = FakeMCP(persist_payload={})
+    deps = make_deps(mcp=mcp, cache=cache)
+
+    with pytest.raises(RuntimeError, match="unusable payload"):
+        await build_post_graph(deps, MemorySaver()).ainvoke(
+            initial_state("黑色耳机教学楼B栋-3楼", pending_ref=ref),
+            thread_config(f"thread-{uuid.uuid4().hex}"),
+        )
+
+    assert cache.pop(ref) is None
 
 
 async def test_resume_accepts_a_dict_answer_and_keeps_secrets_out_of_state():
