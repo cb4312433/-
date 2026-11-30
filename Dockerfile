@@ -11,7 +11,13 @@ COPY requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Application code only (no .git/.venv/.localpg/uploads, see .dockerignore).
-COPY backend/ frontend/ data/ eval/ scripts/ ./
+# One COPY per source tree is REQUIRED: a multi-source COPY like
+# `COPY backend/ frontend/ ... ./` flattens each tree into /app.
+COPY backend/ ./backend/
+COPY frontend/ ./frontend/
+COPY data/ ./data/
+COPY eval/ ./eval/
+COPY scripts/ ./scripts/
 
 RUN mkdir -p /app/uploads /app/logs
 

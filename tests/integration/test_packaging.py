@@ -7,7 +7,9 @@ end-to-end journey lives in ``scripts/selfcheck.py --mode local``.
 """
 from __future__ import annotations
 
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -245,11 +247,42 @@ def test_dockerfile_contract() -> None:
     dockerfile = _read(DOCKERFILE_PATH)
     assert "FROM python:3.12-slim" in dockerfile
     assert "requirements.txt" in dockerfile
-    assert "PYTHONPATH=/app" in dockerfile
-    copied = " ".join(line for line in dockerfile.splitlines() if "COPY" in line)
-    for directory in ("backend/", "frontend/", "data/", "eval/", "scripts/"):
-        assert directory in copied, f"COPY is missing {directory}"
-    assert "backend.app.mcp_server.server" in dockerfile
+    assert re.search(r"^ENV\b.*PYTHONPATH=/app", dockerfile, re.MULTILINE) or re.search(
+        r"^ENV PYTHONPATH=/app", dockerfile, re.MULTILINE
+    ), "Dockerfile must set PYTHONPATH=/app"
+    assert re.search(r"^WORKDIR /app$", dockerfile, re.MULTILINE), (
+        "Dockerfile must set WORKDIR /app"
+    )
+    # Each source tree must keep its own destination: a multi-source COPY
+    # (`COPY backend/ frontend/ ... ./`) flattens every tree into /app.
+    for directory in ("backend", "frontend", "data", "eval", "scripts"):
+        pattern = rf"^COPY {directory}/ \./{directory}/$"
+        assert re.search(pattern, dockerfile, re.MULTILINE), (
+            f"Dockerfile needs an explicit '{directory}' tree COPY "
+            f"matching {pattern!r}"
+        )
+    assert re.search(
+        r"^CMD \[.*backend\.app\.mcp_server\.server.*\]$",
+        dockerfile,
+        re.MULTILINE,
+    ), "Dockerfile default CMD must start the MCP server"
+
+
+@pytest.mark.skipif(
+    os.environ.get("CAMPUS_DOCKER_BUILD_TEST") != "1" or shutil.which("docker") is None,
+    reason="opt-in Docker build test (set CAMPUS_DOCKER_BUILD_TEST=1 and install Docker)",
+)
+def test_docker_build_opt_in() -> None:
+    """Build the image only when explicitly opted in and Docker is available."""
+    result = subprocess.run(
+        ["docker", "build", "-t", "campus-agent:packaging-test", "."],
+        cwd=str(PROJECT_ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=1800,
+    )
+    assert result.returncode == 0, result.stdout[-4000:] + result.stderr[-4000:]
 
 
 def test_dockerignore_covers_local_artifacts() -> None:
@@ -341,7 +374,13 @@ def test_selfcheck_docker_dry_run_skips_without_docker() -> None:
         timeout=120,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "SKIP: docker not installed" in (result.stdout + result.stderr)
+    output = result.stdout + result.stderr
+    if shutil.which("docker") is None:
+        assert "SKIP: docker not installed" in output
+    else:
+        # On a Docker host the dry-run must still validate but never start.
+        assert "DRY-RUN" in output or "docker daemon unavailable" in output
+        assert "docker not installed" not in output
 
 
 def test_run_local_script_imports_without_side_effects() -> None:

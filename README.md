@@ -99,6 +99,7 @@ python -m venv .venv
 
 python scripts/run_local.py                 # 只启动 MCP + API
 python scripts/run_local.py --with-frontend # 再启动 Streamlit :8501
+python scripts/run_local.py --no-demo-mode  # 关闭演示后门（manual_approve 失效）
 ```
 
 脚本会：启动/复用 `.localpg/pgdata` → 创建 `campus_local`（若不存在）→ 装 schema → 空库时 seed demo →

@@ -300,6 +300,7 @@ class LocalStack:
         api_port: int = DEFAULT_API_PORT,
         frontend_port: int = DEFAULT_FRONTEND_PORT,
         with_frontend: bool = False,
+        demo_mode: bool = True,
         log_dir: str | Path | None = None,
         seed_path: str | Path = DEFAULT_SEED_PATH,
         fernet_key: str | None = None,
@@ -312,6 +313,7 @@ class LocalStack:
         self.api_port = int(api_port)
         self.frontend_port = int(frontend_port)
         self.with_frontend = with_frontend
+        self.demo_mode = bool(demo_mode)
         self.log_dir = Path(log_dir) if log_dir is not None else None
         self.seed_path = Path(seed_path)
         self.fernet_key = fernet_key
@@ -372,6 +374,7 @@ class LocalStack:
             mcp_port=self.mcp_port,
             api_port=self.api_port,
             runtime_dir=self.runtime_dir,
+            demo_mode=self.demo_mode,
         )
 
         self.mcp_process = self._spawn(
@@ -557,6 +560,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="also start Streamlit on --frontend-port (default 8501)",
     )
     parser.add_argument("--frontend-port", type=int, default=DEFAULT_FRONTEND_PORT)
+    parser.add_argument(
+        "--no-demo-mode",
+        action="store_true",
+        help="launch children with DEMO_MODE=false (real verification semantics)",
+    )
     return parser
 
 
@@ -569,6 +577,7 @@ def main(argv: list[str] | None = None) -> int:
         api_port=args.api_port,
         frontend_port=args.frontend_port,
         with_frontend=args.with_frontend,
+        demo_mode=not args.no_demo_mode,
     )
     try:
         stack.start()

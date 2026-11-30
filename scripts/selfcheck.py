@@ -49,9 +49,15 @@ from scripts.run_local import (  # noqa: E402 - after sys.path bootstrap
 
 LOCAL_MCP_PORT = 18100
 LOCAL_API_PORT = 18200
-DOCKER_API_BASE = "http://127.0.0.1:8100"
-DOCKER_MCP_PORT = 8200
-DOCKER_DATABASE_URL = "postgresql://campus:campus@127.0.0.1:5433/campus_lost_found"
+# Docker-stack endpoints are overridable for non-default compose port mappings.
+DOCKER_API_BASE = os.environ.get(
+    "SELFCHECK_DOCKER_API_BASE", "http://127.0.0.1:8100"
+).rstrip("/")
+DOCKER_MCP_PORT = int(os.environ.get("SELFCHECK_DOCKER_MCP_PORT", "8200"))
+DOCKER_DATABASE_URL = os.environ.get(
+    "SELFCHECK_DOCKER_DATABASE_URL",
+    "postgresql://campus:campus@127.0.0.1:5433/campus_lost_found",
+)
 
 REQUIRED_ENV_KEYS = {
     "DEMO_MODE",
@@ -400,6 +406,21 @@ async def run_http_e2e(
             item.get("has_secret_clue") is not None,
             "public item detail omitted has_secret_clue",
         )
+        # Privacy boundary: public item detail must never carry the contact or
+        # the hidden clue, even after the claim was unlocked.
+        for private_field in ("contact_info", "contact_info_enc", "secret_clue"):
+            _require(
+                private_field not in item,
+                f"public item detail leaked field {private_field!r}",
+            )
+        _require(
+            expected_contact not in _json(item),
+            "public item detail leaked the unlocked contact value",
+        )
+        _require(
+            expected_clue not in _json(item),
+            "public item detail leaked the hidden secret clue",
+        )
         passes.append(
             f"PASS item resolved: id={target_id} status={item.get('status')}"
         )
@@ -557,6 +578,25 @@ def _validate_env_example() -> list[str]:
     return [f"DRY-RUN env: all {len(REQUIRED_ENV_KEYS)} required keys present, no real keys"]
 
 
+def _docker_cli() -> str | None:
+    return shutil.which("docker")
+
+
+def _docker_daemon_available() -> bool:
+    """True only when the Docker CLI exists AND `docker info` succeeds."""
+    if _docker_cli() is None:
+        return False
+    try:
+        probe = subprocess.run(
+            ["docker", "info"],
+            capture_output=True,
+            timeout=20,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return probe.returncode == 0
+
+
 def run_dry_run() -> int:
     try:
         for line in _validate_compose():
@@ -567,9 +607,13 @@ def run_dry_run() -> int:
         print(f"FAIL dry-run: {exc}", flush=True)
         return 1
 
-    docker = shutil.which("docker")
-    if docker is None:
+    if _docker_cli() is None:
         print("SKIP: docker not installed", flush=True)
+    elif not _docker_daemon_available():
+        print(
+            "SKIP: docker daemon unavailable; compose was validated but not started",
+            flush=True,
+        )
     else:
         print(
             "DRY-RUN: docker is installed; compose was validated but not started "
@@ -610,9 +654,11 @@ def _run_compose(args: list[str], env: dict[str, str]) -> subprocess.CompletedPr
 
 
 def run_docker_mode() -> int:
-    docker = shutil.which("docker")
-    if docker is None:
+    if _docker_cli() is None:
         print("SKIP: docker not installed", flush=True)
+        return 0
+    if not _docker_daemon_available():
+        print("SKIP: docker daemon unavailable", flush=True)
         return 0
 
     from cryptography.fernet import Fernet
@@ -621,15 +667,16 @@ def run_docker_mode() -> int:
     env_path = _ensure_dotenv(fernet_key)
     compose_env = dict(os.environ, FERNET_KEY=fernet_key)
     print(f"docker: using env file {env_path}", flush=True)
-    started = False
+    # `up` may partially create containers before failing; always try down.
+    compose_attempted = False
     try:
+        compose_attempted = True
         up = _run_compose(["up", "-d", "--build"], compose_env)
         print(up.stdout[-2000:], flush=True)
         if up.returncode != 0:
             print(up.stderr[-4000:], flush=True)
             print("FAIL selfcheck docker: docker compose up failed", flush=True)
             return 1
-        started = True
         wait_for_tcp(DOCKER_MCP_PORT, timeout=180, label="MCP server")
         health = wait_for_health(f"{DOCKER_API_BASE}/health", timeout=180)
         print("evidence health: " + _json(health), flush=True)
@@ -656,7 +703,7 @@ def run_docker_mode() -> int:
         print(f"FAIL selfcheck docker: {type(exc).__name__}: {exc}", flush=True)
         return 1
     finally:
-        if started:
+        if compose_attempted:
             down = _run_compose(["down", "-v"], compose_env)
             print("docker compose down -v:", down.returncode, flush=True)
             if down.returncode != 0:
