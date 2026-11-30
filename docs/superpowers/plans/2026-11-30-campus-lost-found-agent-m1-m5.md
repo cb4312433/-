@@ -101,8 +101,8 @@
 - Consumes: Task 1 `Database`/`FernetCipher`/`tokenize`/DDL；Task 2 `EmbeddingProvider`。
 - Produces:
   - `class ClaimConflict(Exception)`, `class ClaimNotFound(Exception)`, `class DemoGuardError(Exception)`。
-  - `Repository(db, cipher, embedder, llm: LLMClient | None = None)`（`llm` 仅用于三级核验的边界兜底）：
-    - `persist_item_post(*, post_type: str, raw_text: str, attrs: dict, contact_info: str, secret_clue: str | None = None, image_path: str | None = None, owner_demo_id: str = "demo", item_id: str | None = None) -> dict` → `{"item_id","verification_question","has_secret_clue","search_summary"}`
+  - `Repository(db, cipher, embedder, llm: LLMClient | None = None)`（`llm` 仅用于三级核验的边界兜底；**只向 LLM 发送 claimant 答案，绝不发送 `secret_clue`**）：
+    - `persist_item_post(*, post_type: str, raw_text: str, attrs: dict, contact_info: str, secret_clue: str | None = None, image_path: str | None = None, owner_demo_id: str = "demo", item_id: str | None = None, dataset_tag: str = "live") -> dict` → `{"item_id","verification_question","has_secret_clue","search_summary"}`
     - `vector_recall(*, target_post_type: str, query_vector: list[float], exclude_id: str | None = None, top_k: int = 20) -> list[dict]` → `{"id","distance","summary","attrs","image_path"}`
     - `keyword_recall(*, target_post_type: str, tokens_str: str, exclude_id: str | None = None, top_k: int = 20) -> list[dict]`
     - `get_item_public_detail(item_id: str) -> dict | None`（含 `has_secret_clue`、`verification_question`；不含 `secret_clue`/`contact_info_enc`）
@@ -115,7 +115,7 @@
 - [ ] **Step 1: 写失败测试**：插入 found 帖后 `contact_info_enc` 非明文、`get_item_public_detail` 不含 `secret_clue`/`contact_info_enc`；有暗语生成题目且题目不包含暗语中任一 token；无暗语 `verification_question is None`；`vector_recall` 按余弦距离返回且排除自身与 opposite type；`keyword_recall` 对中文/英文混合命中、空 tokens 返回 `[]`；两个并发 `create_claim` 只有一个成功、另一个 `ClaimConflict`；exact/keyword/llm/manual 四种 method；答错两次后 claim rejected 且 item 回 open；通过后 contact 正确解密、target/source resolved、其他 pending claims rejected；非 demo 的 `manual_approve` 抛 `DemoGuardError`。
 - [ ] **Step 2: 运行确认失败**。
 - [ ] **Step 3: 实现**。`persist_item_post` 事务内插入；`search_summary = f"{category} {brand} {model} {color} {distinctive_features} {location_norm} {raw_text}"`（去 None 与多余空白）；`search_tokens = tokens_str(...)`；embedding 在事务外计算；`verification_question` 仅 found + 非空暗语。
-- [ ] **Step 4: 核验实现**：`normalize_text` 精确比较；`token_coverage` ≥ 0.60 记 `keyword`；覆盖率在 `[0.25,0.60)` 且 TEXT_LLM 可用时调用 LLM 判定记 `llm`；否则 rejected。所有状态更新必须在 `async with conn.transaction()` + `SELECT ... FOR UPDATE` 中；通过时 `target_item` 与 `source_item`（非空）置 `resolved`，同 target 的其他 pending claim 置 `rejected`；失败 `retry_count+1`，>=2 时 claim rejected 且 target 从 `pending_claim` 回 `open`（`WHERE status='pending_claim'`）。
+- [ ] **Step 4: 核验实现**：`normalize_text` 精确比较；`token_coverage` ≥ 0.60 记 `keyword`；覆盖率在 `[0.25,0.60)` 且 TEXT_LLM 可用时，**只把 claimant 答案**交给 LLM 做规范化/同义扩展（prompt 不得包含 `secret_clue`），再把扩展后的 tokens 与 clue 本地计算覆盖率；≥0.60 记 `llm`，否则 rejected。测试用 recording fake LLM 断言 prompt 不含 clue。所有状态更新必须在 `async with conn.transaction()` + `SELECT ... FOR UPDATE` 中；通过时 `target_item` 与 `source_item`（非空）置 `resolved`，同 target 的其他 pending claim 置 `rejected`；失败 `retry_count+1`，>=2 时 claim rejected 且 target 从 `pending_claim` 回 `open`（`WHERE status='pending_claim'`）。
 - [ ] **Step 5: 测试全绿并提交** `feat(m1-m3): repository, mixed recall, optimistic lock, 3-level verification`。
 
 ---
