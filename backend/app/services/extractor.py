@@ -15,6 +15,13 @@ import json
 import re
 from pathlib import Path
 
+from pydantic import ValidationError
+
+from ..config import Settings
+from ..schemas import ExtractResult, ItemAttributes
+from .llm_client import LLMError, build_text_llm, build_vision_llm
+from .vision import build_vision_analyzer
+
 # 这个文件在 backend/app/services/ 下：
 #   parents[0]=services  [1]=app  [2]=backend  [3]=campus-agent
 DATA = Path(__file__).resolve().parents[3] / "data" / "campus.json"
@@ -119,3 +126,212 @@ def extract(text: str) -> dict:
     attrs["distinctive_features"] = feat or None
 
     return {"attributes": attrs, "missing_fields": missing, "method": "rule", "raw_text": text}
+
+
+# ---------------------------------------------------------------------------
+# Hybrid extractor (Task 2): rule -> TEXT_LLM -> VISION_LLM, always degradable.
+# The M0 ``extract(text)`` function above stays untouched; ``POST /agent/extract``
+# keeps using it and remains rule-only.
+# ---------------------------------------------------------------------------
+
+_FIELD_NAMES = (
+    "category",
+    "brand",
+    "model",
+    "color",
+    "distinctive_features",
+    "location_norm",
+    "time_hint",
+)
+_MISSING_KEY_FIELDS = ("category", "color", "location_norm")
+# Only these public visual fields may be merged from the vision analyzer.
+_VISION_MERGE_FIELDS = ("distinctive_features", "color", "category")
+_RULE_EXTRACT = extract
+_UNSET = object()
+
+
+def _merge_non_empty(target: ItemAttributes, source: ItemAttributes) -> None:
+    """Overlay every non-empty source field onto target (LLM over rule)."""
+    for field in _FIELD_NAMES:
+        value = getattr(source, field)
+        if value is not None and value.strip():
+            setattr(target, field, value.strip())
+
+
+def _llm_attributes(payload: object) -> ItemAttributes:
+    """Validate an LLM JSON object against the strict public attribute schema."""
+    if not isinstance(payload, dict):
+        raise TypeError("LLM JSON payload was not an object")
+    fields = {name: payload[name] for name in _FIELD_NAMES if name in payload}
+    return ItemAttributes.model_validate(fields)
+
+
+class Extractor:
+    """Rule-first extractor that optionally augments with text/vision LLMs.
+
+    Prompts only receive the campus category/region dictionary, the raw public
+    description and already-known public attributes.  ``secret_clue`` and
+    contact information are not even parameters here, so they can never leak
+    into a prompt.
+    """
+
+    def __init__(
+        self,
+        text_llm=None,
+        vision_analyzer=None,
+        *,
+        categories: list[str] | None = None,
+        regions: list[dict] | None = None,
+    ) -> None:
+        self.text_llm = text_llm
+        self.vision_analyzer = vision_analyzer
+
+        campus = load_campus()
+        self.categories = (
+            list(categories) if categories is not None else list(campus.get("categories") or [])
+        )
+        region_entries = regions if regions is not None else campus.get("regions", [])
+        self.region_names = [
+            str(entry["name"])
+            for entry in region_entries
+            if isinstance(entry, dict) and entry.get("name")
+        ]
+        self.system_prompt = self._build_system_prompt()
+
+    def _build_system_prompt(self) -> str:
+        categories = "、".join(self.categories) or "其他"
+        regions = "、".join(self.region_names) or "（无）"
+        return (
+            "你是校园失物招领系统的物品信息抽取器。"
+            "只输出一个 JSON 对象，不要输出 Markdown 代码围栏、解释或多余文本。"
+            f"字段固定为：{'、'.join(_FIELD_NAMES)}；无法判断的字段填 null。"
+            f"category 只能取以下校园品类之一：{categories}。"
+            f"location_norm 优先从以下校园地点中选择最具体的一个：{regions}。"
+            "只依据用户描述和已知公开属性，严禁编造，严禁输出任何隐私信息。"
+        )
+
+    @staticmethod
+    def _user_prompt(raw_text: str, attrs: ItemAttributes) -> str:
+        known = {
+            name: getattr(attrs, name)
+            for name in _FIELD_NAMES
+            if getattr(attrs, name)
+        }
+        return (
+            f"用户描述：{raw_text}\n"
+            f"已知公开属性：{json.dumps(known, ensure_ascii=False)}"
+        )
+
+    async def extract(
+        self,
+        *,
+        raw_text: str,
+        image_path: str | None = None,
+        existing: ItemAttributes | None = None,
+    ) -> ExtractResult:
+        warnings: list[str] = []
+        method = "rule"
+
+        rule_payload = _RULE_EXTRACT(raw_text)
+        attrs = ItemAttributes(**rule_payload["attributes"])
+
+        if existing is not None:
+            # Previous clarification answers fill gaps but never overwrite what
+            # the current raw text already established.
+            for field in _FIELD_NAMES:
+                if getattr(attrs, field) is None:
+                    previous = getattr(existing, field)
+                    if previous:
+                        setattr(attrs, field, previous)
+
+        if self.text_llm is not None:
+            llm_payload: object = None
+            llm_failure: str | None = None
+            try:
+                llm_payload = await self.text_llm.chat_json(
+                    system=self.system_prompt,
+                    user=self._user_prompt(raw_text, attrs),
+                )
+            except LLMError as exc:
+                llm_failure = "parse" if exc.kind == "parse" else "call"
+            except Exception:
+                # Any client/SDK failure degrades; extraction never crashes.
+                llm_failure = "call"
+
+            if llm_failure == "parse":
+                warnings.append("llm_parse_failed")
+                method = "llm_fallback"
+            elif llm_failure == "call":
+                warnings.append("llm_call_failed")
+                method = "llm_fallback"
+            else:
+                try:
+                    llm_attrs = _llm_attributes(llm_payload)
+                except (ValidationError, TypeError, ValueError):
+                    warnings.append("llm_invalid_output")
+                    method = "llm_fallback"
+                else:
+                    _merge_non_empty(attrs, llm_attrs)
+                    method = "llm"
+
+        vision_used = False
+        if image_path:
+            image_file = Path(image_path)
+            if not image_file.is_file():
+                warnings.append("image_not_found")
+            elif self.vision_analyzer is None:
+                warnings.append("vision_skipped_no_key")
+            else:
+                features: object = None
+                try:
+                    features = await self.vision_analyzer.extract_features(str(image_path))
+                except Exception:
+                    # Vision is a bonus capability: never fail the extraction.
+                    warnings.append("vision_call_failed")
+
+                if isinstance(features, dict):
+                    # The vision analyzer produced a usable result, so the
+                    # extraction method reflects multimodal use even if every
+                    # returned field was null.
+                    vision_used = True
+                    for field in _VISION_MERGE_FIELDS:
+                        value = features.get(field)
+                        if isinstance(value, str) and value.strip():
+                            setattr(attrs, field, value.strip())
+                elif features is not None:
+                    warnings.append("vision_invalid_output")
+
+        if vision_used:
+            method = "llm_vision"
+
+        missing_fields = [
+            field for field in _MISSING_KEY_FIELDS if not getattr(attrs, field)
+        ]
+        return ExtractResult(
+            attributes=attrs,
+            missing_fields=missing_fields,
+            method=method,
+            raw_text=raw_text,
+            warnings=warnings,
+        )
+
+
+def build_extractor(
+    settings: Settings,
+    text_llm=_UNSET,
+    vision_llm=_UNSET,
+) -> Extractor:
+    """Wire settings + already-built clients into an :class:`Extractor`.
+
+    Explicitly passing ``None`` disables that adapter; omitting the argument
+    builds it from settings when configured.
+    """
+    if text_llm is _UNSET:
+        text_llm = build_text_llm(settings)
+    if vision_llm is _UNSET:
+        vision_llm = build_vision_llm(settings)
+
+    return Extractor(
+        text_llm=text_llm,
+        vision_analyzer=build_vision_analyzer(vision_llm),
+    )
