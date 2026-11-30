@@ -445,13 +445,15 @@ async def test_first_wrong_answer_reinterrupts_with_retry_and_second_wrong_rejec
     retry_payload = await _interrupt_payload(after_first_wrong)
     assert retry_payload["node"] == "wait_claim_confirmation"
     assert retry_payload["attempt"] == 2
-    assert retry_payload["question"].startswith(INCORRECT_ANSWER_MESSAGE)
-    assert PUBLIC_QUESTION in retry_payload["question"]
+    expected_retry_question = f"{INCORRECT_ANSWER_MESSAGE}{PUBLIC_QUESTION}"
+    assert retry_payload["question"] == expected_retry_question
     snapshot = await graph.aget_state(config)
     assert snapshot.values["verification_status"] == "pending"
     assert int(snapshot.values["retry_count"]) == 1
     assert snapshot.values["current_node"] == "wait_claim_confirmation"
-    assert snapshot.values["pending_question"].startswith(INCORRECT_ANSWER_MESSAGE)
+    # The checkpointed question must already be the full prefixed question shown
+    # by the retry interrupt, otherwise GET /threads loses it on refresh.
+    assert snapshot.values["pending_question"] == expected_retry_question
     assert unlock.pop(claim_id) is None
 
     final = await graph.ainvoke(Command(resume="错误答案二"), config)
@@ -467,6 +469,48 @@ async def test_first_wrong_answer_reinterrupts_with_retry_and_second_wrong_rejec
         {"retry_transport": False},
         {"retry_transport": False},
     ]
+
+
+async def test_retry_question_is_never_double_prefixed_on_a_repeated_pending_result():
+    state = initial_state()
+    claim_id = state["claim_id"]
+    mcp = FakeMCP(
+        detail=public_detail(
+            has_secret_clue=True, verification_question=PUBLIC_QUESTION
+        ),
+        # Defensive: a repeated pending result must not make the wait node
+        # re-prefix the already prefixed question.
+        verify_results=[
+            _verify_result(
+                passed=False,
+                verification_status="pending",
+                retry_count=1,
+                reason="coverage_below_threshold",
+            ),
+            _verify_result(
+                passed=False,
+                verification_status="pending",
+                retry_count=1,
+                reason="coverage_below_threshold",
+            ),
+        ],
+    )
+    deps = make_deps(mcp)
+    graph = build_claim_graph(deps, MemorySaver(), unlock_cache=UnlockCache())
+    config = thread_config(f"claim:{claim_id}")
+
+    await graph.ainvoke(state, config)
+    await graph.ainvoke(Command(resume="错误答案一"), config)
+    second_retry = await graph.ainvoke(Command(resume="错误答案二"), config)
+
+    assert "__interrupt__" in second_retry
+    payload = await _interrupt_payload(second_retry)
+    expected_retry_question = f"{INCORRECT_ANSWER_MESSAGE}{PUBLIC_QUESTION}"
+    assert payload["question"] == expected_retry_question
+    assert payload["question"].count(INCORRECT_ANSWER_MESSAGE) == 1
+    snapshot = await graph.aget_state(config)
+    assert snapshot.values["pending_question"] == expected_retry_question
+    assert snapshot.values["pending_question"].count(INCORRECT_ANSWER_MESSAGE) == 1
 
 
 # ---------------------------------------------------------------------------

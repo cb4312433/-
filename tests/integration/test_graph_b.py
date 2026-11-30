@@ -28,6 +28,7 @@ from backend.app.db.crypto import FernetCipher
 from backend.app.db.database import Database
 from backend.app.db.repository import ClaimNotFound, Repository
 from backend.app.graphs.claim_graph import (
+    INCORRECT_ANSWER_MESSAGE,
     NO_SECRET_CLUE_MESSAGE,
     build_claim_graph,
 )
@@ -350,10 +351,16 @@ async def test_two_wrong_answers_roll_claim_and_item_back(
     assert "__interrupt__" in after_first_wrong
     retry_payload = after_first_wrong["__interrupt__"][0].value
     assert retry_payload["attempt"] == 2
-    assert retry_payload["question"].startswith("答案不正确，请再试一次。")
+    expected_retry_question = (
+        f"{INCORRECT_ANSWER_MESSAGE}{posted['verification_question']}"
+    )
+    assert retry_payload["question"] == expected_retry_question
     snapshot = await graph.aget_state(config)
     assert snapshot.values["verification_status"] == "pending"
     assert snapshot.values["retry_count"] == 1
+    # The pause checkpoint itself carries the full question shown to the client,
+    # so a refresh (GET /threads) can restore it without re-running the node.
+    assert snapshot.values["pending_question"] == expected_retry_question
     assert unlock.pop(claim["claim_id"]) is None
 
     pending_claim = await repo.get_claim(claim["claim_id"])

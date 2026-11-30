@@ -137,11 +137,25 @@ def _parse_resume_value(value: Any) -> tuple[str, bool, bool]:
     return "", False, False
 
 
+def _retry_question(verification_question: Any) -> str:
+    """Full question shown for a retry: incorrect-answer hint + public question."""
+    question = (
+        verification_question.strip()
+        if isinstance(verification_question, str) and verification_question.strip()
+        else ""
+    )
+    return f"{INCORRECT_ANSWER_MESSAGE}{question}" if question else INCORRECT_ANSWER_MESSAGE
+
+
 def _next_question(state: ClaimState) -> str:
     """Question shown by the next interrupt.
 
     A retry keeps the original public question, prefixed with the incorrect
     answer hint; a clue-less item keeps showing the exact "未设置暗语" message.
+    ``verify_claim`` already stores the fully prefixed retry question in
+    ``pending_question`` so the pause checkpoint (and ``GET /threads``) never
+    loses it; only a legacy/hint-only value is prefixed here, and an already
+    prefixed value is returned unchanged (never double-prefixed).
     """
     pending = state.get("pending_question")
     question = pending.strip() if isinstance(pending, str) and pending.strip() else ""
@@ -150,9 +164,7 @@ def _next_question(state: ClaimState) -> str:
 
     retry_count = int(state.get("retry_count") or 0)
     if retry_count > 0 and question == INCORRECT_ANSWER_MESSAGE:
-        original = state.get("verification_question")
-        if isinstance(original, str) and original.strip():
-            return f"{INCORRECT_ANSWER_MESSAGE}{original.strip()}"
+        return _retry_question(state.get("verification_question"))
     return question
 
 
@@ -320,13 +332,16 @@ def build_claim_graph(
         status = _status_from_result(result, "rejected")
         if status == "pending":
             # Another attempt is allowed: the next interrupt reuses the public
-            # question with the "incorrect answer" hint prefix.
+            # question with the "incorrect answer" hint prefix.  Store the
+            # *full* prefixed question (not just the hint) so the interrupt
+            # pause checkpoint already carries what GET /threads must return.
+            pending_question = _retry_question(state.get("verification_question"))
             return {
                 "verification_status": "pending",
                 "verification_method": None,
                 "retry_count": retry_count,
                 "contact_unlocked": False,
-                "pending_question": INCORRECT_ANSWER_MESSAGE,
+                "pending_question": pending_question,
                 "current_node": "wait_claim_confirmation",
             }
 
