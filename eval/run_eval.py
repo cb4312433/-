@@ -15,9 +15,12 @@ Groups (design §9.1/§9.2):
 * ``D`` — C, and when the C top score is below ``0.55`` the query is rewritten
   deterministically with :func:`tokens_str` and B/C are re-run once.
 
-The harness never uses the demo database.  With ``db_url=None`` it starts a
-throw-away ``pgserver`` cluster and creates a uniquely named
-``campus_eval_<hex>`` database, then stops the server when the run ends.
+The harness never uses the demo database.  With ``db_url=None`` it prefers
+``Settings.eval_database_url`` when set; otherwise it starts a throw-away
+``pgserver`` cluster and creates a uniquely named ``campus_eval_<hex>``
+database, then stops the server when the run ends.  An explicit target must be
+empty or eval-only: the demo ``DATABASE_URL`` and any database containing
+non-eval ``items`` are rejected before seeding (nothing is ever truncated).
 """
 from __future__ import annotations
 
@@ -43,6 +46,7 @@ if str(PROJECT_ROOT) not in sys.path:  # make `python eval/run_eval.py` location
 import pgserver
 import psycopg
 from cryptography.fernet import Fernet
+from psycopg.conninfo import conninfo_to_dict
 
 from backend.app.config import Settings
 from backend.app.db.crypto import FernetCipher
@@ -129,6 +133,51 @@ def _resolve(path: str | Path) -> Path:
 
 def _load_json(path: str | Path) -> Any:
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _database_target(url: str) -> tuple[str, str, str] | None:
+    """Return ``(host, port, dbname)`` with loopback aliases normalised."""
+    try:
+        info = conninfo_to_dict(str(url).strip())
+    except Exception:  # noqa: BLE001 - compare raw strings as a fallback
+        return None
+    host = str(info.get("host") or "").strip().lower()
+    if host in {"localhost", "127.0.0.1", "::1", "[::1]"}:
+        host = "loopback"
+    return (host, str(info.get("port") or "5432"), str(info.get("dbname") or ""))
+
+
+def _is_same_database(left: str, right: str) -> bool:
+    """True when both URLs point at the same host/port/database (credentials ignored)."""
+    left_target = _database_target(left)
+    right_target = _database_target(right)
+    if left_target is not None and right_target is not None:
+        return left_target == right_target
+    return str(left).strip() == str(right).strip()
+
+
+def _reject_demo_database(db_url: str, settings: Settings) -> None:
+    """Refuse the demo ``DATABASE_URL`` before it is opened or schema-written."""
+    if _is_same_database(settings.database_url, db_url):
+        raise ValueError(
+            "refusing to run eval against the demo DATABASE_URL; "
+            "leave --db-url/EVAL_DATABASE_URL blank for a throw-away database "
+            "or point it at an empty/eval-only database"
+        )
+
+
+async def _reject_non_eval_database(database: Database) -> None:
+    """Refuse any database that already holds non-eval business items."""
+    async with database.connection() as conn:
+        cursor = await conn.execute(
+            "SELECT 1 AS present FROM items WHERE dataset_tag <> 'eval' LIMIT 1"
+        )
+        row = await cursor.fetchone()
+    if row is not None:
+        raise ValueError(
+            "refusing to seed eval data into a database that contains non-eval "
+            "items; use a dedicated empty/eval-only database"
+        )
 
 
 def _mean(values: Sequence[float]) -> float:
@@ -1077,7 +1126,12 @@ async def run_eval(
     groups: Sequence[str] = ("A", "B", "C", "D"),
     settings: Settings | None = None,
 ) -> dict:
-    """Run the four-group ablation and write ``report.json`` + markdown summary."""
+    """Run the four-group ablation and write ``report.json`` + markdown summary.
+
+    Target resolution: explicit ``db_url`` -> ``settings.eval_database_url`` ->
+    throw-away pgserver.  The demo ``DATABASE_URL`` and databases containing
+    non-eval items are refused before seeding.
+    """
     settings = settings if settings is not None else Settings()
     requested_groups = _normalize_groups(groups)
 
@@ -1108,14 +1162,25 @@ async def run_eval(
 
     try:
         if db_url is None:
-            temp_postgres = _start_temp_postgres()
-            effective_db_url = temp_postgres.url
+            configured_eval_url = settings.eval_database_url.strip()
+            if configured_eval_url:
+                # Explicitly configured isolated eval DB: never fall back to the
+                # demo URL and never start a temp cluster.
+                effective_db_url = configured_eval_url
+            else:
+                temp_postgres = _start_temp_postgres()
+                effective_db_url = temp_postgres.url
         else:
             effective_db_url = str(db_url)
+
+        # Reject the demo database before opening it (schema DDL would be a
+        # write) and reject non-eval contents before seeding anything.
+        _reject_demo_database(effective_db_url, settings)
 
         database = Database(effective_db_url)
         await database.open()
         await database.ensure_schema()
+        await _reject_non_eval_database(database)
 
         # In-memory throw-away Fernet key: no .fernet.key file is created.
         cipher = FernetCipher(key=Fernet.generate_key().decode("ascii"))
@@ -1219,7 +1284,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--db-url",
         default=None,
-        help="use an existing isolated eval database (default: temp pgserver)",
+        help=(
+            "existing empty/eval-only eval database; omitted -> EVAL_DATABASE_URL "
+            "if set, else a throw-away pgserver"
+        ),
     )
     parser.add_argument(
         "--groups", default="A,B,C,D", help="comma-separated ablation groups"

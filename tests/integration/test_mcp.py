@@ -11,8 +11,10 @@ import contextlib
 import json
 import socket
 import time
+import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from pathlib import Path
 
 import pytest
 from cryptography.fernet import Fernet
@@ -200,6 +202,64 @@ async def test_persist_found_with_clue_public_detail_hides_secret_and_contact(
         assert SECRET_CLUE not in dumped
         assert CONTACT not in dumped
         assert "wxid_cup" not in dumped
+
+
+async def test_persist_rejects_non_upload_image_paths(mcp_harness):
+    async with mcp_harness() as harness:
+        for bad in (
+            "/proc/self/environ",
+            "C:/Windows/System32/config/SAM",
+            f"uploads/../{uuid.uuid4().hex}.png",
+            "uploads/not-a-hex-name.png",
+            f"other-dir/{uuid.uuid4().hex}.png",
+        ):
+            with pytest.raises(MCPToolError, match="image_path"):
+                await _persist(harness, image_path=bad)
+        assert await harness.repo.list_public_items() == []
+
+        # An actual upload produced by the API shape is still accepted.
+        upload_dir = Path(harness.settings.upload_dir)
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        filename = f"{uuid.uuid4().hex}.png"
+        valid = upload_dir / filename
+        valid.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 8)
+        try:
+            expected_image_path = f"{harness.settings.upload_dir}/{filename}"
+            posted = await _persist(harness, image_path=expected_image_path)
+            detail = await harness.client.call_tool(
+                "get_item_public_detail", {"item_id": posted["item_id"]}
+            )
+            assert detail["image_path"] == expected_image_path
+        finally:
+            valid.unlink(missing_ok=True)
+
+
+async def test_persist_same_item_id_twice_is_idempotent(
+    mcp_harness, database: Database
+):
+    item_id = str(uuid.uuid4())
+    async with mcp_harness() as harness:
+        first = await _persist(
+            harness,
+            item_id=item_id,
+            raw_text="第一次：蓝色保温杯",
+            secret_clue=SECRET_CLUE,
+        )
+        second = await _persist(
+            harness,
+            item_id=item_id,
+            raw_text="第二次：完全不同的描述",
+            secret_clue="另一条暗语",
+        )
+
+        assert first["item_id"] == second["item_id"] == item_id
+        # Replay returns the committed row's public summary, never a duplicate.
+        assert second == first
+        async with database.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute("SELECT count(*) FROM items WHERE id = %s", (item_id,))
+                row = await cur.fetchone()
+        assert int(row[0]) == 1
 
 
 @pytest.mark.parametrize("empty_clue", [None, "", "   "])

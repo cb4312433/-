@@ -24,12 +24,11 @@ import asyncio
 import contextlib
 import json
 import logging
-import re
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, FastAPI, File, HTTPException, Query, Request, UploadFile
@@ -59,6 +58,7 @@ from ..schemas import (
 )
 from ..services.embeddings import build_embedder
 from ..services.extractor import build_extractor, extract, load_campus
+from ..services.image_paths import upload_prefix, validate_uploaded_image_path
 from ..services.llm_client import build_text_llm, build_vision_llm
 from ..services.reranker import build_reranker
 from ..services.tracing import build_tracer
@@ -69,6 +69,8 @@ from .sse import format_sse, safe_error_payload, sse_response
 logger = logging.getLogger(__name__)
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # design: uploads are capped at 10 MB
+# Small envelope for multipart boundaries/headers when checking Content-Length.
+_MULTIPART_OVERHEAD_BYTES = 64 * 1024
 _ALLOWED_EXTENSIONS: dict[str, str] = {
     "png": "image/png",
     "jpg": "image/jpeg",
@@ -82,7 +84,6 @@ _CONTENT_TYPE_TO_EXTENSION: dict[str, str] = {
     "image/webp": "webp",
     "image/gif": "gif",
 }
-_IMAGE_FILENAME_PATTERN = r"[0-9a-f]{32}\.(?:png|jpg|jpeg|webp|gif)"
 
 POST_THREAD_PREFIX = "post:"
 CLAIM_THREAD_PREFIX = "claim:"
@@ -375,6 +376,18 @@ async def health(request: Request) -> dict[str, Any]:
     }
 
 
+def _content_length(request: Request) -> int | None:
+    """Parse a non-negative ``Content-Length`` header, ignoring malformed values."""
+    raw = request.headers.get("content-length")
+    if raw is None or not raw.strip():
+        return None
+    try:
+        value = int(raw.strip())
+    except ValueError:
+        return None
+    return value if value >= 0 else None
+
+
 def _upload_extension(file: UploadFile) -> str | None:
     """Trust only a known filename suffix or a known image content type."""
     suffix = Path(file.filename or "").suffix.lower().lstrip(".")
@@ -395,23 +408,13 @@ def _validated_image_path(settings: Settings, image_path: str | None) -> str | N
     """
     if image_path is None:
         return None
-    candidate = str(image_path).strip()
-    upload_prefix = str(PurePosixPath(str(settings.upload_dir).replace("\\", "/")))
-    pattern = re.compile(
-        rf"^{re.escape(upload_prefix)}/({_IMAGE_FILENAME_PATTERN})$"
-    )
-    match = pattern.fullmatch(candidate)
-    if match is None:
+    validated = validate_uploaded_image_path(image_path, settings.upload_dir)
+    if validated is None:
         raise HTTPException(
             status_code=422,
             detail="image_path must reference an uploaded image under the upload directory",
         )
-    filename = match.group(1)
-    if not (Path(settings.upload_dir) / filename).is_file():
-        raise HTTPException(
-            status_code=422, detail="image_path does not exist; upload the image first"
-        )
-    return f"{upload_prefix}/{filename}"
+    return f"{upload_prefix(settings.upload_dir)}/{validated.name}"
 
 
 @router.post("/uploads")
@@ -423,7 +426,25 @@ async def uploads(request: Request, file: UploadFile = File(...)) -> dict[str, s
         raise HTTPException(
             status_code=415, detail="unsupported image type (png/jpg/jpeg/webp/gif)"
         )
-    data = await file.read()
+    # Reject oversize uploads from metadata (UploadFile.size / Content-Length)
+    # before pulling the body into memory.  The bounded read below is the
+    # fallback for clients that omit or lie about the length.
+    declared_size = getattr(file, "size", None)
+    if isinstance(declared_size, int) and declared_size > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"image exceeds the {MAX_UPLOAD_BYTES} byte upload limit",
+        )
+    content_length = _content_length(request)
+    if (
+        content_length is not None
+        and content_length > MAX_UPLOAD_BYTES + _MULTIPART_OVERHEAD_BYTES
+    ):
+        raise HTTPException(
+            status_code=413,
+            detail=f"image exceeds the {MAX_UPLOAD_BYTES} byte upload limit",
+        )
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(
             status_code=413,
@@ -436,8 +457,7 @@ async def uploads(request: Request, file: UploadFile = File(...)) -> dict[str, s
     destination = upload_dir / filename
     await asyncio.to_thread(destination.write_bytes, data)
 
-    relative = PurePosixPath(str(settings.upload_dir).replace("\\", "/")) / filename
-    return {"image_path": str(relative)}
+    return {"image_path": f"{upload_prefix(settings.upload_dir)}/{filename}"}
 
 
 @router.post("/posts")
@@ -498,14 +518,38 @@ async def create_claim(request: Request, payload: ClaimCreate) -> dict[str, Any]
         match_reason=payload.match_reason,
     )
     config = _thread_config(claim["thread_id"])
-    await gateway.claim_graph.ainvoke(
-        {
-            "claim_id": claim["claim_id"],
-            "target_item_id": claim["target_item_id"],
-            "claimant_demo_id": payload.claimant_demo_id,
-        },
-        config,
-    )
+    try:
+        await gateway.claim_graph.ainvoke(
+            {
+                "claim_id": claim["claim_id"],
+                "target_item_id": claim["target_item_id"],
+                "claimant_demo_id": payload.claimant_demo_id,
+            },
+            config,
+        )
+    except Exception as exc:  # noqa: BLE001 - compensate, then return safe JSON
+        logger.warning(
+            "claim graph start failed for %s (%s)",
+            claim["claim_id"],
+            type(exc).__name__,
+        )
+        compensated = False
+        try:
+            compensated = await gateway.repo.abort_claim_start(claim["claim_id"])
+        except Exception as abort_exc:  # noqa: BLE001 - never mask the 500
+            logger.warning(
+                "claim compensation failed for %s (%s)",
+                claim["claim_id"],
+                type(abort_exc).__name__,
+            )
+        return JSONResponse(
+            status_code=500,
+            content={
+                "detail": "claim graph failed to start; claim was rolled back",
+                "claim_id": claim["claim_id"],
+                "status": "rejected" if compensated else "unknown",
+            },
+        )
     snapshot = await gateway.claim_graph.aget_state(config)
     values = dict(snapshot.values or {})
     if "has_secret_clue" in values:
@@ -648,15 +692,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     injected_database: Database | None = app.state.injected_database
     injected_mcp: Any = app.state.injected_mcp
 
-    database = injected_database
-    own_database = database is None
-    if database is None:
-        database = Database(settings.database_url)
-        await database.open()
-        await database.ensure_schema()
-
+    own_database = injected_database is None
+    database = (
+        Database(settings.database_url) if own_database else injected_database
+    )
+    # The checkpointer must follow the injected database (tests compose against
+    # an isolated pgserver whose URL may differ from settings.database_url).
+    checkpointer_url = database.url if database is not None else settings.database_url
     checkpointer_pool = AsyncConnectionPool(
-        settings.database_url,
+        checkpointer_url,
         min_size=1,
         max_size=4,
         kwargs={"autocommit": True},
@@ -666,6 +710,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     own_mcp = mcp is None
     pool_opened = False
     try:
+        if own_database and database is not None:
+            # Inside try/finally: a failed open/ensure_schema must still reach
+            # the close branch instead of leaking a half-open pool.
+            await database.open()
+            await database.ensure_schema()
         await checkpointer_pool.open(wait=True, timeout=30)
         pool_opened = True
         checkpointer = AsyncPostgresSaver(checkpointer_pool)
@@ -786,8 +835,9 @@ def create_app(
 
     ``database`` / ``mcp_client`` are injection seams for tests and embedding.
     When injected they are *owned by the caller*: the lifespan neither opens nor
-    closes them.  The LangGraph checkpointer always owns its own autocommit
-    connection pool against ``settings.database_url``.
+    closes them.  The LangGraph checkpointer owns its own autocommit pool against
+    the injected database URL (falling back to ``settings.database_url`` only
+    when the app creates its own database).
     """
     resolved = settings if settings is not None else get_settings()
     application = FastAPI(

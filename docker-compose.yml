@@ -6,7 +6,8 @@ services:
       POSTGRES_PASSWORD: campus
       POSTGRES_DB: campus_lost_found
     ports:
-      - "5433:5432"
+      # Bound to loopback only: needed by seed_demo/selfcheck, never exposed LAN-wide.
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -20,8 +21,10 @@ services:
   mcp:
     build: .
     command: python -m backend.app.mcp_server.server
-    ports:
-      - "8200:8200"
+    # No host port publication: MCP is reachable only on the compose network.
+    # Publishing 8200 would expose demo/unauthenticated data-plane tools.
+    expose:
+      - "8200"
     env_file: .env
     environment:
       DATABASE_URL: postgresql://campus:campus@db:5432/campus_lost_found

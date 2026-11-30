@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 import pgserver
@@ -185,6 +186,92 @@ async def test_run_eval_smoke_starts_its_own_pgserver(tmp_path, monkeypatch):
     assert "| C | 2 | 2 | 2 | 2 | 0 |" in markdown_text
     assert "| D | 3 | 3 | 3 | 3 | 1 |" in markdown_text
     assert "attrs+synonyms" in markdown_text
+
+
+async def test_run_eval_rejects_demo_database_url_before_writing(
+    tmp_path, monkeypatch
+):
+    """Explicit demo DATABASE_URL must fail before connect/schema/seed/report."""
+    settings = _keyless_settings()
+    out_path = tmp_path / "report.json"
+    started = {"called": False}
+
+    def _tracked_get_server(*args, **kwargs):
+        started["called"] = True
+        raise AssertionError("temp pgserver must not start for an explicit db_url")
+
+    monkeypatch.setattr(pgserver, "get_server", _tracked_get_server)
+    with pytest.raises(ValueError, match="demo DATABASE_URL"):
+        await run_eval(
+            db_url=settings.database_url, out_path=out_path, settings=settings
+        )
+
+    assert started["called"] is False
+    assert not out_path.exists()
+    assert not out_path.with_name("report_latest.md").exists()
+
+
+async def test_run_eval_refuses_non_eval_database_without_truncating(
+    tmp_path, database
+):
+    """A database holding business items is rejected and left untouched."""
+    live_id = str(uuid.uuid4())
+    async with database.connection() as conn:
+        await conn.execute("TRUNCATE TABLE match_claims, items")
+        await conn.execute(
+            """
+            INSERT INTO items (
+                id, owner_demo_id, post_type, raw_text, contact_info_enc,
+                search_summary, search_tokens, dataset_tag
+            )
+            VALUES (%s, 'demo', 'lost', 'demo business row', 'cipher',
+                    'demo summary', 'demo', 'live')
+            """,
+            (live_id,),
+        )
+
+    out_path = tmp_path / "report.json"
+    try:
+        with pytest.raises(ValueError, match="non-eval"):
+            await run_eval(
+                db_url=database.url, out_path=out_path, settings=_keyless_settings()
+            )
+        assert not out_path.exists()
+        async with database.connection() as conn:
+            cursor = await conn.execute(
+                "SELECT count(*) FROM items WHERE id = %s AND dataset_tag = 'live'",
+                (live_id,),
+            )
+            row = await cursor.fetchone()
+        assert int(row[0]) == 1, "eval must never truncate/overwrite business rows"
+    finally:
+        async with database.connection() as conn:
+            await conn.execute("TRUNCATE TABLE match_claims, items")
+
+
+async def test_run_eval_prefers_eval_database_url_over_temp_cluster(
+    tmp_path, database, monkeypatch
+):
+    """EVAL_DATABASE_URL is used when --db-url is omitted."""
+    async with database.connection() as conn:
+        await conn.execute("TRUNCATE TABLE match_claims, items")
+
+    settings = _keyless_settings()
+    settings.eval_database_url = database.url
+
+    def _forbidden_get_server(*args, **kwargs):
+        raise AssertionError("temp pgserver must not start when EVAL_DATABASE_URL is set")
+
+    monkeypatch.setattr(pgserver, "get_server", _forbidden_get_server)
+    out_path = tmp_path / "report.json"
+    try:
+        report = await run_eval(limit=1, out_path=out_path, settings=settings)
+        assert report["meta"]["query_count"] == 1
+        assert report["errors"] == []
+        assert out_path.is_file()
+    finally:
+        async with database.connection() as conn:
+            await conn.execute("TRUNCATE TABLE match_claims, items")
 
 
 def test_cli_limit_2_without_no_match_exits_zero(tmp_path):

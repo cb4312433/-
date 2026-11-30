@@ -35,6 +35,7 @@ from ..db.repository import (
 )
 from ..loop import install_selector_event_loop_policy
 from ..services.embeddings import build_embedder
+from ..services.image_paths import validate_uploaded_image_path
 from ..services.llm_client import build_text_llm
 
 logger = logging.getLogger(__name__)
@@ -100,6 +101,14 @@ def create_mcp_server(
     ) -> str:
         """Persist a lost/found item post and return its public summary JSON."""
         try:
+            # MCP callers are not the API: reject arbitrary paths at this boundary
+            # so a row can never carry a path the vision adapter would later read.
+            if image_path is not None and validate_uploaded_image_path(
+                image_path, settings.upload_dir
+            ) is None:
+                raise ValueError(
+                    "image_path must reference a file under the configured upload directory"
+                )
             result = await repo.persist_item_post(
                 post_type=post_type,
                 raw_text=raw_text,

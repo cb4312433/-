@@ -373,7 +373,12 @@ class Repository:
         item_id: str | None = None,
         dataset_tag: str = "live",
     ) -> dict:
-        """Insert an item row; returns the public-facing persistence summary."""
+        """Insert an item row; returns the public-facing persistence summary.
+
+        When ``item_id`` is supplied this is idempotent: a replayed call (e.g.
+        MCP transport retry after a committed-but-lost response) returns the
+        already-committed row instead of raising a primary-key conflict.
+        """
         if post_type not in ("lost", "found"):
             raise ValueError(f"unsupported post_type: {post_type!r}")
 
@@ -392,50 +397,79 @@ class Repository:
         verification_question = (
             build_verification_question(clue_text) if clue_text is not None else None
         )
-        has_secret_clue = clue_text is not None
 
         resolved_id = str(uuid.UUID(str(item_id))) if item_id is not None else str(uuid.uuid4())
         contact_enc = self.cipher.encrypt(str(contact_info))
 
         async with self.db.connection() as conn:
             async with conn.transaction():
-                await conn.execute(
-                    """
-                    INSERT INTO items (
-                        id, owner_demo_id, post_type, raw_text, image_path,
-                        structured_attrs, verification_question, secret_clue,
-                        contact_info_enc, search_summary, search_tokens, embedding,
-                        dataset_tag
+                async with conn.cursor(row_factory=dict_row) as cur:
+                    # A transport retry may replay a call whose response was lost
+                    # after the row committed.  The supplied item_id is the
+                    # idempotency key: never duplicate or overwrite the first row.
+                    await cur.execute(
+                        """
+                        INSERT INTO items (
+                            id, owner_demo_id, post_type, raw_text, image_path,
+                            structured_attrs, verification_question, secret_clue,
+                            contact_info_enc, search_summary, search_tokens, embedding,
+                            dataset_tag
+                        )
+                        VALUES (
+                            %s, %s, %s::post_type, %s, %s,
+                            %s, %s, %s,
+                            %s, %s, %s, %s::vector,
+                            %s
+                        )
+                        ON CONFLICT (id) DO NOTHING
+                        RETURNING verification_question, secret_clue, search_summary
+                        """,
+                        (
+                            resolved_id,
+                            owner_demo_id,
+                            post_type,
+                            raw_text,
+                            image_path,
+                            Jsonb(attrs_dict),
+                            verification_question,
+                            clue_text,
+                            contact_enc,
+                            summary,
+                            search_tokens,
+                            embedding_literal,
+                            dataset_tag,
+                        ),
                     )
-                    VALUES (
-                        %s, %s, %s::post_type, %s, %s,
-                        %s, %s, %s,
-                        %s, %s, %s, %s::vector,
-                        %s
+                    inserted = await cur.fetchone()
+
+                if inserted is None:
+                    existing = await _fetch_one(
+                        conn,
+                        """
+                        SELECT verification_question,
+                               (secret_clue IS NOT NULL) AS has_secret_clue,
+                               search_summary
+                        FROM items
+                        WHERE id = %s
+                        """,
+                        (resolved_id,),
                     )
-                    """,
-                    (
-                        resolved_id,
-                        owner_demo_id,
-                        post_type,
-                        raw_text,
-                        image_path,
-                        Jsonb(attrs_dict),
-                        verification_question,
-                        clue_text,
-                        contact_enc,
-                        summary,
-                        search_tokens,
-                        embedding_literal,
-                        dataset_tag,
-                    ),
-                )
+                    if existing is None:
+                        raise RuntimeError(
+                            f"item {resolved_id} conflicted but could not be read back"
+                        )
+                    return {
+                        "item_id": resolved_id,
+                        "verification_question": existing["verification_question"],
+                        "has_secret_clue": bool(existing["has_secret_clue"]),
+                        "search_summary": existing["search_summary"],
+                    }
 
         return {
             "item_id": resolved_id,
-            "verification_question": verification_question,
-            "has_secret_clue": has_secret_clue,
-            "search_summary": summary,
+            "verification_question": inserted["verification_question"],
+            "has_secret_clue": bool(inserted["secret_clue"] is not None),
+            "search_summary": inserted["search_summary"],
         }
 
     # -- recall -----------------------------------------------------------
@@ -672,6 +706,63 @@ class Repository:
             "thread_id": thread_id,
             "target_item_id": target,
         }
+
+    async def abort_claim_start(self, claim_id: str) -> bool:
+        """Compensate a claim whose graph failed to start.
+
+        In one transaction the pending claim becomes ``rejected`` and its target
+        returns to ``open`` only when no claim for that target ever passed.  This
+        keeps ``POST /claims`` from leaving an item stuck in ``pending_claim``
+        (which would make every retry a 409).  Returns ``False`` for unknown or
+        malformed ids; repeated calls are harmless.
+        """
+        canonical = _canonical_uuid(claim_id)
+        if canonical is None:
+            return False
+
+        async with self.db.connection() as conn:
+            async with conn.transaction():
+                row = await _fetch_one(
+                    conn,
+                    """
+                    SELECT target_item_id
+                    FROM match_claims
+                    WHERE id = %s
+                    FOR UPDATE
+                    """,
+                    (canonical,),
+                )
+                if row is None:
+                    return False
+                target = str(row["target_item_id"])
+                await conn.execute(
+                    """
+                    UPDATE match_claims
+                    SET verification_status = 'rejected'
+                    WHERE id = %s AND verification_status = 'pending'
+                    """,
+                    (canonical,),
+                )
+                passed = await _fetch_one(
+                    conn,
+                    """
+                    SELECT 1 AS present
+                    FROM match_claims
+                    WHERE target_item_id = %s AND verification_status = 'passed'
+                    LIMIT 1
+                    """,
+                    (target,),
+                )
+                if passed is None:
+                    await conn.execute(
+                        """
+                        UPDATE items
+                        SET status = 'open'
+                        WHERE id = %s AND status = 'pending_claim'
+                        """,
+                        (target,),
+                    )
+        return True
 
     async def get_claim(self, claim_id: str) -> dict | None:
         """Claim fields only: no item contact info (and no secret clue) is joined."""

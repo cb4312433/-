@@ -20,6 +20,7 @@ import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -480,6 +481,87 @@ async def test_concurrent_claims_one_passes_and_one_conflicts(api_harness):
         assert thread["claim_id"] == body["claim_id"]
         assert thread["has_secret_clue"] is True
         assert thread["allowed_actions"] == ["resume", "manual_approve"]
+
+
+class _FailingClaimGraph:
+    """Claim graph stub whose start always fails (compensation regression)."""
+
+    async def ainvoke(self, *args: Any, **kwargs: Any) -> None:
+        raise RuntimeError("claim graph failed to start")
+
+
+async def test_claim_graph_start_failure_rolls_back_claim_and_reopens_item(api_harness):
+    async with api_harness() as harness:
+        posted = await _seed_found(harness, clue=CLUE)
+        gateway = harness.app.state.gateway
+        original_graph = gateway.claim_graph
+        gateway.claim_graph = _FailingClaimGraph()
+        try:
+            response = await harness.http.post(
+                "/claims",
+                json={
+                    "target_item_id": posted["item_id"],
+                    "claimant_demo_id": "student_a",
+                },
+            )
+            assert response.status_code == 500, response.text
+            assert response.headers["content-type"].startswith("application/json")
+            body = response.json()
+            assert body["claim_id"]
+            assert body["status"] == "rejected"
+            assert "claim graph failed" in body["detail"]
+            assert CONTACT not in response.text
+            assert CLUE not in response.text
+        finally:
+            gateway.claim_graph = original_graph
+
+        # No stuck pending_claim: the item is claimable again immediately.
+        detail = await harness.http.get(f"/items/{posted['item_id']}")
+        assert detail.status_code == 200
+        assert detail.json()["status"] == "open"
+
+        async with harness.database.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    """
+                    SELECT verification_status::text
+                    FROM match_claims
+                    WHERE target_item_id = %s
+                    """,
+                    (posted["item_id"],),
+                )
+                statuses = [str(row[0]) for row in await cur.fetchall()]
+        assert statuses == ["rejected"]
+
+        # A retry now starts a fresh claim instead of returning 409.
+        retried = await harness.http.post(
+            "/claims",
+            json={
+                "target_item_id": posted["item_id"],
+                "claimant_demo_id": "student_b",
+            },
+        )
+        assert retried.status_code == 200, retried.text
+        assert retried.json()["status"] == "interrupted"
+
+
+async def test_lifespan_checkpointer_uses_injected_database_url(database, tmp_path):
+    """An injected DB must drive the checkpointer pool, not settings.database_url."""
+    settings = Settings(
+        database_url="postgresql://never:never@127.0.0.1:1/campus_never",
+        mcp_url="http://127.0.0.1:1/mcp",
+        fernet_key=FERNET_KEY,
+        upload_dir="uploads",
+        trace_log_path=str(tmp_path / "traces.jsonl"),
+    )
+    app = create_app(
+        settings, database=database, mcp_client=SimpleNamespace(connected=False)
+    )
+    async with app.router.lifespan_context(app):
+        pool = app.state.checkpointer_pool
+        assert database.url in str(pool.conninfo)
+        assert "campus_never" not in str(pool.conninfo)
+    assert app.state.gateway is None
 
 
 async def test_unknown_threads_return_404(api_harness):

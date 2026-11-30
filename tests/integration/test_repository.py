@@ -306,6 +306,46 @@ async def test_search_summary_tokens_and_optional_item_id(
     assert detail["owner_demo_id"] == "student_x"
 
 
+async def test_persist_same_item_id_is_idempotent(
+    repository: Repository, database: Database
+):
+    item_id = str(uuid.uuid4())
+    first = await _persist(
+        repository,
+        raw_text="第一次：黑色耳机",
+        attrs={"category": "电子数码", "color": "黑色"},
+        contact_info="first-contact",
+        secret_clue="第一次的暗语",
+        item_id=item_id,
+    )
+    second = await _persist(
+        repository,
+        raw_text="第二次：完全不同的描述",
+        attrs={"category": "生活用品", "color": "蓝色"},
+        contact_info="second-contact",
+        secret_clue="第二次的暗语",
+        item_id=item_id,
+    )
+
+    assert first["item_id"] == second["item_id"] == item_id
+    # Replay returns the committed row's summary, not the retry's payload.
+    assert second == first
+
+    rows = await _fetch_all(
+        database,
+        """
+        SELECT raw_text, search_summary, secret_clue, contact_info_enc
+        FROM items WHERE id = %s
+        """,
+        (item_id,),
+    )
+    assert len(rows) == 1
+    assert rows[0]["raw_text"] == "第一次：黑色耳机"
+    assert rows[0]["search_summary"] == first["search_summary"]
+    assert rows[0]["secret_clue"] == "第一次的暗语"
+    assert rows[0]["contact_info_enc"] != "first-contact"
+
+
 async def test_get_item_public_detail_returns_none_for_missing_or_bad_ids(
     repository: Repository,
 ):
@@ -512,6 +552,54 @@ async def test_create_claim_optimistic_lock(repository: Repository, database: Da
         await repository.create_claim(
             target_item_id=lost["item_id"], claimant_demo_id="student_c"
         )
+
+
+async def test_abort_claim_start_rejects_claim_and_reopens_item(
+    repository: Repository, database: Database
+):
+    target = await _persist(repository, raw_text="蓝色保温杯", contact_info="c-target")
+    claim = await repository.create_claim(
+        target_item_id=target["item_id"], claimant_demo_id="student_a"
+    )
+
+    assert await repository.abort_claim_start(claim["claim_id"]) is True
+    stored = await repository.get_claim(claim["claim_id"])
+    assert stored is not None and stored["verification_status"] == "rejected"
+    item = await _fetch_one(
+        database,
+        "SELECT status::text AS status FROM items WHERE id = %s",
+        (target["item_id"],),
+    )
+    assert item is not None and item["status"] == "open"
+
+    # Repeated/unknown compensation calls are harmless.
+    assert await repository.abort_claim_start(claim["claim_id"]) is True
+    assert await repository.abort_claim_start(str(uuid.uuid4())) is False
+    assert await repository.abort_claim_start("not-a-uuid") is False
+
+
+async def test_abort_claim_start_never_reopens_item_after_a_passed_claim(
+    repository: Repository, database: Database
+):
+    target = await _persist(repository, raw_text="蓝色保温杯", contact_info="c-target")
+    claim = await repository.create_claim(
+        target_item_id=target["item_id"], claimant_demo_id="student_a"
+    )
+    # Simulate a claim that passed while the item update is still pending:
+    # compensation must not bounce a passed target back to ``open``.
+    async with database.connection() as conn:
+        await conn.execute(
+            "UPDATE match_claims SET verification_status = 'passed' WHERE id = %s",
+            (claim["claim_id"],),
+        )
+
+    assert await repository.abort_claim_start(claim["claim_id"]) is True
+    item = await _fetch_one(
+        database,
+        "SELECT status::text AS status FROM items WHERE id = %s",
+        (target["item_id"],),
+    )
+    assert item is not None and item["status"] == "pending_claim"
 
 
 async def test_get_claim_returns_claim_fields_without_contact(

@@ -2,7 +2,7 @@
 
 一个可本地离线演示的校园失物招领系统：**发帖 → 结构化抽取 → 混合召回 → 重排/改写 → 候选匹配**，
 以及**认领 → 人工确认（HITL interrupt）→ 三级暗语核验 → 联系方式解锁 → 物品 resolved**。
-核心数据只经 MCP 数据面访问，联系方式与暗语不会进入 LangGraph checkpoint、trace 或 SSE 公共事件。
+公开读写以 MCP 数据面为主；`GET /items` 列表与 `POST /claims` 的认领落库直接调用 Repository（事务/延迟需要），并未全部绕 MCP。联系方式仅以 Fernet 密文存储，暗语以明文留在 MCP 侧数据库供核验；二者都不会进入 LangGraph checkpoint、trace 或 SSE 公共事件。
 
 > 本仓库的 Docker 路径只在本机开发沙箱中做了**静态 compose 校验**（无 Docker/WSL/管理员权限，
 > `scripts/selfcheck.py --mode docker --dry-run` 输出 `SKIP: docker not installed`）。
@@ -77,8 +77,13 @@ python -c "from cryptography.fernet import Fernet;print(Fernet.generate_key().de
 docker compose up --build
 ```
 
-服务与端口：`db` 5433（容器内 5432）、`mcp` 8200、`api` 8100、`frontend` 8501。
+服务与端口：`db` `127.0.0.1:5433`（容器内 5432，仅绑定回环，供 seed/selfcheck）、`api` 8100、`frontend` 8501；
+`mcp` 的 8200 **不发布宿主端口**，只在 compose 网络内由 API 访问。
 `mcp`/`api`/`frontend` 通过 `env_file: .env` 读取配置；`DATABASE_URL`、`MCP_URL` 等由 compose 指向容器网络。
+
+> **安全警告**：`DEMO_MODE=true` 的 `manual_approve` 是**仅限本机演示**的后门；MCP 工具是无认证的数据面，
+> 必须保持内网（compose 已移除此端口映射，切勿手工加回）。面向真实用户/生产部署时必须增加认证、授权、
+> 限流并关闭演示后门（`DEMO_MODE=false`），且不要使用 compose 里的固定 demo 凭据。
 
 常用命令：
 
@@ -136,11 +141,11 @@ BACKEND_URL=http://127.0.0.1:8100 streamlit run frontend/app.py
 | `EMBEDDING_BASE_URL` / `_API_KEY` / `_MODEL` / `_DIM` | 空 / `1024` | 向量模型；pgvector 列宽固定 1024 |
 | `RERANK_PROVIDER` / `_BASE_URL` / `_API_KEY` / `_MODEL` | `local` | `local` 本地重排；`llm_fallback`/`none` 跳过；http 厂商三项齐全才启用 |
 | `LANGFUSE_PUBLIC_KEY` / `_SECRET_KEY` / `_HOST` | 空 / cloud | 两项 Key 齐全才外发；否则写本地 `TRACE_LOG_PATH` |
-| `FERNET_KEY` | 空 | 联系方式/暗语加密；**MCP 与 API 两个进程必须相同**；空时单进程自动生成 `.fernet.key` |
+| `FERNET_KEY` | 空 | 只加密联系方式（`contact_info_enc`）；**暗语 `secret_clue` 是 MCP 侧明文，不加密**；MCP 与 API 两个进程必须相同；空时单进程自动生成 `.fernet.key` |
 | `API_HOST` / `API_PORT` | `127.0.0.1` / `8100` | `run_api` 监听；Docker 中 `0.0.0.0` |
 | `UPLOAD_DIR` | `uploads` | 图片上传目录（只允许 `uploads/<32hex>.<png/jpg/jpeg/webp/gif>`） |
 | `TRACE_LOG_PATH` | `logs/traces.jsonl` | 无 Langfuse 时的本地 trace |
-| `EVAL_DATABASE_URL` | 空 | 评测库；留空复用 `DATABASE_URL`，评测会清业务表，勿指向生产库 |
+| `EVAL_DATABASE_URL` | 空 | 评测库；**留空/不传 `--db-url` 时启动一次性隔离库**（不会复用 `DATABASE_URL`）。若显式设置，必须是空库或只含 `dataset_tag='eval'` 的库；评测在写入前拒绝 demo `DATABASE_URL` 与任何含非 eval 业务行的库，且**从不 truncate 业务表** |
 
 `FERNET_KEY` 生成：
 
@@ -228,7 +233,7 @@ selector policy；psycopg 异步连接在 Proactor 上会失败。`run_api` 在�
 若接外部 PostgreSQL，需自行 `CREATE EXTENSION vector;` 并保证数据库用户有权限。
 
 **端口被占用**
-本机默认 5433（Docker db）、8100（API）、8200（MCP）、8501（Streamlit）。冲突时：
+无 Docker 本机默认 8100（API）、8200（MCP）、8501（Streamlit）；Docker 仅发布 `127.0.0.1:5433`（db）、8100、8501，MCP 8200 仅容器网络内。冲突时：
 `python scripts/run_local.py --api-port 8101 --mcp-port 8201`（前端记得同步 `BACKEND_URL`）；
 selfcheck 本地模式会自动选 18100/18200 附近的空闲端口。
 

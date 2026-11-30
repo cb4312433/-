@@ -163,10 +163,10 @@ def test_compose_has_all_four_services(compose: dict) -> None:
     assert set(services) == {"db", "mcp", "api", "frontend"}
 
 
-def test_compose_db_is_pgvector_with_expected_port_and_healthcheck(compose: dict) -> None:
+def test_compose_db_is_pgvector_with_loopback_port_and_healthcheck(compose: dict) -> None:
     db = compose["services"]["db"]
     assert str(db["image"]).startswith("pgvector/pgvector:pg16")
-    assert _ports(db) == ["5433:5432"]
+    assert _ports(db) == ["127.0.0.1:5433:5432"]
     environment = db["environment"]
     assert environment["POSTGRES_USER"] == "campus"
     assert environment["POSTGRES_PASSWORD"] == "campus"
@@ -182,7 +182,9 @@ def test_compose_mcp_service(compose: dict) -> None:
     mcp = compose["services"]["mcp"]
     assert mcp["build"] == "."
     assert _command_text(mcp) == "python -m backend.app.mcp_server.server"
-    assert _ports(mcp) == ["8200:8200"]
+    # Internal only: never publish the unauthenticated demo data plane.
+    assert _ports(mcp) == []
+    assert "8200" in [str(port) for port in mcp.get("expose") or []]
     assert mcp["env_file"] == ".env"
     env = mcp["environment"]
     assert env["DATABASE_URL"] == (

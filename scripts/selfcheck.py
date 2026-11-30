@@ -44,16 +44,16 @@ from scripts.run_local import (  # noqa: E402 - after sys.path bootstrap
     free_port,
     seed_if_empty,
     wait_for_health,
-    wait_for_tcp,
 )
 
 LOCAL_MCP_PORT = 18100
 LOCAL_API_PORT = 18200
 # Docker-stack endpoints are overridable for non-default compose port mappings.
+# MCP is intentionally internal-only (no host port); the API health check proves
+# the API -> MCP hop over the compose network.
 DOCKER_API_BASE = os.environ.get(
     "SELFCHECK_DOCKER_API_BASE", "http://127.0.0.1:8100"
 ).rstrip("/")
-DOCKER_MCP_PORT = int(os.environ.get("SELFCHECK_DOCKER_MCP_PORT", "8200"))
 DOCKER_DATABASE_URL = os.environ.get(
     "SELFCHECK_DOCKER_DATABASE_URL",
     "postgresql://campus:campus@127.0.0.1:5433/campus_lost_found",
@@ -520,7 +520,10 @@ def _validate_compose() -> list[str]:
     _require(set(services) == {"db", "mcp", "api", "frontend"}, "compose services incomplete")
     db = services["db"]
     _require("pgvector" in str(db.get("image")), "db image is not pgvector")
-    _require("5433:5432" in [str(port) for port in db.get("ports") or []], "db port mismatch")
+    _require(
+        "127.0.0.1:5433:5432" in [str(port) for port in db.get("ports") or []],
+        "db port mismatch (must be loopback-only)",
+    )
     mcp = services["mcp"]
     mcp_command = mcp.get("command")
     if isinstance(mcp_command, list):
@@ -529,7 +532,10 @@ def _validate_compose() -> list[str]:
         "python -m backend.app.mcp_server.server" in str(mcp_command),
         "mcp command mismatch",
     )
-    _require("8200:8200" in [str(port) for port in mcp.get("ports") or []], "mcp port mismatch")
+    _require(
+        not (mcp.get("ports") or []),
+        "mcp must not publish a host port (internal compose network only)",
+    )
     api = services["api"]
     api_command = api.get("command")
     if isinstance(api_command, list):
@@ -553,8 +559,8 @@ def _validate_compose() -> list[str]:
     )
     return [
         f"DRY-RUN compose: services={sorted(services)}",
-        "DRY-RUN compose: db=pgvector/pgvector:pg16 port=5433 healthcheck=pg_isready",
-        "DRY-RUN compose: mcp=python -m backend.app.mcp_server.server port=8200",
+        "DRY-RUN compose: db=pgvector/pgvector:pg16 port=127.0.0.1:5433 healthcheck=pg_isready",
+        "DRY-RUN compose: mcp=python -m backend.app.mcp_server.server internal port=8200",
         "DRY-RUN compose: api=python -m backend.app.run_api port=8100",
         "DRY-RUN compose: frontend=streamlit run frontend/app.py port=8501",
     ]
@@ -677,7 +683,8 @@ def run_docker_mode() -> int:
             print(up.stderr[-4000:], flush=True)
             print("FAIL selfcheck docker: docker compose up failed", flush=True)
             return 1
-        wait_for_tcp(DOCKER_MCP_PORT, timeout=180, label="MCP server")
+        # MCP has no host port; wait for the API, whose /health reports whether
+        # the API -> MCP connection over the compose network succeeded.
         health = wait_for_health(f"{DOCKER_API_BASE}/health", timeout=180)
         print("evidence health: " + _json(health), flush=True)
         seed_report = seed_if_empty(DOCKER_DATABASE_URL, fernet_key)

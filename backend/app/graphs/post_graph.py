@@ -30,6 +30,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Send, interrupt
 
 from ..schemas import ItemAttributes
+from ..services.image_paths import validate_uploaded_image_path
 from ..services.tokenizer import rrf_fuse as reciprocal_rank_fusion
 from ..services.tokenizer import tokenize, tokens_str
 from ..services.unlock_cache import PendingPostExpired
@@ -661,33 +662,52 @@ def build_post_graph(
             # halves the score but never fails the node.
             query_image = state.get("image_path")
             if deps.vision is not None and query_image:
-                by_id = {
-                    str(candidate.get("item_id")): candidate
-                    for candidate in candidates
-                    if candidate.get("item_id")
-                }
-                for match in matches[:3]:
-                    candidate = by_id.get(match["item_id"]) or {}
-                    candidate_image = candidate.get("image_path")
-                    if not candidate_image:
-                        continue
-                    try:
-                        verdict = await deps.vision.cross_check(
-                            str(query_image), str(candidate_image)
+                # Defense in depth: both paths are re-validated here even if they
+                # entered through the API or MCP boundary.  A candidate row may
+                # predate the MCP allowlist, and the vision adapter reads bytes.
+                query_image_path = validate_uploaded_image_path(
+                    query_image, deps.settings.upload_dir
+                )
+                if query_image_path is None:
+                    warnings.append("query_image_rejected")
+                else:
+                    by_id = {
+                        str(candidate.get("item_id")): candidate
+                        for candidate in candidates
+                        if candidate.get("item_id")
+                    }
+                    for match in matches[:3]:
+                        candidate = by_id.get(match["item_id"]) or {}
+                        candidate_image = candidate.get("image_path")
+                        if not candidate_image:
+                            continue
+                        candidate_image_path = validate_uploaded_image_path(
+                            candidate_image, deps.settings.upload_dir
                         )
-                    except Exception as exc:  # noqa: BLE001 - vision is fail-soft
-                        warnings.append(
-                            f"vision_cross_check_failed:{type(exc).__name__}"
+                        if candidate_image_path is None:
+                            warnings.append("candidate_image_rejected")
+                            continue
+                        try:
+                            verdict = await deps.vision.cross_check(
+                                str(query_image_path), str(candidate_image_path)
+                            )
+                        except Exception as exc:  # noqa: BLE001 - vision is fail-soft
+                            warnings.append(
+                                f"vision_cross_check_failed:{type(exc).__name__}"
+                            )
+                            continue
+                        if verdict.get("same_item") is not False:
+                            continue
+                        match["score"] = round(float(match["score"]) * 0.5, 6)
+                        reason = verdict.get("reason")
+                        prefix = f"{match['reason']}；" if match.get("reason") else ""
+                        detail = (
+                            f"（{reason}）"
+                            if isinstance(reason, str) and reason.strip()
+                            else ""
                         )
-                        continue
-                    if verdict.get("same_item") is not False:
-                        continue
-                    match["score"] = round(float(match["score"]) * 0.5, 6)
-                    reason = verdict.get("reason")
-                    prefix = f"{match['reason']}；" if match.get("reason") else ""
-                    detail = f"（{reason}）" if isinstance(reason, str) and reason.strip() else ""
-                    match["reason"] = f"{prefix}vision:same_item=false{detail}"
-                _sort_matches(matches)
+                        match["reason"] = f"{prefix}vision:same_item=false{detail}"
+                    _sort_matches(matches)
 
             top_score = float(matches[0]["score"]) if matches else 0.0
             span.set_output(

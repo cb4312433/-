@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -587,35 +588,109 @@ async def test_llm_compare_parses_matches_and_validates_item_ids():
     assert len(llm.rewrite_calls) == 0
 
 
-async def test_vision_cross_check_veto_halves_the_score_and_records_the_reason():
+async def test_vision_cross_check_veto_halves_the_score_and_records_the_reason(
+    tmp_path: Path,
+):
     ref = f"pending-{uuid.uuid4().hex}"
     candidate_id = str(uuid.uuid4())
+    query_name = f"{uuid.uuid4().hex}.png"
+    candidate_name = f"{uuid.uuid4().hex}.png"
+    (tmp_path / query_name).write_bytes(b"\x89PNG query")
+    (tmp_path / candidate_name).write_bytes(b"\x89PNG candidate")
+    upload_dir = tmp_path.as_posix()
+    query_image = f"{upload_dir}/{query_name}"
+    candidate_image = f"{upload_dir}/{candidate_name}"
+
     cache = PendingSecretCache()
     cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
     mcp = FakeMCP(
         vector_results=[
-            vector_row(candidate_id, "黑色耳机教学楼B栋-3楼", image_path="candidate.jpg")
+            vector_row(candidate_id, "黑色耳机教学楼B栋-3楼", image_path=candidate_image)
         ],
         keyword_results=[],
     )
     vision = FakeVision({"same_item": False, "confidence": 0.2, "reason": "颜色不同"})
-    deps = make_deps(mcp=mcp, vision=vision, cache=cache)
+    deps = make_deps(
+        mcp=mcp,
+        vision=vision,
+        cache=cache,
+        settings=Settings(upload_dir=upload_dir),
+    )
 
     _thread, final, _graph = await _run(
         deps,
         initial_state(
             "黑色耳机教学楼B栋-3楼",
             pending_ref=ref,
-            image_path="query.jpg",
+            image_path=query_image,
             retrieval_attempts=1,
         ),
     )
 
-    assert vision.calls == [("query.jpg", "candidate.jpg")]
+    assert [Path(query).name for query, _candidate in vision.calls] == [query_name]
+    assert [Path(candidate).name for _query, candidate in vision.calls] == [
+        candidate_name
+    ]
     assert len(final["matches"]) == 1
     assert final["matches"][0]["score"] == pytest.approx(0.4)
     assert "vision" in (final["matches"][0]["reason"] or "")
     assert final["top_score"] == pytest.approx(0.4)
+
+
+@pytest.mark.parametrize("malicious_suffix", ["absolute", "traversal", "other-name"])
+async def test_vision_cross_check_skips_untrusted_candidate_paths(
+    tmp_path: Path, malicious_suffix: str
+):
+    ref = f"pending-{uuid.uuid4().hex}"
+    candidate_id = str(uuid.uuid4())
+    query_name = f"{uuid.uuid4().hex}.png"
+    (tmp_path / query_name).write_bytes(b"\x89PNG query")
+    upload_dir = tmp_path.as_posix()
+    query_image = f"{upload_dir}/{query_name}"
+
+    secret = f"TOP-SECRET-{uuid.uuid4().hex}"
+    outside = tmp_path / "outside-secret.png"
+    outside.write_text(secret, encoding="utf-8")
+    if malicious_suffix == "absolute":
+        candidate_image = outside.as_posix()
+    elif malicious_suffix == "traversal":
+        candidate_image = f"{upload_dir}/../outside-secret.png"
+    else:
+        candidate_image = f"{upload_dir}/not-a-valid-upload-name.png"
+
+    cache = PendingSecretCache()
+    cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
+    mcp = FakeMCP(
+        vector_results=[
+            vector_row(candidate_id, "黑色耳机教学楼B栋-3楼", image_path=candidate_image)
+        ],
+        keyword_results=[],
+    )
+    vision = FakeVision({"same_item": False, "confidence": 0.2, "reason": secret})
+    deps = make_deps(
+        mcp=mcp,
+        vision=vision,
+        cache=cache,
+        settings=Settings(upload_dir=upload_dir),
+    )
+
+    _thread, final, _graph = await _run(
+        deps,
+        initial_state(
+            "黑色耳机教学楼B栋-3楼",
+            pending_ref=ref,
+            image_path=query_image,
+            retrieval_attempts=1,
+        ),
+    )
+
+    assert vision.calls == []
+    assert any(
+        "candidate_image_rejected" in warning for warning in final["warnings"]
+    ), final["warnings"]
+    assert secret not in _dump(final)
+    assert len(final["matches"]) == 1
+    assert "vision" not in (final["matches"][0]["reason"] or "")
 
 
 async def test_reranker_uses_active_query_and_top_five_fused_candidates():
