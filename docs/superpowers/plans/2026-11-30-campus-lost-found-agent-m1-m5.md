@@ -191,20 +191,20 @@
 
 **Files:**
 - Create: `backend/app/graphs/claim_graph.py`
-- Modify: `backend/app/services/unlock_cache.py`（实现 TTL 缓存）
+- Modify: `backend/app/mcp_server/client.py`（新增 `call_tool(..., retry_transport: bool = True)`；Graph B 核验必须传 False）
 - Test: `tests/unit/test_claim_graph.py`, `tests/integration/test_graph_b.py`
 
 **Interfaces:**
 - Consumes: Task 3 `Repository`/MCP 工具、Task 6 `GraphDeps`、`UnlockCache`。
 - Produces:
-  - `ClaimState` TypedDict：`claim_id, target_item_id, claimant_demo_id, has_secret_clue, verification_question, item_summary, pending_question, answer, manual_approve, verification_status, verification_method, retry_count, contact_unlocked, warnings, current_node`。**不得含 contact 明文**。
-  - `build_claim_graph(deps, checkpointer) -> CompiledStateGraph`；节点 `load_claim_context`、`wait_claim_confirmation`、`verify_claim`。
+  - `ClaimState` TypedDict：`claim_id, target_item_id, claimant_demo_id, has_secret_clue, verification_question, item_summary, pending_question, answer, manual_approve, verification_status, verification_method, retry_count, contact_unlocked, warnings: Annotated[list[str], operator.add], current_node`。**不得含 contact 明文**。
+  - `build_claim_graph(deps, checkpointer, *, unlock_cache: UnlockCache) -> CompiledStateGraph`；节点 `load_claim_context`、`wait_claim_confirmation`、`verify_claim`。
   - `UnlockCache(ttl_seconds=120)`：`put(claim_id, contact)`、`pop(claim_id) -> str | None`、`clear()`；线程安全（`threading.Lock`）。
-  - 路由：passed→END；rejected 且 `retry_count < 2`→`wait_claim_confirmation`；达到 2→END；无暗语且未 manual→END（item 回 open 由 MCP 完成）。
-- [ ] **Step 1: 写失败测试**：`load_claim_context` 只拿到公开字段；`has_secret_clue=False` 时 question 为“该帖未设置核验暗语……”，且 **不包含** 公开描述生成的题目；有暗语时 question 等于 MCP 返回；错误答案首次 resume 后再次 `interrupt` 且 `retry_count==1`；第二次错误后 END 且 item open；正确答案 END、`contact_unlocked=True`、`UnlockCache.pop` 拿到明文；checkpoint `aget_state` 的 values 中无明文 contact / secret_clue；`manual_approve=True` 在 demo 模式 passed+`manual_demo`，非 demo 抛 403 语义错误。
+  - 路由：passed→END；pending 且 `retry_count < 2`→`wait_claim_confirmation`；rejected→END；无暗语且 `manual_approve=False`→**重新 interrupt 等待人工放行，不调用 MCP、不消耗 retry**（`allowed_actions` 仅 demo 模式含 resume；非 demo 由 API 在 claim 创建时拒绝）；无暗语且 manual→pass（`manual_demo`）。
+- [ ] **Step 1: 写失败测试**：`load_claim_context` 只拿到公开字段；`has_secret_clue=False` 时 question 为“该帖未设置核验暗语……”，且 **不包含** 公开描述生成的题目；有暗语时 question 等于 MCP 返回；错误答案首次 resume 后再次 `interrupt` 且 `retry_count==1`；第二次错误后 END 且 item open；正确答案 END、`contact_unlocked=True`、`UnlockCache.pop` 拿到明文；checkpoint `aget_state` 的 values 中无明文 contact / secret_clue；`manual_approve=True` 在 demo 模式 passed+`manual_demo`，非 demo 抛 403 语义错误；无暗语 + 普通答案 → 再次 interrupt 且 MCP 零调用；无暗语 + manual → passed。
 - [ ] **Step 2: 运行确认失败**。
-- [ ] **Step 3: 实现**。`wait_claim_confirmation` 用 `interrupt(payload)`，resume 值可 str 或 dict；`verify_claim` 调 `mcp.call_tool("verify_and_unlock_claim")`，通过时 `cache.put`，state 只记 `contact_unlocked`；不得把 tool 返回的 contact 直接并入 state。
-- [ ] **Step 4: 真实 DB + AsyncPostgresSaver 测试**；断言 `SELECT` checkpoint 表 JSON 中不含明文 contact/secret 值（用 `grep` SQL 参数化查询）。
+- [ ] **Step 3: 实现**。`wait_claim_confirmation` 用 `interrupt(payload)`，resume 值可 str 或 dict；`verify_claim` 调 `mcp.call_tool("verify_and_unlock_claim", ..., retry_transport=False)`（核验有副作用，禁止传输层自动重试），通过时 `cache.put`，state 只记 `contact_unlocked`；不得把 tool 返回的 contact 直接并入 state。`load_claim_context` 对 MCP not-found 错误给出明确 `ClaimNotFound` 语义。
+- [ ] **Step 4: 真实 DB + AsyncPostgresSaver 测试**；断言 `SELECT` checkpoint 表 JSON 中不含明文 contact/secret 值（用 `grep` SQL 参数化查询）；用 repo-backed fake MCP 验证真实状态转移（claim/item status）。
 - [ ] **Step 5: 全绿并提交** `feat(m3): Graph B HITL verification, retry/open rollback, unlock cache`。
 
 ---
