@@ -80,6 +80,8 @@ docker compose up --build
 服务与端口：`db` `127.0.0.1:5433`（容器内 5432，仅绑定回环，供 seed/selfcheck）、`api` 8100、`frontend` 8501；
 `mcp` 的 8200 **不发布宿主端口**，只在 compose 网络内由 API 访问。
 `mcp`/`api`/`frontend` 通过 `env_file: .env` 读取配置；`DATABASE_URL`、`MCP_URL` 等由 compose 指向容器网络。
+上传目录使用命名卷 `uploads_data`：`api` 读写、`mcp` **只读**挂载，因此带图发帖的 `image_path`
+在 MCP 持久化边界可见（不再依赖宿主 `./uploads` 的权限/属主）。
 
 > **安全警告**：`DEMO_MODE=true` 的 `manual_approve` 是**仅限本机演示**的后门；MCP 工具是无认证的数据面，
 > 必须保持内网（compose 已移除此端口映射，切勿手工加回）。面向真实用户/生产部署时必须增加认证、授权、
@@ -145,7 +147,7 @@ BACKEND_URL=http://127.0.0.1:8100 streamlit run frontend/app.py
 | `API_HOST` / `API_PORT` | `127.0.0.1` / `8100` | `run_api` 监听；Docker 中 `0.0.0.0` |
 | `UPLOAD_DIR` | `uploads` | 图片上传目录（只允许 `uploads/<32hex>.<png/jpg/jpeg/webp/gif>`） |
 | `TRACE_LOG_PATH` | `logs/traces.jsonl` | 无 Langfuse 时的本地 trace |
-| `EVAL_DATABASE_URL` | 空 | 评测库；**留空/不传 `--db-url` 时启动一次性隔离库**（不会复用 `DATABASE_URL`）。若显式设置，必须是空库或只含 `dataset_tag='eval'` 的库；评测在写入前拒绝 demo `DATABASE_URL` 与任何含非 eval 业务行的库，且**从不 truncate 业务表** |
+| `EVAL_DATABASE_URL` | 空 | 评测库；**留空/不传 `--db-url` 时启动一次性隔离库**（不会复用 `DATABASE_URL`）。若显式设置，必须是空库或只含 `dataset_tag='eval'` 的库；demo `DATABASE_URL` 在连接/写 schema 前拒绝，其他含非 eval 业务行的库在 **seed 前**拒绝（schema DDL 可能已执行），且**从不 truncate 业务表** |
 
 `FERNET_KEY` 生成：
 

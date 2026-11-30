@@ -163,6 +163,13 @@ def test_compose_has_all_four_services(compose: dict) -> None:
     assert set(services) == {"db", "mcp", "api", "frontend"}
 
 
+def test_compose_declares_shared_uploads_volume(compose: dict) -> None:
+    volumes = compose.get("volumes") or {}
+    assert "uploads_data" in volumes, (
+        "api and mcp must share uploads through a named volume (no host bind)"
+    )
+
+
 def test_compose_db_is_pgvector_with_loopback_port_and_healthcheck(compose: dict) -> None:
     db = compose["services"]["db"]
     assert str(db["image"]).startswith("pgvector/pgvector:pg16")
@@ -186,6 +193,11 @@ def test_compose_mcp_service(compose: dict) -> None:
     assert _ports(mcp) == []
     assert "8200" in [str(port) for port in mcp.get("expose") or []]
     assert mcp["env_file"] == ".env"
+    mounts = " ".join(str(volume) for volume in mcp["volumes"])
+    assert "uploads_data:/app/uploads:ro" in mounts, (
+        "MCP must mount the shared uploads volume read-only; graph persistence "
+        "validates API-written image paths"
+    )
     env = mcp["environment"]
     assert env["DATABASE_URL"] == (
         "postgresql://campus:campus@db:5432/campus_lost_found"
@@ -216,7 +228,10 @@ def test_compose_api_service(compose: dict) -> None:
     assert conditions["db"] == "service_healthy"
     assert conditions["mcp"] == "service_healthy"
     mounts = " ".join(str(volume) for volume in api["volumes"])
-    assert "uploads" in mounts and "logs" in mounts
+    assert "uploads_data:/app/uploads" in mounts, (
+        "API must write uploads into the volume MCP reads"
+    )
+    assert "./logs:/app/logs" in mounts
     health_test = " ".join(str(part) for part in api["healthcheck"]["test"])
     assert "urllib.request" in health_test
     assert "http://127.0.0.1:8100/health" in health_test

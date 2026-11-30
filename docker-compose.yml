@@ -34,6 +34,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      # Graph A forwards the API-relative image path through MCP; both roles
+      # must see the same files.  MCP only reads, API owns the write mount.
+      - uploads_data:/app/uploads:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import socket;s=socket.create_connection(('127.0.0.1', 8200), 3);s.close()"]
       interval: 10s
@@ -60,7 +64,7 @@ services:
       mcp:
         condition: service_healthy
     volumes:
-      - ./uploads:/app/uploads
+      - uploads_data:/app/uploads
       - ./logs:/app/logs
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8100/health')"]
@@ -91,3 +95,5 @@ services:
 
 volumes:
   pgdata:
+  # Shared by api (rw) and mcp (ro) so the vision boundary sees uploaded files.
+  uploads_data:

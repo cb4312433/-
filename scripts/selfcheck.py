@@ -7,6 +7,7 @@ Modes:
   free ports (18100/18200 by default), seeds the demo corpus, then drives the
   public HTTP API with ``httpx``:
     health -> post clarification interrupt -> GET thread -> resume -> done,
+    image upload -> image post through the MCP persist boundary ->
     demo found item -> two concurrent claims (exactly one 200 + 409) ->
     wrong answer retry -> correct answer unlocks the seeded contact.
   Everything is torn down at the end (child processes + PostgreSQL).
@@ -24,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
 import json
 import os
 import shutil
@@ -93,6 +95,11 @@ REQUIRED_ENV_KEYS = {
 LOCAL_LOST_TEXT = "我的保温杯落在教学楼B栋了，杯盖上有个小挂件"  # color is missing
 LOCAL_LOST_ANSWER = "蓝色"
 WRONG_CLAIM_ANSWER = "这是一把黑色雨伞"
+_IMAGE_POST_TEXT = "捡到一个蓝色保温杯，在教学楼B栋-3楼"  # all key fields present
+_TINY_PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8"
+    "/x8AAwMCAO+/p9sAAAAASUVORK5CYII="
+)
 
 
 class SelfCheckError(AssertionError):
@@ -259,7 +266,72 @@ async def run_http_e2e(
             f" ({len(matches)} match(es))"
         )
 
-        # (c) pick a seeded found item with a secret clue.
+        # (c) image upload -> POST /posts -> MCP persist boundary must see the
+        # file.  This is the Docker regression guard: API and MCP are separate
+        # containers, so the upload volume must be mounted on both.
+        upload_response = await client.post(
+            "/uploads",
+            files={"file": ("selfcheck.png", _TINY_PNG, "image/png")},
+        )
+        _require(
+            upload_response.status_code == 200,
+            f"POST /uploads returned {upload_response.status_code}: "
+            f"{upload_response.text[:300]}",
+        )
+        image_path = upload_response.json().get("image_path")
+        _require(
+            isinstance(image_path, str)
+            and image_path.strip()
+            and image_path.lower().endswith(".png"),
+            f"upload response has an unexpected image_path: {image_path!r}",
+        )
+        image_response = await client.post(
+            "/posts",
+            json={
+                "post_type": "found",
+                "raw_text": _IMAGE_POST_TEXT,
+                "contact_info": "selfcheck-image@example.invalid",
+                "demo_user_id": "selfcheck_image",
+                "image_path": image_path,
+            },
+        )
+        _require(
+            image_response.status_code == 200,
+            f"image POST /posts returned {image_response.status_code}: "
+            f"{image_response.text[:300]}",
+        )
+        image_events = parse_sse(image_response.text)
+        image_error = find_event(image_events, "error")
+        _require(
+            image_error is None,
+            "image POST /posts returned an error event (MCP could not read the "
+            f"uploaded file): {image_error}",
+        )
+        image_done = find_event(image_events, "done")
+        _require(
+            image_done is not None,
+            "image POST /posts did not reach done; events="
+            f"{[event['event'] for event in image_events]}",
+        )
+        image_item_id = str(image_done.get("item_id") or "")
+        _require(image_item_id, "image POST /posts done event has no item_id")
+        image_item_response = await client.get(f"/items/{image_item_id}")
+        _require(
+            image_item_response.status_code == 200,
+            "image item public detail was not 200",
+        )
+        image_item = image_item_response.json()
+        _require(
+            image_item.get("image_path") == image_path,
+            f"persisted image_path {image_item.get('image_path')!r} != "
+            f"uploaded {image_path!r}",
+        )
+        passes.append(
+            f"PASS image post: path={image_path} item={image_item_id} "
+            f"status={image_item.get('status')}"
+        )
+
+        # (d) pick a seeded found item with a secret clue.
         items_response = await client.get(
             "/items",
             params={"post_type": "found", "status": "open", "limit": 200},
@@ -536,6 +608,13 @@ def _validate_compose() -> list[str]:
         not (mcp.get("ports") or []),
         "mcp must not publish a host port (internal compose network only)",
     )
+    uploads_volume_defined = "uploads_data" in (data.get("volumes") or {})
+    _require(uploads_volume_defined, "compose must define the shared uploads_data volume")
+    _require(
+        "uploads_data:/app/uploads:ro"
+        in [str(volume) for volume in mcp.get("volumes") or []],
+        "mcp must mount shared uploads read-only (image_path validation needs the file)",
+    )
     api = services["api"]
     api_command = api.get("command")
     if isinstance(api_command, list):
@@ -556,6 +635,11 @@ def _validate_compose() -> list[str]:
     _require(
         "8501:8501" in [str(port) for port in frontend.get("ports") or []],
         "frontend port mismatch",
+    )
+    _require(
+        "uploads_data:/app/uploads"
+        in [str(volume) for volume in api.get("volumes") or []],
+        "api must mount the shared uploads volume read-write",
     )
     return [
         f"DRY-RUN compose: services={sorted(services)}",
@@ -675,6 +759,7 @@ def run_docker_mode() -> int:
     print(f"docker: using env file {env_path}", flush=True)
     # `up` may partially create containers before failing; always try down.
     compose_attempted = False
+    passed = False
     try:
         compose_attempted = True
         up = _run_compose(["up", "-d", "--build"], compose_env)
@@ -702,6 +787,7 @@ def run_docker_mode() -> int:
             f"PASS selfcheck docker: all {len(passes)} HTTP checks passed",
             flush=True,
         )
+        passed = True
         return 0
     except SelfCheckError as exc:
         print(f"FAIL selfcheck docker: {exc}", flush=True)
@@ -711,10 +797,15 @@ def run_docker_mode() -> int:
         return 1
     finally:
         if compose_attempted:
-            down = _run_compose(["down", "-v"], compose_env)
-            print("docker compose down -v:", down.returncode, flush=True)
+            # Preserve volumes on failure so the DB/uploads state stays available
+            # for debugging; only a green run removes the volume.
+            down_args = ["down", "-v"] if passed else ["down"]
+            down = _run_compose(down_args, compose_env)
+            print(f"docker compose {' '.join(down_args)}:", down.returncode, flush=True)
             if down.returncode != 0:
                 print(down.stderr[-2000:], flush=True)
+            elif not passed:
+                print("FAILED run: kept compose volumes for debugging", flush=True)
 
 
 # ---------------------------------------------------------------------------
