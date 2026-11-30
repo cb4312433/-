@@ -77,6 +77,10 @@ async def test_run_eval_smoke_starts_its_own_pgserver(tmp_path, monkeypatch):
         report["meta"]["disclaimer"]
         == "合成+手写混合，仅组间对比，不代表线上真实召回率"
     )
+    # FPR now uses a decision threshold; the definition/threshold are reported.
+    assert report["meta"]["fpr_threshold"] == 0.5
+    assert "fpr_definition" in report["meta"]
+    assert "no_match" in report["meta"]["fpr_definition"]
     for name, group in report["groups"].items():
         assert set(group) == {
             "hit@1",
@@ -87,17 +91,64 @@ async def test_run_eval_smoke_starts_its_own_pgserver(tmp_path, monkeypatch):
             "latency_ms",
             "n",
             "errors",
+            "trace",
         }, name
         assert group["n"] == 2
         assert group["errors"] == []
-        for metric in ("hit@1", "recall@5", "mrr", "fpr"):
+        for metric in ("hit@1", "recall@5", "mrr"):
             interval = group["ci95"][metric]
             assert isinstance(interval, list) and len(interval) == 2, (name, metric)
             assert all(isinstance(bound, float) for bound in interval)
             assert interval[0] <= interval[1]
+        # The first two queries are both answerable, so FPR has no sample and
+        # must be null (with a caveat) instead of a fake 1.0.
+        assert group["fpr"] is None, name
+        assert group["ci95"]["fpr"] is None, name
         latency = group["latency_ms"]
         assert latency["p50"] >= 0.0
         assert latency["p95"] >= latency["p50"]
+
+    # Trace counters prove the four group wirings are actually distinct.
+    traces = {name: group["trace"] for name, group in report["groups"].items()}
+    for trace in traces.values():
+        assert set(trace) == {
+            "vector_calls",
+            "keyword_calls",
+            "rrf_calls",
+            "rerank_calls",
+            "rewrite_calls",
+            "rewrite_method",
+            "rewrites",
+        }
+    assert traces["A"] == {
+        "vector_calls": 2,
+        "keyword_calls": 0,
+        "rrf_calls": 0,
+        "rerank_calls": 0,
+        "rewrite_calls": 0,
+        "rewrite_method": None,
+        "rewrites": [],
+    }
+    assert traces["B"]["vector_calls"] == 2
+    assert traces["B"]["keyword_calls"] == 2
+    assert traces["B"]["rrf_calls"] == 2
+    assert traces["B"]["rerank_calls"] == 0
+    assert traces["B"]["rewrite_calls"] == 0
+    assert traces["C"]["vector_calls"] == 2
+    assert traces["C"]["keyword_calls"] == 2
+    assert traces["C"]["rrf_calls"] == 2
+    assert traces["C"]["rerank_calls"] == 2
+    assert traces["C"]["rewrite_calls"] == 0
+    assert traces["D"]["vector_calls"] == 3
+    assert traces["D"]["keyword_calls"] == 3
+    assert traces["D"]["rrf_calls"] == 3
+    assert traces["D"]["rerank_calls"] == 3
+    assert traces["D"]["rewrite_calls"] == 1
+    assert traces["D"]["rewrite_method"] == "attrs+synonyms"
+    assert len(traces["D"]["rewrites"]) == 1
+    rewrite = traces["D"]["rewrites"][0]
+    assert rewrite["query_id"]
+    assert rewrite["rewritten"]
 
     # Keyless extraction still reports both rule and llm slots (fallback marked).
     assert report["extraction"]["llm_mode"] == "mock/rule fallback"
@@ -120,4 +171,12 @@ async def test_run_eval_smoke_starts_its_own_pgserver(tmp_path, monkeypatch):
     assert payload["meta"]["query_count"] == 2
     markdown = out_path.with_name("report_latest.md")
     assert markdown.is_file()
-    assert "合成+手写混合" in markdown.read_text(encoding="utf-8")
+    markdown_text = markdown.read_text(encoding="utf-8")
+    assert "合成+手写混合" in markdown_text
+    # The Markdown pipeline table must expose the same group wiring.
+    assert "vector_calls" in markdown_text
+    assert "| A | 2 | 0 | 0 | 0 | 0 |" in markdown_text
+    assert "| B | 2 | 2 | 2 | 0 | 0 |" in markdown_text
+    assert "| C | 2 | 2 | 2 | 2 | 0 |" in markdown_text
+    assert "| D | 3 | 3 | 3 | 3 | 1 |" in markdown_text
+    assert "attrs+synonyms" in markdown_text

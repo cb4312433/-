@@ -6,8 +6,9 @@ run with ``python eval/run_eval.py`` in a keyless, network-free environment:
 - ``hit_at_k`` / ``recall_at_k`` / ``mrr`` operate on an ``expected`` id list and
   a ``ranked`` id list.  An empty expected set is not an answerable query, so
   all three return ``0.0`` instead of dividing by zero.
-- ``false_positive_rate`` scores the ``no_match`` queries: a query is "flagged"
-  when the pipeline returned at least one result.
+- ``false_positive_rate`` scores the ``no_match`` queries from flags supplied by
+  the harness after its documented decision threshold (vector similarity for
+  A/B, rerank score for C/D); "flagged" no longer means "any row returned".
 - ``bootstrap_ci`` is a percentile bootstrap using only :mod:`random` (no numpy)
   with the 2.5 / 97.5 percentiles.
 - ``spearman`` computes rank correlation by hand (average ranks for ties); no

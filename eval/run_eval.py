@@ -59,6 +59,7 @@ from backend.app.services.extractor import (
 from backend.app.services.llm_client import build_text_llm, build_vision_llm
 from backend.app.services.reranker import build_reranker
 from backend.app.services.tokenizer import (
+    load_aliases,
     normalize_text,
     rrf_fuse,
     tokenize,
@@ -82,7 +83,16 @@ _FANOUT_TOP_K = 20
 _RRF_TOP_N = 15
 _TOP_K = 5
 _LOW_SCORE_THRESHOLD = 0.55
+_FPR_THRESHOLD = 0.5
+_FPR_DEFINITION = (
+    "A/B 组用 top1 候选的向量余弦相似度（1-distance）≥0.5 判定 no_match query "
+    "是否 flagged（B 的 top1 若仅来自 FTS 则无该分数、不计入）；C/D 组用 top1 "
+    "rerank 分数≥0.5 判定；无可用分数的 query 不计入 FPR；组内没有可判定样本时 "
+    "fpr=null，不伪报 1.0"
+)
+_REWRITE_METHOD = "attrs+synonyms"
 _VALID_GROUPS = ("A", "B", "C", "D")
+_ALIAS_MAP = load_aliases()
 _FIELDS = (
     "category",
     "brand",
@@ -96,7 +106,7 @@ _GROUP_DEFS = {
     "A": "仅向量召回：vector top20 → top5",
     "B": "向量+关键词 RRF：vector top20 + keyword top20 → RRF top15 → top5",
     "C": "B + 重排：RRF top15 → rerank top5（reranker 为空/失败回退 B top5）",
-    "D": "C + 条件改写：C top score < 0.55 时用 tokens_str 归一化改写并重跑 B/C 一次",
+    "D": "C + 条件改写：C top score < 0.55 时用 attrs+校园同义词扩展改写并重跑 B/C 一次",
 }
 _JUDGE_SYSTEM_PROMPT = (
     "你是校园失物招领评测裁判。只输出一个 JSON 对象，不要输出 Markdown 或解释："
@@ -167,6 +177,58 @@ def _rank_relevance(ranked: Sequence[str], expected: Sequence[str]) -> float:
         if item_id in expected_set:
             return float(6 - position)
     return 1.0
+
+
+def _vector_similarity(row: Mapping[str, Any] | None) -> float | None:
+    """Cosine similarity encoded by ``vector_recall`` as ``distance``."""
+    if not isinstance(row, Mapping):
+        return None
+    distance = row.get("distance")
+    if distance is None:
+        return None
+    try:
+        value = float(distance)
+    except (TypeError, ValueError):
+        return None
+    return round(max(0.0, min(1.0, 1.0 - value)), 6)
+
+
+def _alias_expansions(text: str) -> list[str]:
+    """Canonical campus aliases whose colloquial surface appears in ``text``."""
+    normalized = normalize_text(text)
+    expansions: list[str] = []
+    for surface, canonical in _ALIAS_MAP.items():
+        if len(surface) < 2 or surface == canonical:
+            continue
+        if surface in normalized and canonical not in expansions:
+            expansions.append(canonical)
+    return expansions
+
+
+def _rewrite_query_attrs_synonyms(query: str) -> str:
+    """Public deterministic rewrite: original query + rule attrs + campus aliases.
+
+    Only the public query text is consulted (never expected/ground-truth ids).
+    ``extract()`` runs the same rule extractor used by the M0 baseline; the
+    campus alias map supplies canonical synonyms for colloquial surfaces.
+    """
+    attrs = dict(rule_extract(query).get("attributes") or {})
+    parts: list[str] = [query.strip()]
+    for field in _FIELDS:
+        value = attrs.get(field)
+        if isinstance(value, str) and value.strip():
+            parts.append(value.strip())
+    parts.extend(_alias_expansions(query))
+
+    seen: set[str] = set()
+    deduped: list[str] = []
+    for part in parts:
+        key = normalize_text(part)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        deduped.append(part)
+    return tokens_str(" ".join(deduped))
 
 
 def _map_rerank_rows(
@@ -258,6 +320,7 @@ async def _hybrid_candidates(
                 "score": round(float(fusion_score), 6),
                 "summary": row.get("summary"),
                 "attrs": dict(row.get("attrs") or {}),
+                "vector_similarity": _vector_similarity(row),
             }
         )
     return candidates
@@ -306,9 +369,19 @@ async def _run_group(
     embedder: Any,
     reranker: Any,
 ) -> dict[str, Any]:
-    """Run one ablation group for one query; returns ranked ids + trace flags."""
+    """Run one ablation group for one query; returns ranked ids + trace counters."""
+    counts: dict[str, int] = {
+        "vector_calls": 0,
+        "keyword_calls": 0,
+        "rrf_calls": 0,
+        "rerank_calls": 0,
+        "rewrite_calls": 0,
+    }
+
     if group == "A":
         rows = await _vector_rows(repo, embedder, query)
+        counts["vector_calls"] = 1
+        top_row = rows[0] if rows else None
         return {
             "ranked": [
                 str(row["id"]) for row in rows[:_TOP_K] if row.get("id")
@@ -317,19 +390,37 @@ async def _run_group(
             "rewritten": False,
             "top_score": 0.0,
             "rewritten_query": None,
+            "rewrite_method": None,
+            "decision_score": _vector_similarity(top_row),
+            "trace": counts,
         }
 
     candidates = await _hybrid_candidates(repo, embedder, query)
+    counts["vector_calls"] += 1
+    counts["keyword_calls"] += 1
+    counts["rrf_calls"] += 1
+
     if group == "B":
+        top_candidate = candidates[0] if candidates else None
         return {
             "ranked": [str(candidate["item_id"]) for candidate in candidates[:_TOP_K]],
             "rerank_used": False,
             "rewritten": False,
             "top_score": 0.0,
             "rewritten_query": None,
+            "rewrite_method": None,
+            "decision_score": (
+                top_candidate.get("vector_similarity")
+                if top_candidate is not None
+                else None
+            ),
+            "trace": counts,
         }
 
+    if candidates and reranker is not None:
+        counts["rerank_calls"] += 1
     ranked, rerank_used, top_score = await _finalize(reranker, query, candidates)
+    decision_score = top_score if rerank_used else None
     if group == "C":
         return {
             "ranked": ranked,
@@ -337,19 +428,33 @@ async def _run_group(
             "rewritten": False,
             "top_score": top_score,
             "rewritten_query": None,
+            "rewrite_method": None,
+            "decision_score": decision_score,
+            "trace": counts,
         }
 
-    # Group D: one deterministic rewrite when the C-stage score is low.
+    # Group D: one attrs+synonyms rewrite when the C-stage score is low.
     rewritten = False
     rewritten_query: str | None = None
+    rewrite_method: str | None = None
     if top_score < _LOW_SCORE_THRESHOLD:
-        rewritten_query = tokens_str(query)
+        rewritten_query = _rewrite_query_attrs_synonyms(query)
         if rewritten_query.strip():
             rewritten = True
-            candidates = await _hybrid_candidates(repo, embedder, rewritten_query)
+            rewrite_method = _REWRITE_METHOD
+            counts["rewrite_calls"] += 1
+            candidates = await _hybrid_candidates(
+                repo, embedder, rewritten_query
+            )
+            counts["vector_calls"] += 1
+            counts["keyword_calls"] += 1
+            counts["rrf_calls"] += 1
+            if candidates and reranker is not None:
+                counts["rerank_calls"] += 1
             ranked, rerank_used, top_score = await _finalize(
                 reranker, rewritten_query, candidates
             )
+            decision_score = top_score if rerank_used else None
 
     return {
         "ranked": ranked,
@@ -357,6 +462,9 @@ async def _run_group(
         "rewritten": rewritten,
         "top_score": top_score,
         "rewritten_query": rewritten_query,
+        "rewrite_method": rewrite_method,
+        "decision_score": decision_score,
+        "trace": counts,
     }
 
 
@@ -376,7 +484,7 @@ async def _evaluate_groups(
 ) -> tuple[
     dict[str, dict[str, list[str]]],
     dict[str, Any],
-    dict[str, dict[str, int]],
+    dict[str, dict[str, Any]],
 ]:
     results: dict[str, dict[str, list[str]]] = {group: {} for group in groups}
     hit_values: dict[str, list[float]] = {group: [] for group in groups}
@@ -385,8 +493,17 @@ async def _evaluate_groups(
     fpr_values: dict[str, list[float]] = {group: [] for group in groups}
     latencies: dict[str, list[float]] = {group: [] for group in groups}
     errors: dict[str, list[dict[str, str]]] = {group: [] for group in groups}
-    trace: dict[str, dict[str, int]] = {
-        group: {"rerank_used": 0, "rewritten": 0} for group in groups
+    trace: dict[str, dict[str, Any]] = {
+        group: {
+            "vector_calls": 0,
+            "keyword_calls": 0,
+            "rrf_calls": 0,
+            "rerank_calls": 0,
+            "rewrite_calls": 0,
+            "rewrite_method": None,
+            "rewrites": [],
+        }
+        for group in groups
     }
 
     for query_row in queries:
@@ -416,8 +533,8 @@ async def _evaluate_groups(
                     hit_values[group].append(0.0)
                     recall_values[group].append(0.0)
                     mrr_values[group].append(0.0)
-                else:
-                    fpr_values[group].append(0.0)
+                # A failed no_match query has no decision score, so it is
+                # excluded from the FPR sample rather than counted as flagged.
                 continue
 
             elapsed_ms = (time.perf_counter() - started) * 1000.0
@@ -430,30 +547,59 @@ async def _evaluate_groups(
                 recall_values[group].append(recall_at_k(expected, ranked, _TOP_K))
                 mrr_values[group].append(mrr(expected, ranked))
             else:
-                fpr_values[group].append(1.0 if ranked else 0.0)
+                # No-match is only flagged when the group's decision score
+                # (vector similarity for A/B, rerank score for C/D) crosses
+                # the documented threshold.  No score => excluded.
+                decision_score = outcome.get("decision_score")
+                if decision_score is not None:
+                    try:
+                        score = float(decision_score)
+                    except (TypeError, ValueError):
+                        score = None
+                    if score is not None:
+                        fpr_values[group].append(
+                            1.0 if score >= _FPR_THRESHOLD else 0.0
+                        )
 
-            if outcome.get("rerank_used"):
-                trace[group]["rerank_used"] += 1
-            if outcome.get("rewritten"):
-                trace[group]["rewritten"] += 1
+            outcome_trace = outcome.get("trace") or {}
+            for counter in (
+                "vector_calls",
+                "keyword_calls",
+                "rrf_calls",
+                "rerank_calls",
+                "rewrite_calls",
+            ):
+                trace[group][counter] += int(outcome_trace.get(counter, 0))
+            if outcome.get("rewritten") and outcome.get("rewritten_query"):
+                trace[group]["rewrites"].append(
+                    {
+                        "query_id": query_id,
+                        "rewritten": str(outcome["rewritten_query"]),
+                    }
+                )
+                trace[group]["rewrite_method"] = (
+                    outcome.get("rewrite_method") or _REWRITE_METHOD
+                )
 
     group_reports: dict[str, Any] = {}
     for group in groups:
+        fpr_sample = fpr_values[group]
+        fpr_value = (
+            round(false_positive_rate(sum(fpr_sample), len(fpr_sample)), 6)
+            if fpr_sample
+            else None
+        )
+        fpr_ci = list(bootstrap_ci(fpr_sample)) if fpr_sample else None
         group_reports[group] = {
             "hit@1": _mean(hit_values[group]),
             "recall@5": _mean(recall_values[group]),
             "mrr": _mean(mrr_values[group]),
-            "fpr": round(
-                false_positive_rate(
-                    sum(fpr_values[group]), len(fpr_values[group])
-                ),
-                6,
-            ),
+            "fpr": fpr_value,
             "ci95": {
                 "hit@1": list(bootstrap_ci(hit_values[group])),
                 "recall@5": list(bootstrap_ci(recall_values[group])),
                 "mrr": list(bootstrap_ci(mrr_values[group])),
-                "fpr": list(bootstrap_ci(fpr_values[group])),
+                "fpr": fpr_ci,
             },
             "latency_ms": {
                 "p50": round(percentile(latencies[group], 50), 3),
@@ -461,6 +607,7 @@ async def _evaluate_groups(
             },
             "n": len(queries),
             "errors": errors[group],
+            "trace": trace[group],
         }
 
     return results, group_reports, trace
@@ -739,8 +886,13 @@ def _fmt(value: Any) -> str:
         return "—"
 
 
-def _fmt_ci(interval: Sequence[float]) -> str:
-    return f"[{_fmt(interval[0])}, {_fmt(interval[1])}]"
+def _fmt_ci(interval: Sequence[float] | None) -> str:
+    if interval is None:
+        return "—"
+    try:
+        return f"[{_fmt(interval[0])}, {_fmt(interval[1])}]"
+    except (TypeError, IndexError):
+        return "—"
 
 
 def _render_markdown(report: Mapping[str, Any], trace: Mapping[str, Any]) -> str:
@@ -763,6 +915,8 @@ def _render_markdown(report: Mapping[str, Any], trace: Mapping[str, Any]) -> str
     types_text = " / ".join(f"{key} {value}" for key, value in types.items())
     if types_text:
         lines.append(f"- Query 类型：{types_text}")
+    lines.append(f"- FPR 判定阈值：{meta.get('fpr_threshold')}")
+    lines.append(f"- FPR 判定定义：{meta.get('fpr_definition')}")
     lines.append(f"- 免责声明：**{meta['disclaimer']}**")
     lines.append("")
     lines.append("## 四组消融指标")
@@ -788,7 +942,8 @@ def _render_markdown(report: Mapping[str, Any], trace: Mapping[str, Any]) -> str
     lines.append("")
     lines.append(
         "> Hit@1 / Recall@5 / MRR 仅在有 `expected_item_ids` 的 Query 上计算；"
-        "FPR 仅在 `no_match` Query 上计算（返回任意结果即判定为 flagged）。"
+        "FPR 仅在 `no_match` Query 上计算，且只有 top1 判定分数 ≥ 阈值才 flagged；"
+        "组内没有可判定样本时 FPR 记为 `null`（而非 1.000）。"
     )
     lines.append("")
     lines.append("## Bootstrap 95% CI（1000 次重采样）")
@@ -800,20 +955,38 @@ def _render_markdown(report: Mapping[str, Any], trace: Mapping[str, Any]) -> str
         lines.append(
             "| {name} | {hit} | {recall} | {mrr} | {fpr} |".format(
                 name=name,
-                hit=_fmt_ci(ci.get("hit@1", [0, 0])),
-                recall=_fmt_ci(ci.get("recall@5", [0, 0])),
-                mrr=_fmt_ci(ci.get("mrr", [0, 0])),
-                fpr=_fmt_ci(ci.get("fpr", [0, 0])),
+                hit=_fmt_ci(ci.get("hit@1")),
+                recall=_fmt_ci(ci.get("recall@5")),
+                mrr=_fmt_ci(ci.get("mrr")),
+                fpr=_fmt_ci(ci.get("fpr")),
             )
         )
     lines.append("")
     lines.append("### 管线行为记录")
     lines.append("")
-    lines.append("| 组 | rerank_used | rewritten |")
-    lines.append("|---|---|---|")
+    lines.append(
+        "| 组 | vector_calls | keyword_calls | rrf_calls | rerank_calls | rewrite_calls |"
+    )
+    lines.append("|---|---|---|---|---|---|")
     for name, counts in trace.items():
         lines.append(
-            f"| {name} | {counts.get('rerank_used', 0)} | {counts.get('rewritten', 0)} |"
+            f"| {name} | {counts.get('vector_calls', 0)} | "
+            f"{counts.get('keyword_calls', 0)} | {counts.get('rrf_calls', 0)} | "
+            f"{counts.get('rerank_calls', 0)} | {counts.get('rewrite_calls', 0)} |"
+        )
+    rewrite_methods = sorted(
+        {
+            str(counts.get("rewrite_method"))
+            for counts in trace.values()
+            if counts.get("rewrite_method")
+        }
+    )
+    if rewrite_methods:
+        lines.append("")
+        lines.append(
+            "- 改写方法：" + "、".join(f"`{method}`" for method in rewrite_methods)
+            + "；具体改写后的 query 见 `report.json` 的 "
+            "`groups.<组>.trace.rewrites`。"
         )
     lines.append("")
     lines.append("### 四组定义")
@@ -997,6 +1170,8 @@ async def run_eval(
                 "group_defs": {
                     group: _GROUP_DEFS[group] for group in requested_groups
                 },
+                "fpr_threshold": _FPR_THRESHOLD,
+                "fpr_definition": _FPR_DEFINITION,
                 "disclaimer": DISCLAIMER,
             },
             "extraction": extraction,
