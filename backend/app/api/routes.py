@@ -21,8 +21,10 @@ Privacy boundary (design §5.1 / §7.1):
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
+import re
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -44,7 +46,7 @@ from ..db.repository import ClaimConflict, ClaimNotFound, Repository
 from ..graphs.claim_graph import ManualApprovalForbidden, build_claim_graph
 from ..graphs.post_graph import build_post_graph
 from ..graphs.state import GraphDeps
-from ..mcp_server.client import MCPClient, MCPClientError
+from ..mcp_server.client import MCPClient, MCPToolError
 from ..schemas import (
     ClaimCreate,
     ExtractResult,
@@ -80,6 +82,7 @@ _CONTENT_TYPE_TO_EXTENSION: dict[str, str] = {
     "image/webp": "webp",
     "image/gif": "gif",
 }
+_IMAGE_FILENAME_PATTERN = r"[0-9a-f]{32}\.(?:png|jpg|jpeg|webp|gif)"
 
 POST_THREAD_PREFIX = "post:"
 CLAIM_THREAD_PREFIX = "claim:"
@@ -127,6 +130,16 @@ def _require_thread_graph(
 
 def _thread_config(thread_id: str) -> dict[str, Any]:
     return {"configurable": {"thread_id": thread_id}}
+
+
+def _require_uuid_arg(value: str, field_name: str) -> None:
+    """Reject non-UUID client input with 422 instead of a repository ValueError."""
+    try:
+        uuid.UUID(str(value))
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise HTTPException(
+            status_code=422, detail=f"{field_name} must be a UUID string"
+        ) from exc
 
 
 def _thread_status(snapshot: Any) -> str:
@@ -243,10 +256,10 @@ async def _stream_graph_events(
     """Stream ``start`` -> ``node``* -> ``interrupt``/``done`` (or ``error``)."""
     yield format_sse("start", {"thread_id": thread_id})
     config = _thread_config(thread_id)
+    stream: Any = None
     try:
-        async for chunk in graph.astream(
-            graph_input, config, stream_mode="updates"
-        ):
+        stream = graph.astream(graph_input, config, stream_mode="updates")
+        async for chunk in stream:
             if not isinstance(chunk, dict):
                 continue
             for name in chunk:
@@ -268,16 +281,43 @@ async def _stream_graph_events(
             "SSE stream failed for thread %s (%s)", thread_id, type(exc).__name__
         )
         yield format_sse("error", safe_error_payload(exc))
+    finally:
+        # Close the graph stream on every exit path (normal end, graph error or
+        # client disconnect), so the checkpointer/session context never leaks.
+        if stream is not None:
+            aclose = getattr(stream, "aclose", None)
+            if aclose is not None:
+                with contextlib.suppress(Exception):
+                    await aclose()
 
 
 async def _fetch_public_item(gateway: GatewayState, item_id: str) -> dict[str, Any] | None:
-    """Public detail through the MCP data plane; every failure is a miss."""
+    """Public detail through the MCP data plane.
+
+    Only a tool-level "item not found" result is a 404 miss.  Transport,
+    session, protocol and unexpected failures surface as 503 so a data-plane
+    outage is never misreported as a missing item.
+    """
     try:
         detail = await gateway.mcp.call_tool(
             "get_item_public_detail", {"item_id": item_id}
         )
-    except MCPClientError:
-        return None
+    except MCPToolError as exc:
+        if "not found" in f"{exc.message} {exc}".lower():
+            return None
+        logger.warning(
+            "MCP public detail tool error (%s); reporting 503", type(exc).__name__
+        )
+        raise HTTPException(
+            status_code=503, detail="item data plane is unavailable"
+        ) from exc
+    except Exception as exc:  # noqa: BLE001 - client/session/protocol failure
+        logger.warning(
+            "MCP public detail call failed (%s); reporting 503", type(exc).__name__
+        )
+        raise HTTPException(
+            status_code=503, detail="item data plane is unavailable"
+        ) from exc
     if not isinstance(detail, dict) or not detail.get("id"):
         return None
     return detail
@@ -345,6 +385,35 @@ def _upload_extension(file: UploadFile) -> str | None:
     return f".{mapped}" if mapped else None
 
 
+def _validated_image_path(settings: Settings, image_path: str | None) -> str | None:
+    """Accept only a file this API's ``/uploads`` endpoint could have produced.
+
+    ``image_path`` is client-controlled and later read by the vision adapter,
+    so anything that is not ``<upload_dir>/<32-hex>.<allowed-ext>`` and present
+    on disk is rejected with 422.  This blocks traversal, absolute paths and
+    references to arbitrary files outside the upload directory.
+    """
+    if image_path is None:
+        return None
+    candidate = str(image_path).strip()
+    upload_prefix = str(PurePosixPath(str(settings.upload_dir).replace("\\", "/")))
+    pattern = re.compile(
+        rf"^{re.escape(upload_prefix)}/({_IMAGE_FILENAME_PATTERN})$"
+    )
+    match = pattern.fullmatch(candidate)
+    if match is None:
+        raise HTTPException(
+            status_code=422,
+            detail="image_path must reference an uploaded image under the upload directory",
+        )
+    filename = match.group(1)
+    if not (Path(settings.upload_dir) / filename).is_file():
+        raise HTTPException(
+            status_code=422, detail="image_path does not exist; upload the image first"
+        )
+    return f"{upload_prefix}/{filename}"
+
+
 @router.post("/uploads")
 async def uploads(request: Request, file: UploadFile = File(...)) -> dict[str, str]:
     """Save one image under ``settings.upload_dir`` and return its relative path."""
@@ -375,13 +444,16 @@ async def uploads(request: Request, file: UploadFile = File(...)) -> dict[str, s
 async def create_post(request: Request, payload: PostCreate) -> StreamingResponse:
     """Stream Graph A; the staged contact/clue never enters state or SSE."""
     gateway = _gateway(request)
+    # Validate before staging any secret: an invalid path must not create a
+    # pending-secret entry, and the vision adapter only ever reads uploads/.
+    image_path = _validated_image_path(gateway.settings, payload.image_path)
     thread_id = f"post:{payload.demo_user_id}:{uuid.uuid4().hex[:8]}"
     # A lost post has no verification clue by design: discard any client value.
     secret_clue = payload.secret_clue if payload.post_type is PostType.found else None
     gateway.pending_secrets.put(thread_id, payload.contact_info, secret_clue)
     initial_state = {
         "raw_text": payload.raw_text,
-        "image_path": payload.image_path,
+        "image_path": image_path,
         "post_type": payload.post_type.value,
         "owner_demo_id": payload.demo_user_id,
         "pending_ref": thread_id,
@@ -401,6 +473,8 @@ async def create_post(request: Request, payload: PostCreate) -> StreamingRespons
 async def create_claim(request: Request, payload: ClaimCreate) -> dict[str, Any]:
     """Read public detail -> lifecycle guard *before* mutating -> run Graph B."""
     gateway = _gateway(request)
+    if payload.source_item_id is not None:
+        _require_uuid_arg(payload.source_item_id, "source_item_id")
     detail = await _fetch_public_item(gateway, payload.target_item_id)
     if detail is None:
         raise HTTPException(status_code=404, detail="target item not found")
@@ -485,6 +559,18 @@ async def resume_thread(
         raise HTTPException(status_code=404, detail=f"unknown thread: {thread_id}")
     if not snapshot.interrupts:
         raise HTTPException(status_code=409, detail="thread is not interrupted")
+
+    if (
+        kind == "post"
+        and not snapshot.values.get("current_item_id")
+        and not gateway.pending_secrets.has(thread_id)
+    ):
+        # The staged contact/clue is gone (TTL expired or already consumed).
+        # Raising inside the graph would only produce an HTTP 200 SSE error
+        # after the stream started, so fail up front with the documented 410.
+        raise PendingPostExpired(
+            "pending post secrets are no longer available; please repost"
+        )
 
     if kind == "claim" and payload.manual_approve and not gateway.settings.demo_mode:
         raise HTTPException(
@@ -662,6 +748,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def _register_exception_handlers(application: FastAPI) -> None:
     """Map domain exceptions to the documented HTTP statuses."""
+
+    @application.exception_handler(Exception)
+    async def _unhandled_error(_request: Request, exc: Exception) -> JSONResponse:
+        # Generic JSON 500: never echo exception text/internals to the client.
+        logger.warning("unhandled API error (%s)", type(exc).__name__)
+        return JSONResponse(status_code=500, content={"detail": "internal error"})
 
     @application.exception_handler(ClaimConflict)
     async def _claim_conflict(_request: Request, exc: ClaimConflict) -> JSONResponse:

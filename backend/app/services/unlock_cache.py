@@ -57,6 +57,15 @@ class _TTLCache:
             return None
         return value
 
+    def has_value(self, key: str) -> bool:
+        """True when the key exists and has not expired (never consumes)."""
+        lookup = str(key)
+        with self._lock:
+            entry = self._entries.get(lookup)
+        if entry is None:
+            return False
+        return monotonic() < entry[1]
+
     def clear(self) -> None:
         with self._lock:
             self._entries.clear()
@@ -84,6 +93,16 @@ class PendingSecretCache(_TTLCache):
             return None
         contact_info, secret_clue = value
         return str(contact_info), secret_clue
+
+    def has(self, ref: str) -> bool:
+        """True while the staged secrets are still available (non-consuming).
+
+        The API uses this before resuming a paused Graph A thread: a consumed or
+        expired ref can only fail inside ``persist_item`` with
+        ``PendingPostExpired`` after the SSE stream already started, so the
+        resume endpoint must return HTTP 410 up front instead.
+        """
+        return self.has_value(ref)
 
 
 class UnlockCache(_TTLCache):

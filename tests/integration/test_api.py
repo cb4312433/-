@@ -31,7 +31,12 @@ from backend.app.config import Settings
 from backend.app.db.crypto import FernetCipher
 from backend.app.db.database import Database
 from backend.app.db.repository import Repository
-from backend.app.mcp_server import MCPClient, create_mcp_server
+from backend.app.mcp_server import (
+    MCPClient,
+    MCPToolError,
+    MCPTransportError,
+    create_mcp_server,
+)
 from backend.app.services.embeddings import HashingEmbedding
 
 CONTACT = "13800138000 / 微信 wxid_cup"
@@ -726,3 +731,207 @@ async def test_run_api_serves_on_api_host_and_port(monkeypatch):
     config = captured["config"]
     assert config.host == "127.0.0.1"
     assert config.port == 8199
+
+
+async def test_resume_after_staged_secrets_gone_is_410(api_harness):
+    """A consumed/expired pending post must fail with 410 *before* the stream."""
+    async with api_harness() as harness:
+        events = await _post_sse(
+            harness,
+            {"post_type": "lost", "raw_text": CLARIFY_TEXT, "contact_info": CONTACT},
+        )
+        thread_id = _event(events, "start")["thread_id"]
+        cache = harness.app.state.pending_secrets
+        assert cache.has(thread_id) is True
+        assert cache.pop(thread_id) == (CONTACT, None)
+        assert cache.has(thread_id) is False
+
+        response = await harness.http.post(
+            f"/threads/{thread_id}/resume", json={"answer": "黑色"}
+        )
+        assert response.status_code == 410, response.text
+        assert response.headers["content-type"].startswith("application/json")
+        body = response.json()
+        assert isinstance(body.get("detail"), str)
+        assert CONTACT not in response.text
+        assert CLUE not in response.text
+
+        # The graph never ran: no lost item was persisted.
+        listing = await harness.http.get("/items", params={"post_type": "lost"})
+        assert listing.status_code == 200
+        assert listing.json() == []
+
+
+async def test_post_rejects_non_upload_image_paths(api_harness):
+    async with api_harness() as harness:
+        base = {
+            "post_type": "lost",
+            "raw_text": CLARIFY_TEXT,
+            "contact_info": CONTACT,
+        }
+        missing_valid_shape = f"uploads/{uuid.uuid4().hex}.png"
+        outside = f"uploads2/{uuid.uuid4().hex}.png"
+        for bad in (
+            "../../etc/passwd",
+            "C:/Windows/System32/secret.png",
+            "/tmp/secret.png",
+            "uploads/../secret.png",
+            "uploads/not-a-hex-name.png",
+            outside,
+            missing_valid_shape,
+        ):
+            response = await harness.http.post(
+                "/posts", json={**base, "image_path": bad}
+            )
+            assert response.status_code == 422, (bad, response.text)
+            assert response.headers["content-type"].startswith("application/json")
+            assert CONTACT not in response.text
+            assert CLUE not in response.text
+
+        # A path actually produced by POST /uploads is accepted.
+        image = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+        uploaded = await harness.http.post(
+            "/uploads", files={"file": ("photo.png", image, "image/png")}
+        )
+        assert uploaded.status_code == 200
+        image_path = uploaded.json()["image_path"]
+        try:
+            events = await _post_sse(harness, {**base, "image_path": image_path})
+            assert _event(events, "start") is not None
+            assert _event(events, "interrupt") is not None
+            assert CONTACT not in _dump(events)
+        finally:
+            Path(image_path).unlink(missing_ok=True)
+
+
+async def test_claims_rejects_non_uuid_source_item_id(api_harness):
+    async with api_harness() as harness:
+        posted = await _seed_found(harness, clue=CLUE)
+        response = await harness.http.post(
+            "/claims",
+            json={
+                "target_item_id": posted["item_id"],
+                "claimant_demo_id": "student_a",
+                "source_item_id": "not-a-uuid",
+            },
+        )
+        assert response.status_code == 422, response.text
+        assert await _claim_count(harness.database, posted["item_id"]) == 0
+
+
+async def test_unhandled_errors_return_structured_json(api_harness, monkeypatch):
+    async with api_harness() as harness:
+
+        async def _boom(*args: Any, **kwargs: Any) -> None:
+            raise RuntimeError(f"boom {CLUE} {CONTACT}")
+
+        monkeypatch.setattr(harness.app.state.repo, "list_public_items", _boom)
+        # ASGITransport re-raises after the error handler wrote the response;
+        # disable that so the actual wire response can be asserted.
+        transport = ASGITransport(app=harness.app, raise_app_exceptions=False)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.get("/items")
+        assert response.status_code == 500
+        assert response.headers["content-type"].startswith("application/json")
+        assert response.json() == {"detail": "internal error"}
+        assert "RuntimeError" not in response.text
+        assert "boom" not in response.text
+        assert CONTACT not in response.text
+        assert CLUE not in response.text
+
+
+class _FailingMCP:
+    """Stub data-plane client used to simulate MCP outages/protocol failures."""
+
+    connected = False
+
+    def __init__(self, factory: Any) -> None:
+        self._factory = factory
+        self.calls: list[str] = []
+
+    async def call_tool(self, name: str, arguments: dict[str, Any], **kwargs: Any):
+        self.calls.append(name)
+        raise self._factory()
+
+
+async def test_mcp_outage_and_protocol_failures_are_503(api_harness):
+    async with api_harness() as harness:
+        posted = await _seed_found(harness, clue=CLUE)
+        original = harness.app.state.gateway.mcp
+        cases = (
+            lambda: MCPTransportError(f"transport down {CLUE} {CONTACT}"),
+            lambda: MCPToolError(
+                "get_item_public_detail", "tool returned invalid JSON"
+            ),
+            lambda: RuntimeError(f"protocol exploded {CLUE} {CONTACT}"),
+        )
+        try:
+            for factory in cases:
+                stub = _FailingMCP(factory)
+                harness.app.state.gateway.mcp = stub
+                harness.app.state.mcp = stub
+                health = await harness.http.get("/health")
+                assert health.json()["mcp"] == "disconnected"
+
+                detail = await harness.http.get(f"/items/{posted['item_id']}")
+                assert detail.status_code == 503, detail.text
+                assert detail.headers["content-type"].startswith("application/json")
+                assert detail.json()["detail"]
+                assert CONTACT not in detail.text
+                assert CLUE not in detail.text
+
+                claim = await harness.http.post(
+                    "/claims",
+                    json={
+                        "target_item_id": posted["item_id"],
+                        "claimant_demo_id": "student_a",
+                    },
+                )
+                assert claim.status_code == 503, claim.text
+                assert await _claim_count(harness.database, posted["item_id"]) == 0
+
+                # Repository-backed listing never depends on MCP, so it stays up.
+                listing = await harness.http.get("/items")
+                assert listing.status_code == 200
+        finally:
+            harness.app.state.gateway.mcp = original
+            harness.app.state.mcp = original
+
+
+class _ExplodingGraph:
+    """Graph stub whose very first stream step raises a secret-bearing error."""
+
+    async def astream(self, graph_input: Any, config: Any, stream_mode: str = "updates"):
+        raise RuntimeError(f"provider leaked {CLUE} {CONTACT}")
+        yield {}  # pragma: no cover - makes this an async generator
+
+    async def aget_state(self, config: Any):  # pragma: no cover - never reached
+        raise AssertionError("aget_state must not be called after a stream error")
+
+
+async def test_sse_error_event_is_safe(api_harness):
+    async with api_harness() as harness:
+        original = harness.app.state.gateway.post_graph
+        harness.app.state.gateway.post_graph = _ExplodingGraph()
+        try:
+            response = await harness.http.post(
+                "/posts",
+                json={
+                    "post_type": "lost",
+                    "raw_text": CLARIFY_TEXT,
+                    "contact_info": CONTACT,
+                },
+            )
+            assert response.status_code == 200
+            assert response.headers["content-type"].startswith("text/event-stream")
+            events = _parse_sse(response.text)
+            assert events[0]["event"] == "start"
+            error = _event(events, "error")
+            assert error is not None
+            assert error["code"] == "RuntimeError"
+            assert "provider" not in _dump(error)
+            assert "leaked" not in _dump(error)
+            assert CONTACT not in response.text
+            assert CLUE not in response.text
+        finally:
+            harness.app.state.gateway.post_graph = original

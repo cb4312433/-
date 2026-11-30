@@ -1,9 +1,12 @@
 """Process entry point for the FastAPI gateway (port 8100 by default).
 
-Installs the selector event-loop policy *before* any loop exists (psycopg async
-connections are incompatible with Windows' ProactorEventLoop), then runs
-``uvicorn.Server.serve`` inside ``asyncio.run`` so the lifespan owns the whole
-real stack (database pool, AsyncPostgresSaver, MCP client, Graph A/B).
+This is the supported launcher on every platform, and the only supported one on
+Windows: it installs the selector event-loop policy *before* any loop exists
+(psycopg async connections are incompatible with Windows' ProactorEventLoop),
+then runs ``uvicorn.Server.serve`` inside ``asyncio.run`` so the lifespan owns
+the real stack (database pool, AsyncPostgresSaver, MCP client, Graph A/B).
+``python -m uvicorn backend.app.main:app`` cannot work on Windows because
+uvicorn creates its loop before importing the app module.
 """
 from __future__ import annotations
 
