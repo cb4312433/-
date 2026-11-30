@@ -1,0 +1,5030 @@
+{
+  "meta": {
+    "seed": 42,
+    "generator": "scripts/synth_eval_data.py",
+    "description": "校园失物招领分层评测集：280 条合成物品 + 70 条合成/手写查询",
+    "counts": {
+      "items": 280,
+      "queries": 70,
+      "query_types": {
+        "exact": 21,
+        "synonym": 28,
+        "missing": 14,
+        "no_match": 7
+      },
+      "handwritten": 14
+    },
+    "item_groups": 70,
+    "items_per_group": 4,
+    "disclaimer": "合成+手写混合，仅组间对比，不代表线上真实召回率"
+  },
+  "items": [
+    {
+      "id": "6f81dd1a-2d93-55ee-83d9-e721af4eb1b6",
+      "post_type": "found",
+      "raw_text": "拾获一副白色 AirPods Pro，放在图文信息中心三楼电子阅览室前台，充电盒背面有一道浅划痕。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "白色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "充电盒背面有一道浅划痕",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c5f7744b-14e8-5118-a721-3500d1dbfb17",
+      "post_type": "found",
+      "raw_text": "图文信息中心-3楼-电子阅览室服务台收到一件白色AirPods Pro，充电盒背面有一道浅划痕，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "白色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "充电盒背面有一道浅划痕",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "f96e8381-8f7d-50e6-abcc-a10d5157da8b",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-3楼-电子阅览室捡到白色AirPods Pro，充电盒背面有一道浅划痕，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "白色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "充电盒背面有一道浅划痕",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "0c7c745a-96e2-5d5d-b0f6-f4acbe2770d4",
+      "post_type": "found",
+      "raw_text": "图文信息中心-3楼-电子阅览室发现一件白色AirPods Pro，充电盒背面有一道浅划痕，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "白色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "充电盒背面有一道浅划痕",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "bff85318-7199-5e8e-85e6-1548ed30169a",
+      "post_type": "found",
+      "raw_text": "教学楼B栋202教室讲台上有一只黑色保温杯，杯盖边缘磕了一小块，请失主来认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ce13250f-2cff-55fb-be53-63c22ea4f622",
+      "post_type": "found",
+      "raw_text": "教学楼B栋-2楼-202教室服务台收到一件黑色保温杯，杯盖边缘有一处磕碰，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "d71bfb1a-acff-5229-ab5e-92b3014f1459",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼B栋-2楼-202教室捡到黑色保温杯，杯盖边缘有一处磕碰，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "37b30d0d-b932-569c-a09f-08ce8488c23e",
+      "post_type": "found",
+      "raw_text": "教学楼B栋-2楼-202教室发现一件黑色保温杯，杯盖边缘有一处磕碰，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "f4d29caf-b932-5e6b-9933-6432a1b97c9a",
+      "post_type": "found",
+      "raw_text": "双创大厦8楼路演厅捡到一台银色 iPad，保护壳背面贴着卡通贴纸。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "iPad",
+        "model": "Air 5",
+        "color": "银色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "保护壳背面贴着卡通贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "81fddc9e-96b6-5c47-a278-265349e3e9f0",
+      "post_type": "found",
+      "raw_text": "双创大厦-8楼-路演厅服务台收到一件银色iPad，保护壳背面贴着卡通贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "iPad",
+        "model": "Air 5",
+        "color": "银色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "保护壳背面贴着卡通贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "cc227d58-859d-5760-bb8c-706e7534a400",
+      "post_type": "found",
+      "raw_text": "有同学在双创大厦-8楼-路演厅捡到银色iPad，保护壳背面贴着卡通贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "iPad",
+        "model": "Air 5",
+        "color": "银色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "保护壳背面贴着卡通贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "138ba0e5-b427-5056-8bf1-68dc9f2a00c6",
+      "post_type": "found",
+      "raw_text": "双创大厦-8楼-路演厅发现一件银色iPad，保护壳背面贴着卡通贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "iPad",
+        "model": "Air 5",
+        "color": "银色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "保护壳背面贴着卡通贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "7385453f-2c0a-5d0d-aceb-4eb4cec9c306",
+      "post_type": "found",
+      "raw_text": "第一食堂二楼座位区有个黑色双肩包，肩带上挂着小玩偶，已交到服务台。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "肩带上挂着小玩偶",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "d4890eec-3056-5961-a827-894d43b505f6",
+      "post_type": "found",
+      "raw_text": "第一食堂-2楼-座位区服务台收到一件黑色双肩包，肩带上挂着小玩偶，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "肩带上挂着小玩偶",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "88292cec-1124-5799-a031-2d3ffa29d189",
+      "post_type": "found",
+      "raw_text": "有同学在第一食堂-2楼-座位区捡到黑色双肩包，肩带上挂着小玩偶，现寻找失主。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "肩带上挂着小玩偶",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "8e843b81-2a6c-5d51-8f78-232a92f895bd",
+      "post_type": "found",
+      "raw_text": "第一食堂-2楼-座位区发现一件黑色双肩包，肩带上挂着小玩偶，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "肩带上挂着小玩偶",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "d64fb509-67fe-53b7-aa47-1507bdfe4747",
+      "post_type": "found",
+      "raw_text": "三教401教室捡到一副黑色索尼耳机，耳罩内侧有浅划痕，失主请说明细节。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "334d6281-a3df-517f-bca9-c5cdb0cd6635",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室服务台收到一件黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "439140d0-3f5b-5876-8922-51e3d03cf4bc",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼C栋-4楼-401教室捡到黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "5c030f5a-bb8e-50a0-9537-0030b4f7185c",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室发现一件黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "975642b6-43a1-5a66-89a4-6a7faae6b228",
+      "post_type": "found",
+      "raw_text": "一教301教室课桌里有一副黑色 AirPods Pro，充电盒里少了一只左耳塞。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "充电盒里少了一只左耳塞",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "fe578860-146c-5019-afe4-970a585754b4",
+      "post_type": "found",
+      "raw_text": "教学楼A栋-3楼-301教室服务台收到一件黑色AirPods Pro，充电盒里少了一只左耳塞，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "充电盒里少了一只左耳塞",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "39104311-22c9-586c-81c3-3dfa7139533e",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼A栋-3楼-301教室捡到黑色AirPods Pro，充电盒里少了一只左耳塞，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "充电盒里少了一只左耳塞",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a5e422ca-a17e-5055-9a46-bc35043a51ef",
+      "post_type": "found",
+      "raw_text": "教学楼A栋-3楼-301教室发现一件黑色AirPods Pro，充电盒里少了一只左耳塞，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "充电盒里少了一只左耳塞",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "43d0c7fd-e0ed-5284-8dd9-f92cc7d55e48",
+      "post_type": "found",
+      "raw_text": "图书馆二楼期刊阅览室拾获一台深空灰 iPad，屏幕边缘有一处小磕碰。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "iPad",
+        "model": "Air 5",
+        "color": "深空灰",
+        "location_norm": "图文信息中心-2楼-期刊阅览室",
+        "distinctive_features": "屏幕边缘有一处小磕碰",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "355b564e-bf0e-591e-be29-839e617e59eb",
+      "post_type": "found",
+      "raw_text": "图文信息中心-2楼-期刊阅览室服务台收到一件深空灰iPad，屏幕边缘有一处小磕碰，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "iPad",
+        "model": "Air 5",
+        "color": "深空灰",
+        "location_norm": "图文信息中心-2楼-期刊阅览室",
+        "distinctive_features": "屏幕边缘有一处小磕碰",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b2bd00f0-e752-540f-ba51-2b40d3780da2",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-2楼-期刊阅览室捡到深空灰iPad，屏幕边缘有一处小磕碰，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "iPad",
+        "model": "Air 5",
+        "color": "深空灰",
+        "location_norm": "图文信息中心-2楼-期刊阅览室",
+        "distinctive_features": "屏幕边缘有一处小磕碰",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "73d1d141-cb98-5a32-800b-99448f297999",
+      "post_type": "found",
+      "raw_text": "图文信息中心-2楼-期刊阅览室发现一件深空灰iPad，屏幕边缘有一处小磕碰，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "iPad",
+        "model": "Air 5",
+        "color": "深空灰",
+        "location_norm": "图文信息中心-2楼-期刊阅览室",
+        "distinctive_features": "屏幕边缘有一处小磕碰",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "531acb70-3be3-5bdb-96f6-8cf1f81b8c98",
+      "post_type": "found",
+      "raw_text": "宿舍区快递点旁一辆红色电动车，车筐里有一张旧贴纸，失主请联系。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "442048fb-0ecf-502e-9fd1-3f18e373aa0e",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点服务台收到一件红色电动车，车筐里有一张旧贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a4968921-a6e0-512f-a698-afa15ce44192",
+      "post_type": "found",
+      "raw_text": "有同学在学生公寓群楼-打印店附近-快递点捡到红色电动车，车筐里有一张旧贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "4fc1e05c-94f6-5154-98c3-09bb359914a2",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点发现一件红色电动车，车筐里有一张旧贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "5e4470ce-8e89-59d6-a228-be6eb2700340",
+      "post_type": "found",
+      "raw_text": "双创5楼办公区捡到一台银色 MacBook Air，键盘上贴着一张猫咪贴纸。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "银色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "键盘上有一张猫咪贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "19f2e196-ba82-5735-b1ea-a72aea0ede6f",
+      "post_type": "found",
+      "raw_text": "双创大厦-5楼-办公区服务台收到一件银色MacBook Air，键盘上有一张猫咪贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "银色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "键盘上有一张猫咪贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ccb9ffa8-823e-576c-bf1f-08f35ecef203",
+      "post_type": "found",
+      "raw_text": "有同学在双创大厦-5楼-办公区捡到银色MacBook Air，键盘上有一张猫咪贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "银色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "键盘上有一张猫咪贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ef763b0f-3ef9-5f6d-b305-bc7834eab142",
+      "post_type": "found",
+      "raw_text": "双创大厦-5楼-办公区发现一件银色MacBook Air，键盘上有一张猫咪贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "银色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "键盘上有一张猫咪贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "07599255-6f2f-5ef0-bb8a-a94b2d968c59",
+      "post_type": "found",
+      "raw_text": "二食堂一楼座位区有一把黑色折叠雨伞，伞柄系着红绳，请失主认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "伞柄上系着一条红绳",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "1c22f659-4faf-52c9-b3c8-0e5199d4b3a0",
+      "post_type": "found",
+      "raw_text": "第二食堂-1楼-座位区服务台收到一件黑色折叠雨伞，伞柄上系着一条红绳，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "伞柄上系着一条红绳",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3dc55b34-3b00-5ab9-8e0b-3277c2f993de",
+      "post_type": "found",
+      "raw_text": "有同学在第二食堂-1楼-座位区捡到黑色折叠雨伞，伞柄上系着一条红绳，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "伞柄上系着一条红绳",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "28aafbbc-1d5b-599d-b486-45c54afffc9f",
+      "post_type": "found",
+      "raw_text": "第二食堂-1楼-座位区发现一件黑色折叠雨伞，伞柄上系着一条红绳，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "伞柄上系着一条红绳",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b63992b7-e14c-5348-8fe7-8b64c2a6216a",
+      "post_type": "found",
+      "raw_text": "实验实训中心二楼机房A拾获一只白色保温杯。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "88a565e0-70b6-5061-a020-a5d70db76c0f",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A服务台收到一件白色保温杯，杯盖边缘有一处磕碰，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "8ccbcfbd-28cc-5be2-912a-6b771a0802c3",
+      "post_type": "found",
+      "raw_text": "有同学在实验实训中心-2楼-机房A捡到白色保温杯，杯盖边缘有一处磕碰，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "24afd611-0413-55e2-9c21-8056cd8a2001",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A发现一件白色保温杯，杯盖边缘有一处磕碰，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a1b7095d-1d8e-5413-827c-bca83a892729",
+      "post_type": "found",
+      "raw_text": "图书馆一楼休闲阅读区捡到一个黑色倍思充电器，插脚旁贴着一张标签。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "黑色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "插脚旁贴着一张标签",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "628d73c5-15d2-57a1-90a4-ecb6f6237a6c",
+      "post_type": "found",
+      "raw_text": "图文信息中心-1楼-休闲阅读区服务台收到一件黑色倍思充电器，插脚旁贴着一张标签，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "黑色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "插脚旁贴着一张标签",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "4b4a09a8-13bf-5703-ad98-1f017c1aa1db",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-1楼-休闲阅读区捡到黑色倍思充电器，插脚旁贴着一张标签，现寻找失主。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "黑色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "插脚旁贴着一张标签",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "d336415a-06bc-589c-8e0c-f0f727c3890d",
+      "post_type": "found",
+      "raw_text": "图文信息中心-1楼-休闲阅读区发现一件黑色倍思充电器，插脚旁贴着一张标签，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "黑色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "插脚旁贴着一张标签",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "dc0d3c87-8095-5a79-9b58-91c3c5b93e96",
+      "post_type": "found",
+      "raw_text": "学生公寓1栋一楼门厅捡到一张蓝色学生证，夹层里夹着一张小照片。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "夹层里夹着一张照片",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3dbd53e1-04ac-5810-8ebb-e074aa86cbff",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-1栋-一楼门厅服务台收到一件蓝色学生证，夹层里夹着一张照片，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "夹层里夹着一张照片",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "08e71887-d030-50eb-b12a-5b5b21322f94",
+      "post_type": "found",
+      "raw_text": "有同学在学生公寓群楼-1栋-一楼门厅捡到蓝色学生证，夹层里夹着一张照片，现寻找失主。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "夹层里夹着一张照片",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "5aaaef07-cce1-598a-83a2-615041894b93",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-1栋-一楼门厅发现一件蓝色学生证，夹层里夹着一张照片，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "夹层里夹着一张照片",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "783f5684-5518-5cc1-a8e5-c0e1bfb93561",
+      "post_type": "found",
+      "raw_text": "运动场东侧篮球场有一个橙色斯伯丁篮球，球面用黑笔写着数字。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "球面用黑笔写着数字",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "8023ce66-df34-53ca-97ff-ce7254a01a83",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地服务台收到一件橙色斯伯丁篮球，球面用黑笔写着数字，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "球面用黑笔写着数字",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "d5478c78-6f95-5f6a-a1bf-8b51a388081a",
+      "post_type": "found",
+      "raw_text": "有同学在运动场-篮球场-东侧场地捡到橙色斯伯丁篮球，球面用黑笔写着数字，现寻找失主。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "球面用黑笔写着数字",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "17da6207-b5ff-5e13-bef9-2312f935ad70",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地发现一件橙色斯伯丁篮球，球面用黑笔写着数字，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "球面用黑笔写着数字",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "803cf1c3-1939-55e6-9b5b-999ee3738bc1",
+      "post_type": "found",
+      "raw_text": "招领：在运动场-篮球场-东侧场地拾获白色绿联数据线，线身缠着黄色标识绳，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": null,
+        "color": "白色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "e02a8166-ffd5-588d-936a-dc3c8f804f1e",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地服务台收到一件白色绿联数据线，线身缠着黄色标识绳，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": null,
+        "color": "白色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a552383f-96a4-56f1-8337-b93a69503e18",
+      "post_type": "found",
+      "raw_text": "有同学在运动场-篮球场-东侧场地捡到白色绿联数据线，线身缠着黄色标识绳，现寻找失主。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": null,
+        "color": "白色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "e1b23940-e0aa-5f94-aeb2-fa3cc01ca035",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地发现一件白色绿联数据线，线身缠着黄色标识绳，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": null,
+        "color": "白色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "0e52d2ce-6b17-52e0-b52f-099c7cc1b24e",
+      "post_type": "found",
+      "raw_text": "招领：在实验实训中心-2楼-机房A拾获银色闪迪U盘，挂绳上系着一个小牌，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "银色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "5b49e2d5-11a2-5079-ad4a-d47725e98c9b",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A服务台收到一件银色闪迪U盘，挂绳上系着一个小牌，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "银色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "98263958-257a-5c1f-a5e7-496e77cb1763",
+      "post_type": "found",
+      "raw_text": "有同学在实验实训中心-2楼-机房A捡到银色闪迪U盘，挂绳上系着一个小牌，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "银色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ab8521c7-e0fc-535f-9559-f0f7b0842ed5",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A发现一件银色闪迪U盘，挂绳上系着一个小牌，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "银色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6a262615-74e1-54c3-af02-f103bcbe6500",
+      "post_type": "found",
+      "raw_text": "招领：在实验实训中心-2楼-机房A拾获红色电动车，车筐里有一张旧贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6ccc265b-c0d9-5dc0-9802-11bf6c9c67d0",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A服务台收到一件红色电动车，车筐里有一张旧贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "550edb08-86d8-5e06-9b31-89a07b737053",
+      "post_type": "found",
+      "raw_text": "有同学在实验实训中心-2楼-机房A捡到红色电动车，车筐里有一张旧贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ce488c15-13bc-5600-bbb0-169a205c7cbd",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A发现一件红色电动车，车筐里有一张旧贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "bd9b8024-0031-5b4f-9b1f-5d6bcb2906aa",
+      "post_type": "found",
+      "raw_text": "招领：在运动场-篮球场-东侧场地拾获红色电动车，车锁旁系着一段红绳，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "车锁旁系着一段红绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "67c1ee8f-20bf-59d7-9491-de2ec7c9af94",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地服务台收到一件红色电动车，车锁旁系着一段红绳，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "车锁旁系着一段红绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ed40a2b2-ed3d-5e11-8674-281994dc9a5e",
+      "post_type": "found",
+      "raw_text": "有同学在运动场-篮球场-东侧场地捡到红色电动车，车锁旁系着一段红绳，现寻找失主。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "车锁旁系着一段红绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "f40e06f1-6b97-5e13-97eb-a1cb3ce36fb7",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地发现一件红色电动车，车锁旁系着一段红绳，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "车锁旁系着一段红绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "8c03dedc-be1c-5ce8-ab47-42605533b760",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼C栋-4楼-401教室拾获粉色保温杯，杯底贴着一张蓝色小贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "粉色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "041586ac-e36a-5238-b6ae-be2b0656c8c5",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室服务台收到一件粉色保温杯，杯底贴着一张蓝色小贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "粉色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c0cce0b3-305d-551d-a139-5192c73476ef",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼C栋-4楼-401教室捡到粉色保温杯，杯底贴着一张蓝色小贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "粉色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6ba0ddef-660f-5ffd-9afc-8dc20262e356",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室发现一件粉色保温杯，杯底贴着一张蓝色小贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "粉色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c0844144-158f-5576-a09b-bdfafae09dbf",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼B栋-2楼-202教室拾获黑色折叠雨伞，伞骨内侧写着数字，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "f0e654f1-1c85-58c7-9d39-2e186e447d3d",
+      "post_type": "found",
+      "raw_text": "教学楼B栋-2楼-202教室服务台收到一件黑色折叠雨伞，伞骨内侧写着数字，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "d3e44c56-ced0-53e2-b55c-e1ec3792e4d7",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼B栋-2楼-202教室捡到黑色折叠雨伞，伞骨内侧写着数字，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "9b67297b-d9fe-5613-bc92-c1a8111ff124",
+      "post_type": "found",
+      "raw_text": "教学楼B栋-2楼-202教室发现一件黑色折叠雨伞，伞骨内侧写着数字，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "e0f70446-4718-5863-aaf4-2fa8b9e9cfd6",
+      "post_type": "found",
+      "raw_text": "招领：在双创大厦-8楼-路演厅拾获透明折叠雨伞，伞柄上系着一条红绳，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "透明",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "伞柄上系着一条红绳",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2b69307a-fd78-5bd8-94a2-9a340c448cf2",
+      "post_type": "found",
+      "raw_text": "双创大厦-8楼-路演厅服务台收到一件透明折叠雨伞，伞柄上系着一条红绳，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "透明",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "伞柄上系着一条红绳",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "1be48255-cb09-5329-bfb4-cbd32b80ef00",
+      "post_type": "found",
+      "raw_text": "有同学在双创大厦-8楼-路演厅捡到透明折叠雨伞，伞柄上系着一条红绳，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "透明",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "伞柄上系着一条红绳",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6943e447-443f-569a-934e-402f525a3406",
+      "post_type": "found",
+      "raw_text": "双创大厦-8楼-路演厅发现一件透明折叠雨伞，伞柄上系着一条红绳，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "透明",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "伞柄上系着一条红绳",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "f56ad532-fe21-5a86-aeb8-48a98e4c7784",
+      "post_type": "found",
+      "raw_text": "招领：在运动场-篮球场-东侧场地拾获银色MacBook Air，电源键旁贴着姓名缩写，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "银色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "电源键旁贴着姓名缩写",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "d8179a19-f632-56b4-ab5a-60bdeb7d0c91",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地服务台收到一件银色MacBook Air，电源键旁贴着姓名缩写，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "银色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "电源键旁贴着姓名缩写",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a76e5e13-4958-5608-902d-db63704e092c",
+      "post_type": "found",
+      "raw_text": "有同学在运动场-篮球场-东侧场地捡到银色MacBook Air，电源键旁贴着姓名缩写，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "银色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "电源键旁贴着姓名缩写",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2c7226c8-90b4-59a0-a6f3-e36ee1155fcb",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地发现一件银色MacBook Air，电源键旁贴着姓名缩写，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "银色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "电源键旁贴着姓名缩写",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "419b267d-18e8-5685-9b8b-4fad0dab376d",
+      "post_type": "found",
+      "raw_text": "招领：在学生公寓群楼-打印店附近-快递点拾获白色校园一卡通，背面用黑笔写着学号尾号，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "背面用黑笔写着学号尾号",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6411d3f5-a30e-5df4-a51d-0dd7f815aea0",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点服务台收到一件白色校园一卡通，背面用黑笔写着学号尾号，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "背面用黑笔写着学号尾号",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c0300eca-5474-5bd5-89c7-c05d5980846b",
+      "post_type": "found",
+      "raw_text": "有同学在学生公寓群楼-打印店附近-快递点捡到白色校园一卡通，背面用黑笔写着学号尾号，现寻找失主。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "背面用黑笔写着学号尾号",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c8531dd3-4e2c-547c-8d00-92287487ed5f",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点发现一件白色校园一卡通，背面用黑笔写着学号尾号，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "背面用黑笔写着学号尾号",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "0acf493e-1dc6-55ae-bbc5-44b41f56794c",
+      "post_type": "found",
+      "raw_text": "招领：在实验实训中心-2楼-机房A拾获黑色尤尼克斯羽毛球拍，拍框上有一处掉漆，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": null,
+        "color": "黑色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "0c1a5945-e842-5112-8b8a-275cadeaea3d",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A服务台收到一件黑色尤尼克斯羽毛球拍，拍框上有一处掉漆，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": null,
+        "color": "黑色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "10343fbb-e058-5dae-bca3-79b70b5442e1",
+      "post_type": "found",
+      "raw_text": "有同学在实验实训中心-2楼-机房A捡到黑色尤尼克斯羽毛球拍，拍框上有一处掉漆，现寻找失主。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": null,
+        "color": "黑色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "85b8fbfd-e07b-52f3-8ec6-f0a9b12166ce",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A发现一件黑色尤尼克斯羽毛球拍，拍框上有一处掉漆，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": null,
+        "color": "黑色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a436d1a3-5d9c-50e1-b0c5-c53426c7c760",
+      "post_type": "found",
+      "raw_text": "招领：在实验实训中心-2楼-机房A拾获蓝色闪迪U盘，外壳上用记号笔写着名字缩写，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "外壳上用记号笔写着名字缩写",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "5bea06a7-6540-5d3b-a155-5b79f3a3343c",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A服务台收到一件蓝色闪迪U盘，外壳上用记号笔写着名字缩写，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "外壳上用记号笔写着名字缩写",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "31cac6ca-fbf6-5610-b125-831a1fbf5549",
+      "post_type": "found",
+      "raw_text": "有同学在实验实训中心-2楼-机房A捡到蓝色闪迪U盘，外壳上用记号笔写着名字缩写，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "外壳上用记号笔写着名字缩写",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "e31c9b04-e28d-52d4-b02d-34a072ab017e",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A发现一件蓝色闪迪U盘，外壳上用记号笔写着名字缩写，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "外壳上用记号笔写着名字缩写",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "af51b8e4-230d-5f53-98df-95861850d353",
+      "post_type": "found",
+      "raw_text": "招领：在双创大厦-5楼-办公区拾获黑色绿联数据线，接头处贴着小贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "黑色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "接头处贴着小贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "d5f0b38e-857c-5496-8d16-c4d718c27d63",
+      "post_type": "found",
+      "raw_text": "双创大厦-5楼-办公区服务台收到一件黑色绿联数据线，接头处贴着小贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "黑色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "接头处贴着小贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "779e5e2c-41d3-524f-b6a4-5866f93e1f3a",
+      "post_type": "found",
+      "raw_text": "有同学在双创大厦-5楼-办公区捡到黑色绿联数据线，接头处贴着小贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "黑色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "接头处贴着小贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b3118b85-bb1b-54df-b41e-5789ee5157ec",
+      "post_type": "found",
+      "raw_text": "双创大厦-5楼-办公区发现一件黑色绿联数据线，接头处贴着小贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "黑色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "接头处贴着小贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "fd83c759-d6ed-51cf-a916-f8952cea47bb",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼A栋-3楼-301教室拾获深空灰MacBook Air，键盘上有一张猫咪贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "深空灰",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "键盘上有一张猫咪贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6d7f3a5a-6d34-5e06-a308-feb9faf9442d",
+      "post_type": "found",
+      "raw_text": "教学楼A栋-3楼-301教室服务台收到一件深空灰MacBook Air，键盘上有一张猫咪贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "深空灰",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "键盘上有一张猫咪贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6e1639bc-15ae-5fda-8d8b-d0675f558a4a",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼A栋-3楼-301教室捡到深空灰MacBook Air，键盘上有一张猫咪贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "深空灰",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "键盘上有一张猫咪贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "1f16c304-4bf5-51cb-92e2-ef081965e607",
+      "post_type": "found",
+      "raw_text": "教学楼A栋-3楼-301教室发现一件深空灰MacBook Air，键盘上有一张猫咪贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "MacBook",
+        "model": "M2",
+        "color": "深空灰",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "键盘上有一张猫咪贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3722c9fe-6b4c-5d8e-b279-8036020010fa",
+      "post_type": "found",
+      "raw_text": "招领：在图文信息中心-3楼-电子阅览室拾获黑色倍思充电器，外壳上有一道划痕，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "黑色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "外壳上有一道划痕",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "9749c82b-f216-5758-99fa-5d9a444e7842",
+      "post_type": "found",
+      "raw_text": "图文信息中心-3楼-电子阅览室服务台收到一件黑色倍思充电器，外壳上有一道划痕，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "黑色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "外壳上有一道划痕",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "e0ffa7b4-8042-5224-9cd4-aecbf4f5e8b1",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-3楼-电子阅览室捡到黑色倍思充电器，外壳上有一道划痕，现寻找失主。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "黑色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "外壳上有一道划痕",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "f7d5922d-dd1f-515d-bdaa-e0b6bcfe3798",
+      "post_type": "found",
+      "raw_text": "图文信息中心-3楼-电子阅览室发现一件黑色倍思充电器，外壳上有一道划痕，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "黑色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "外壳上有一道划痕",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "4b9da585-f683-5eba-8fec-ddb93a2a29ab",
+      "post_type": "found",
+      "raw_text": "招领：在第二食堂-1楼-座位区拾获蓝色教材，扉页写着姓名缩写，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "扉页写着姓名缩写",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c35ca56d-7940-59e5-8af5-1c6b718baf14",
+      "post_type": "found",
+      "raw_text": "第二食堂-1楼-座位区服务台收到一件蓝色教材，扉页写着姓名缩写，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "扉页写着姓名缩写",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "339fbc59-6eab-5836-a100-f58e36f1ee12",
+      "post_type": "found",
+      "raw_text": "有同学在第二食堂-1楼-座位区捡到蓝色教材，扉页写着姓名缩写，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "扉页写着姓名缩写",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "514a9b61-2017-5ca1-88ce-c9edc40336e4",
+      "post_type": "found",
+      "raw_text": "第二食堂-1楼-座位区发现一件蓝色教材，扉页写着姓名缩写，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "扉页写着姓名缩写",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3618ad9c-2c65-5322-b2c1-43c82cf24735",
+      "post_type": "found",
+      "raw_text": "招领：在学生公寓群楼-1栋-一楼门厅拾获白色绿联数据线，接头处贴着小贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "接头处贴着小贴纸",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b1624f51-6ec7-52cc-b184-859b774df2c3",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-1栋-一楼门厅服务台收到一件白色绿联数据线，接头处贴着小贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "接头处贴着小贴纸",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3b575a82-7f4d-5bcb-a07c-83419cbeb5a3",
+      "post_type": "found",
+      "raw_text": "有同学在学生公寓群楼-1栋-一楼门厅捡到白色绿联数据线，接头处贴着小贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "接头处贴着小贴纸",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a64c774c-2d60-508a-87e9-cd77d4216c53",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-1栋-一楼门厅发现一件白色绿联数据线，接头处贴着小贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "接头处贴着小贴纸",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2d6adcf1-172b-5b09-999b-39cd52305156",
+      "post_type": "found",
+      "raw_text": "招领：在实验实训中心-2楼-机房A拾获白色绿联数据线，线身缠着黄色标识绳，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "7ae9c178-6647-5985-a4e0-65c38fc0ac55",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A服务台收到一件白色绿联数据线，线身缠着黄色标识绳，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "22814f7b-e152-5305-8da9-6b1098607d77",
+      "post_type": "found",
+      "raw_text": "有同学在实验实训中心-2楼-机房A捡到白色绿联数据线，线身缠着黄色标识绳，现寻找失主。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b30f343d-179f-5479-93f0-c101ebcf3b7d",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A发现一件白色绿联数据线，线身缠着黄色标识绳，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "8a178e38-df61-5c0b-81dc-ca981b506f47",
+      "post_type": "found",
+      "raw_text": "招领：在实验实训中心-2楼-机房A拾获蓝色双肩包，拉链头系着红绳，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "16e7bce6-2342-5e94-a2d4-6f8e97fbd0da",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A服务台收到一件蓝色双肩包，拉链头系着红绳，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "d37a037c-8155-5602-8d6e-0aaae9d96e13",
+      "post_type": "found",
+      "raw_text": "有同学在实验实训中心-2楼-机房A捡到蓝色双肩包，拉链头系着红绳，现寻找失主。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b4d62039-95fc-5ea3-b44b-368ea2909c63",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A发现一件蓝色双肩包，拉链头系着红绳，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "aa00dd4b-de22-5698-bd66-94a5510b97b1",
+      "post_type": "found",
+      "raw_text": "招领：在学生公寓群楼-打印店附近-快递点拾获白色卡西欧计算器，背面贴着一张星星贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "f268eea6-5a4d-5930-90b5-953f435744ca",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点服务台收到一件白色卡西欧计算器，背面贴着一张星星贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "4d9fc4f1-95fd-5a03-94c3-958d6221d079",
+      "post_type": "found",
+      "raw_text": "有同学在学生公寓群楼-打印店附近-快递点捡到白色卡西欧计算器，背面贴着一张星星贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3d512b9b-a896-50e3-8c4b-7d44274e286c",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点发现一件白色卡西欧计算器，背面贴着一张星星贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3f85f03d-9dc8-5fee-8499-c4a11a721ce9",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼A栋-3楼-301教室拾获橙色斯伯丁篮球，气嘴旁贴着一张贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "气嘴旁贴着一张贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2b90ce28-9164-50f1-b7e9-acb4a54648f2",
+      "post_type": "found",
+      "raw_text": "教学楼A栋-3楼-301教室服务台收到一件橙色斯伯丁篮球，气嘴旁贴着一张贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "气嘴旁贴着一张贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ca1b8893-be31-5021-ac6a-70e624511398",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼A栋-3楼-301教室捡到橙色斯伯丁篮球，气嘴旁贴着一张贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "气嘴旁贴着一张贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "96d925c1-d839-59ba-b68c-f743b0bff93a",
+      "post_type": "found",
+      "raw_text": "教学楼A栋-3楼-301教室发现一件橙色斯伯丁篮球，气嘴旁贴着一张贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "气嘴旁贴着一张贴纸",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "d0bcda8f-e158-5649-b28f-143996bf5bd1",
+      "post_type": "found",
+      "raw_text": "招领：在图文信息中心-1楼-休闲阅读区拾获黑色眼镜，镜腿内侧刻着两个字母，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "镜腿内侧刻着两个字母",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b97b1753-5bb2-5dbc-b9f9-7b30f6041885",
+      "post_type": "found",
+      "raw_text": "图文信息中心-1楼-休闲阅读区服务台收到一件黑色眼镜，镜腿内侧刻着两个字母，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "镜腿内侧刻着两个字母",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "37232eb3-2cfb-51b4-9f29-b5f99540699f",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-1楼-休闲阅读区捡到黑色眼镜，镜腿内侧刻着两个字母，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "镜腿内侧刻着两个字母",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3214a439-f829-5381-923b-8008c9a1337b",
+      "post_type": "found",
+      "raw_text": "图文信息中心-1楼-休闲阅读区发现一件黑色眼镜，镜腿内侧刻着两个字母，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "镜腿内侧刻着两个字母",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2b805e9f-098a-5e7f-b18b-9133c9aa31d7",
+      "post_type": "found",
+      "raw_text": "招领：在第二食堂-1楼-座位区拾获蓝色尤尼克斯羽毛球拍，拍框上有一处掉漆，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "蓝色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "a7a053e5-b8a1-5668-8100-0a1f0c8927cf",
+      "post_type": "found",
+      "raw_text": "第二食堂-1楼-座位区服务台收到一件蓝色尤尼克斯羽毛球拍，拍框上有一处掉漆，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "蓝色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "e9993fb7-ac95-50d9-aaa8-ec28bcc7d5c5",
+      "post_type": "found",
+      "raw_text": "有同学在第二食堂-1楼-座位区捡到蓝色尤尼克斯羽毛球拍，拍框上有一处掉漆，现寻找失主。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "蓝色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "5e22107f-6a6f-50a5-b1a7-cbd9282f2af4",
+      "post_type": "found",
+      "raw_text": "第二食堂-1楼-座位区发现一件蓝色尤尼克斯羽毛球拍，拍框上有一处掉漆，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "蓝色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "5a9a0919-95ff-58fa-a314-451a20a28f55",
+      "post_type": "found",
+      "raw_text": "招领：在双创大厦-5楼-办公区拾获灰色连帽卫衣，口袋里有张手写便条，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "口袋里有张手写便条",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "9408ba25-215e-55f0-b5e9-aeaf3fcbbfda",
+      "post_type": "found",
+      "raw_text": "双创大厦-5楼-办公区服务台收到一件灰色连帽卫衣，口袋里有张手写便条，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "口袋里有张手写便条",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ba11f74e-0849-530d-9e66-03b4c8742a77",
+      "post_type": "found",
+      "raw_text": "有同学在双创大厦-5楼-办公区捡到灰色连帽卫衣，口袋里有张手写便条，现寻找失主。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "口袋里有张手写便条",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "32bd780c-a29b-5581-9bfd-d6a58856da7d",
+      "post_type": "found",
+      "raw_text": "双创大厦-5楼-办公区发现一件灰色连帽卫衣，口袋里有张手写便条，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "口袋里有张手写便条",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3326add3-cb23-57d5-bebb-8aeb2e86e1ac",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼C栋-4楼-401教室拾获灰色双肩包，拉链头系着红绳，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "fa4208ef-6e51-53c9-b3f8-553facae5aa8",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室服务台收到一件灰色双肩包，拉链头系着红绳，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3b81e909-7c76-5ad8-a5c6-526dadbcf11b",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼C栋-4楼-401教室捡到灰色双肩包，拉链头系着红绳，现寻找失主。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "49865f25-5247-5d10-a721-d6d5d2c87705",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室发现一件灰色双肩包，拉链头系着红绳，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "1258ec55-e8df-5d0a-9f9a-e98f2d8ee06c",
+      "post_type": "found",
+      "raw_text": "招领：在学生公寓群楼-打印店附近-快递点拾获蓝色双肩包，肩带上挂着小玩偶，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "肩带上挂着小玩偶",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "74020896-47ba-5cf4-bdd9-da8710c2520d",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点服务台收到一件蓝色双肩包，肩带上挂着小玩偶，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "肩带上挂着小玩偶",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3460243e-486f-54dd-a0ec-983b69af05d5",
+      "post_type": "found",
+      "raw_text": "有同学在学生公寓群楼-打印店附近-快递点捡到蓝色双肩包，肩带上挂着小玩偶，现寻找失主。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "肩带上挂着小玩偶",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "71e4c21a-a483-591a-a528-e4632ec60ae1",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点发现一件蓝色双肩包，肩带上挂着小玩偶，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "肩带上挂着小玩偶",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2cb32cc2-d857-5c8f-87f3-13c9752b7490",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼B栋-2楼-202教室拾获白色保温杯，杯底贴着一张蓝色小贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "d0261ab8-473a-56be-a622-40b6076dbbf0",
+      "post_type": "found",
+      "raw_text": "教学楼B栋-2楼-202教室服务台收到一件白色保温杯，杯底贴着一张蓝色小贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3c3904ee-542a-5526-b0f7-decc5d1c1747",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼B栋-2楼-202教室捡到白色保温杯，杯底贴着一张蓝色小贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "fb8afddc-59e1-5ad4-8ee5-32f4bdda06f5",
+      "post_type": "found",
+      "raw_text": "教学楼B栋-2楼-202教室发现一件白色保温杯，杯底贴着一张蓝色小贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "5edb6f83-ffe4-5fe0-96b1-7517a69b43f7",
+      "post_type": "found",
+      "raw_text": "招领：在学生公寓群楼-1栋-一楼门厅拾获白色保温杯，杯盖边缘有一处磕碰，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "4c421d28-baf0-5442-9f2b-6fbd0639ac15",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-1栋-一楼门厅服务台收到一件白色保温杯，杯盖边缘有一处磕碰，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "f5d92782-5849-5ec6-aa8f-3ef43fe30383",
+      "post_type": "found",
+      "raw_text": "有同学在学生公寓群楼-1栋-一楼门厅捡到白色保温杯，杯盖边缘有一处磕碰，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "d4670401-d392-505f-a89e-714f76deb99d",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-1栋-一楼门厅发现一件白色保温杯，杯盖边缘有一处磕碰，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "白色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "杯盖边缘有一处磕碰",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "712e8c6e-bb3b-55ac-89a4-8c4bd0688975",
+      "post_type": "found",
+      "raw_text": "招领：在运动场-篮球场-东侧场地拾获金色眼镜，镜盒里塞着一张便签，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "金色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "镜盒里塞着一张便签",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3b08c9ba-bb4a-57b1-8fd9-200110601b66",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地服务台收到一件金色眼镜，镜盒里塞着一张便签，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "金色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "镜盒里塞着一张便签",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "70ae1f2c-bebc-5ff8-b384-b3e8973cdb9a",
+      "post_type": "found",
+      "raw_text": "有同学在运动场-篮球场-东侧场地捡到金色眼镜，镜盒里塞着一张便签，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "金色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "镜盒里塞着一张便签",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6d214efc-ce4e-5d5d-9c7d-159cecca4785",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地发现一件金色眼镜，镜盒里塞着一张便签，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "金色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "镜盒里塞着一张便签",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "93d9d4f6-5cdb-52b0-8b0d-0d9c8afcbb9b",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼C栋-4楼-401教室拾获绿色教材，扉页写着姓名缩写，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "绿色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "扉页写着姓名缩写",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "37cbc546-5be4-510c-a863-fb1a9739ec01",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室服务台收到一件绿色教材，扉页写着姓名缩写，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "绿色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "扉页写着姓名缩写",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a574abbe-ee81-597d-829b-c1551d4c4a08",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼C栋-4楼-401教室捡到绿色教材，扉页写着姓名缩写，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "绿色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "扉页写着姓名缩写",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2a27bdc5-ba14-5dfa-bba8-e2744e071cb8",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室发现一件绿色教材，扉页写着姓名缩写，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "绿色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "扉页写着姓名缩写",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "8680522d-6e83-5ed8-b7c5-05d74b805fa3",
+      "post_type": "found",
+      "raw_text": "招领：在运动场-篮球场-东侧场地拾获蓝色双肩包，拉链头系着红绳，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "3528ed5f-54c9-5318-bc32-2b5b7936fb34",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地服务台收到一件蓝色双肩包，拉链头系着红绳，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "7534b487-33d6-5255-a435-95342757dcaf",
+      "post_type": "found",
+      "raw_text": "有同学在运动场-篮球场-东侧场地捡到蓝色双肩包，拉链头系着红绳，现寻找失主。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "c20ad17f-66b4-5a64-9a32-6f643c2bfef7",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地发现一件蓝色双肩包，拉链头系着红绳，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "拉链头系着红绳",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "419cf208-512f-5fee-be7a-0d3510d03018",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼C栋-4楼-401教室拾获银色闪迪U盘，外壳上用记号笔写着名字缩写，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "银色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "外壳上用记号笔写着名字缩写",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "d4e913c7-55a6-529d-8f11-9e0e33675fa0",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室服务台收到一件银色闪迪U盘，外壳上用记号笔写着名字缩写，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "银色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "外壳上用记号笔写着名字缩写",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "328ae231-101c-5975-b959-05f85b72b2b5",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼C栋-4楼-401教室捡到银色闪迪U盘，外壳上用记号笔写着名字缩写，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "银色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "外壳上用记号笔写着名字缩写",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "fb103434-f3d7-5a54-a406-e9bc39bc4790",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室发现一件银色闪迪U盘，外壳上用记号笔写着名字缩写，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "银色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "外壳上用记号笔写着名字缩写",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "f553793c-a208-5429-8267-125228a224c6",
+      "post_type": "found",
+      "raw_text": "招领：在图文信息中心-3楼-电子阅览室拾获绿色教材，书页里夹着一张书签，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "绿色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "书页里夹着一张书签",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "9bbc0ad4-0f89-5a9f-b225-fce8383d6b5c",
+      "post_type": "found",
+      "raw_text": "图文信息中心-3楼-电子阅览室服务台收到一件绿色教材，书页里夹着一张书签，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "绿色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "书页里夹着一张书签",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "8b832c7f-096e-5d3f-89c9-854e49ced97a",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-3楼-电子阅览室捡到绿色教材，书页里夹着一张书签，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "绿色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "书页里夹着一张书签",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c1e8a5a7-0494-5232-80d3-905845c6a1de",
+      "post_type": "found",
+      "raw_text": "图文信息中心-3楼-电子阅览室发现一件绿色教材，书页里夹着一张书签，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": null,
+        "model": null,
+        "color": "绿色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "书页里夹着一张书签",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c622108f-96a3-5999-9a37-86e827e5ea93",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼B栋-2楼-202教室拾获黑色尤尼克斯羽毛球拍，拍柄缠着蓝色手胶，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "拍柄缠着蓝色手胶",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "9e5c6da8-1041-5594-8526-c829f1ce5ab2",
+      "post_type": "found",
+      "raw_text": "教学楼B栋-2楼-202教室服务台收到一件黑色尤尼克斯羽毛球拍，拍柄缠着蓝色手胶，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "拍柄缠着蓝色手胶",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "4666633d-61f4-5511-a9b8-0b90e1d14559",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼B栋-2楼-202教室捡到黑色尤尼克斯羽毛球拍，拍柄缠着蓝色手胶，现寻找失主。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "拍柄缠着蓝色手胶",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "7bfa8791-90b6-57c4-a472-e169faf5d6d5",
+      "post_type": "found",
+      "raw_text": "教学楼B栋-2楼-202教室发现一件黑色尤尼克斯羽毛球拍，拍柄缠着蓝色手胶，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "拍柄缠着蓝色手胶",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "1c2874df-6ec8-5839-949c-828d86639763",
+      "post_type": "found",
+      "raw_text": "招领：在第二食堂-1楼-座位区拾获白色AirPods Pro，充电盒里少了一只左耳塞，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "白色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "充电盒里少了一只左耳塞",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "94d2fa29-0b0e-58a1-8fad-2576ff3876f7",
+      "post_type": "found",
+      "raw_text": "第二食堂-1楼-座位区服务台收到一件白色AirPods Pro，充电盒里少了一只左耳塞，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "白色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "充电盒里少了一只左耳塞",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a93a1eee-ee87-513b-9088-79e82c4ad137",
+      "post_type": "found",
+      "raw_text": "有同学在第二食堂-1楼-座位区捡到白色AirPods Pro，充电盒里少了一只左耳塞，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "白色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "充电盒里少了一只左耳塞",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "03ad38b5-6d20-5ccc-9944-8f9f583790df",
+      "post_type": "found",
+      "raw_text": "第二食堂-1楼-座位区发现一件白色AirPods Pro，充电盒里少了一只左耳塞，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "白色",
+        "location_norm": "第二食堂-1楼-座位区",
+        "distinctive_features": "充电盒里少了一只左耳塞",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "5d80cd8e-1fe4-5110-9200-3c419b3871fb",
+      "post_type": "found",
+      "raw_text": "招领：在实验实训中心-2楼-机房A拾获黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "804df896-f402-5991-90db-82aac3417726",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A服务台收到一件黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "cf2c2852-0b82-57df-b791-b9bf822a0f42",
+      "post_type": "found",
+      "raw_text": "有同学在实验实训中心-2楼-机房A捡到黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "389caa18-c36d-599a-97cd-b228530f3dfa",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A发现一件黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "18bfeaf4-e9da-5605-932c-a732a698dff2",
+      "post_type": "found",
+      "raw_text": "招领：在学生公寓群楼-打印店附近-快递点拾获白色倍思充电器，外壳上有一道划痕，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "外壳上有一道划痕",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "add3e1ff-3d72-56c9-99df-2f7b237e60d1",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点服务台收到一件白色倍思充电器，外壳上有一道划痕，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "外壳上有一道划痕",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "885dc2c9-8bd0-5121-a2e9-abed7beff784",
+      "post_type": "found",
+      "raw_text": "有同学在学生公寓群楼-打印店附近-快递点捡到白色倍思充电器，外壳上有一道划痕，现寻找失主。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "外壳上有一道划痕",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "fa699b2f-fd46-5391-9497-83495fd13214",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点发现一件白色倍思充电器，外壳上有一道划痕，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "倍思",
+        "model": "65W",
+        "color": "白色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "外壳上有一道划痕",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "5dd79ba2-79e1-55f5-a757-830b61234aa5",
+      "post_type": "found",
+      "raw_text": "招领：在图文信息中心-1楼-休闲阅读区拾获银色索尼头戴式耳机，耳罩内侧有一道浅划痕，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": null,
+        "color": "银色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "4f3d7204-0a4b-535c-a89f-88a8ed35f901",
+      "post_type": "found",
+      "raw_text": "图文信息中心-1楼-休闲阅读区服务台收到一件银色索尼头戴式耳机，耳罩内侧有一道浅划痕，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": null,
+        "color": "银色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "bb5122b6-5b6f-5d0f-b40f-c0afa02f3be1",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-1楼-休闲阅读区捡到银色索尼头戴式耳机，耳罩内侧有一道浅划痕，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": null,
+        "color": "银色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "57d994d6-3b03-5943-a5fa-eb1f189e67b5",
+      "post_type": "found",
+      "raw_text": "图文信息中心-1楼-休闲阅读区发现一件银色索尼头戴式耳机，耳罩内侧有一道浅划痕，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": null,
+        "color": "银色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "50a222d2-d949-5d2b-99ba-f66ae7efeb24",
+      "post_type": "found",
+      "raw_text": "招领：在图文信息中心-1楼-休闲阅读区拾获粉色保温杯，杯底贴着一张蓝色小贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "粉色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "224dbf32-fe13-5813-b267-a103d9a3376f",
+      "post_type": "found",
+      "raw_text": "图文信息中心-1楼-休闲阅读区服务台收到一件粉色保温杯，杯底贴着一张蓝色小贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "粉色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "88942c27-fe71-554a-b6ed-e317bff17376",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-1楼-休闲阅读区捡到粉色保温杯，杯底贴着一张蓝色小贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "粉色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "3b8c26ae-9344-5d47-8034-468e676c3179",
+      "post_type": "found",
+      "raw_text": "图文信息中心-1楼-休闲阅读区发现一件粉色保温杯，杯底贴着一张蓝色小贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "粉色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "杯底贴着一张蓝色小贴纸",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "9dbc8af3-2ec4-5a66-bde7-784c5b47fa70",
+      "post_type": "found",
+      "raw_text": "招领：在双创大厦-5楼-办公区拾获黑色AirPods Pro，充电盒背面有一道浅划痕，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "黑色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "充电盒背面有一道浅划痕",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b140f72b-d2ca-5ce5-b6fe-a568a4cd557c",
+      "post_type": "found",
+      "raw_text": "双创大厦-5楼-办公区服务台收到一件黑色AirPods Pro，充电盒背面有一道浅划痕，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "黑色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "充电盒背面有一道浅划痕",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "03b03910-a1a8-56d0-858d-a3d561ecabe4",
+      "post_type": "found",
+      "raw_text": "有同学在双创大厦-5楼-办公区捡到黑色AirPods Pro，充电盒背面有一道浅划痕，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "黑色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "充电盒背面有一道浅划痕",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "647ed0c2-bd8e-5408-b46d-925e269fa5b8",
+      "post_type": "found",
+      "raw_text": "双创大厦-5楼-办公区发现一件黑色AirPods Pro，充电盒背面有一道浅划痕，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "AirPods",
+        "model": "Pro 2",
+        "color": "黑色",
+        "location_norm": "双创大厦-5楼-办公区",
+        "distinctive_features": "充电盒背面有一道浅划痕",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c3c0b21a-ab10-560b-9080-78a63c1dfc23",
+      "post_type": "found",
+      "raw_text": "招领：在双创大厦-8楼-路演厅拾获黑色电动车，车锁旁系着一段红绳，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "车锁旁系着一段红绳",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ffee145d-4a10-5fd0-b67d-1571a7b16eed",
+      "post_type": "found",
+      "raw_text": "双创大厦-8楼-路演厅服务台收到一件黑色电动车，车锁旁系着一段红绳，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "车锁旁系着一段红绳",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "160b6aa6-9ff5-5b04-9e63-9c075958189f",
+      "post_type": "found",
+      "raw_text": "有同学在双创大厦-8楼-路演厅捡到黑色电动车，车锁旁系着一段红绳，现寻找失主。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "车锁旁系着一段红绳",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2972245c-730a-5787-b547-0056ab12f7f2",
+      "post_type": "found",
+      "raw_text": "双创大厦-8楼-路演厅发现一件黑色电动车，车锁旁系着一段红绳，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "车锁旁系着一段红绳",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "761523c8-0719-5bb8-be48-cea0f8c029be",
+      "post_type": "found",
+      "raw_text": "招领：在双创大厦-8楼-路演厅拾获灰色连帽卫衣，口袋里有张手写便条，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "口袋里有张手写便条",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6215facc-64b8-520e-ab17-a084baf52e1d",
+      "post_type": "found",
+      "raw_text": "双创大厦-8楼-路演厅服务台收到一件灰色连帽卫衣，口袋里有张手写便条，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "口袋里有张手写便条",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "fb0ea5ff-995c-51eb-96af-e1d68883241c",
+      "post_type": "found",
+      "raw_text": "有同学在双创大厦-8楼-路演厅捡到灰色连帽卫衣，口袋里有张手写便条，现寻找失主。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "口袋里有张手写便条",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "1872a56b-98f8-5356-9697-ac5daba09e2e",
+      "post_type": "found",
+      "raw_text": "双创大厦-8楼-路演厅发现一件灰色连帽卫衣，口袋里有张手写便条，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "口袋里有张手写便条",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "1ea2f55f-20a4-5777-9861-6f7cb02bfcff",
+      "post_type": "found",
+      "raw_text": "招领：在学生公寓群楼-1栋-一楼门厅拾获橙色斯伯丁篮球，气嘴旁贴着一张贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "气嘴旁贴着一张贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "7c9dda61-bc7b-5947-a052-c0de89d58891",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-1栋-一楼门厅服务台收到一件橙色斯伯丁篮球，气嘴旁贴着一张贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "气嘴旁贴着一张贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6250aa5d-8b07-5a80-8002-cf1406e398d5",
+      "post_type": "found",
+      "raw_text": "有同学在学生公寓群楼-1栋-一楼门厅捡到橙色斯伯丁篮球，气嘴旁贴着一张贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "气嘴旁贴着一张贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "8c5eb372-c309-5ad1-a9a3-535494b1ba18",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-1栋-一楼门厅发现一件橙色斯伯丁篮球，气嘴旁贴着一张贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "斯伯丁",
+        "model": "74-602Y",
+        "color": "橙色",
+        "location_norm": "学生公寓群楼-1栋-一楼门厅",
+        "distinctive_features": "气嘴旁贴着一张贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "f028b110-8e94-588e-8548-8cb86e8bc1f2",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼A栋-3楼-301教室拾获白色卡西欧计算器，背面贴着一张星星贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": "fx-991",
+        "color": "白色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "909060f3-9360-5c02-8320-2fee2a669eb5",
+      "post_type": "found",
+      "raw_text": "教学楼A栋-3楼-301教室服务台收到一件白色卡西欧计算器，背面贴着一张星星贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": "fx-991",
+        "color": "白色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "aedb4af8-1252-5319-a095-25af33c25ed2",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼A栋-3楼-301教室捡到白色卡西欧计算器，背面贴着一张星星贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": "fx-991",
+        "color": "白色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "65a9240d-8e51-5a50-8869-f4388d7a411c",
+      "post_type": "found",
+      "raw_text": "教学楼A栋-3楼-301教室发现一件白色卡西欧计算器，背面贴着一张星星贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": "fx-991",
+        "color": "白色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2f116f1b-3d0d-51c7-a512-acf1e9cc4f08",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼A栋-3楼-301教室拾获黑色尤尼克斯羽毛球拍，拍框上有一处掉漆，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "黑色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "95072898-46ff-5325-8011-2ff9dbd1812c",
+      "post_type": "found",
+      "raw_text": "教学楼A栋-3楼-301教室服务台收到一件黑色尤尼克斯羽毛球拍，拍框上有一处掉漆，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "黑色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b4cc8aa3-84a5-5903-883a-b22c4ed13ebc",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼A栋-3楼-301教室捡到黑色尤尼克斯羽毛球拍，拍框上有一处掉漆，现寻找失主。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "黑色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "7fb7e603-4fef-5c0f-9d75-4d3e7325cb64",
+      "post_type": "found",
+      "raw_text": "教学楼A栋-3楼-301教室发现一件黑色尤尼克斯羽毛球拍，拍框上有一处掉漆，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": "NF-800",
+        "color": "黑色",
+        "location_norm": "教学楼A栋-3楼-301教室",
+        "distinctive_features": "拍框上有一处掉漆",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "0b49c797-bf61-5b8b-85a3-dc009844838f",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼B栋-2楼-202教室拾获黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c2d07f60-973a-5d31-9543-94723a9e9fa1",
+      "post_type": "found",
+      "raw_text": "教学楼B栋-2楼-202教室服务台收到一件黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6b99a879-ea91-5ec2-8f73-2d2555bc0c18",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼B栋-2楼-202教室捡到黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，现寻找失主。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "836b2d48-16b3-55a0-8feb-68797164351a",
+      "post_type": "found",
+      "raw_text": "教学楼B栋-2楼-202教室发现一件黑色索尼头戴式耳机，耳罩内侧有一道浅划痕，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "黑色",
+        "location_norm": "教学楼B栋-2楼-202教室",
+        "distinctive_features": "耳罩内侧有一道浅划痕",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "9a3e4c97-f090-52f1-a672-c89cf5170e98",
+      "post_type": "found",
+      "raw_text": "招领：在双创大厦-8楼-路演厅拾获银色闪迪U盘，挂绳上系着一个小牌，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": null,
+        "color": "银色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "c1287681-16ce-5394-af57-fefce99306cf",
+      "post_type": "found",
+      "raw_text": "双创大厦-8楼-路演厅服务台收到一件银色闪迪U盘，挂绳上系着一个小牌，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": null,
+        "color": "银色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "ceba93ac-2f1e-57d2-a211-33117160baa9",
+      "post_type": "found",
+      "raw_text": "有同学在双创大厦-8楼-路演厅捡到银色闪迪U盘，挂绳上系着一个小牌，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": null,
+        "color": "银色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "679783f2-f8e6-51c9-9053-3b0376eb65ec",
+      "post_type": "found",
+      "raw_text": "双创大厦-8楼-路演厅发现一件银色闪迪U盘，挂绳上系着一个小牌，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": null,
+        "color": "银色",
+        "location_norm": "双创大厦-8楼-路演厅",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "d922ae12-a643-5b0e-bbaf-44398e2197f3",
+      "post_type": "found",
+      "raw_text": "招领：在第一食堂-2楼-座位区拾获黑色卡西欧计算器，背面贴着一张星星贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": "fx-991",
+        "color": "黑色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "49f0e27f-077c-5986-8685-2f3b4865818e",
+      "post_type": "found",
+      "raw_text": "第一食堂-2楼-座位区服务台收到一件黑色卡西欧计算器，背面贴着一张星星贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": "fx-991",
+        "color": "黑色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "89f8319e-a942-5f12-a6ba-07717fa48c48",
+      "post_type": "found",
+      "raw_text": "有同学在第一食堂-2楼-座位区捡到黑色卡西欧计算器，背面贴着一张星星贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": "fx-991",
+        "color": "黑色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "5ddb7722-340c-5b3c-84b0-7470aeb8b18c",
+      "post_type": "found",
+      "raw_text": "第一食堂-2楼-座位区发现一件黑色卡西欧计算器，背面贴着一张星星贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "卡西欧",
+        "model": "fx-991",
+        "color": "黑色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "背面贴着一张星星贴纸",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ab6544d4-04fd-50fd-b939-7a09a6973aa7",
+      "post_type": "found",
+      "raw_text": "招领：在运动场-篮球场-东侧场地拾获蓝色闪迪U盘，挂绳上系着一个小牌，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "蓝色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "16ae7000-fbed-55f6-96d8-4e119f7c6b29",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地服务台收到一件蓝色闪迪U盘，挂绳上系着一个小牌，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "蓝色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "70231fb7-dc84-5a7a-acb6-92d81bd54272",
+      "post_type": "found",
+      "raw_text": "有同学在运动场-篮球场-东侧场地捡到蓝色闪迪U盘，挂绳上系着一个小牌，现寻找失主。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "蓝色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2c544229-ae1a-586d-b549-5847f2ef8814",
+      "post_type": "found",
+      "raw_text": "运动场-篮球场-东侧场地发现一件蓝色闪迪U盘，挂绳上系着一个小牌，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "学习用品",
+        "brand": "闪迪",
+        "model": "64G",
+        "color": "蓝色",
+        "location_norm": "运动场-篮球场-东侧场地",
+        "distinctive_features": "挂绳上系着一个小牌",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "6e66292b-c877-5217-93bf-8509771d0f60",
+      "post_type": "found",
+      "raw_text": "招领：在图文信息中心-3楼-电子阅览室拾获白色绿联数据线，线身缠着黄色标识绳，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "ac58f06b-bf5b-51ee-ae44-bc35bd17d81a",
+      "post_type": "found",
+      "raw_text": "图文信息中心-3楼-电子阅览室服务台收到一件白色绿联数据线，线身缠着黄色标识绳，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "9d879e72-5e99-52fe-957a-6cfb3bd2433a",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-3楼-电子阅览室捡到白色绿联数据线，线身缠着黄色标识绳，现寻找失主。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "fca2d5ff-3d68-5500-9fbc-7cbbc13be846",
+      "post_type": "found",
+      "raw_text": "图文信息中心-3楼-电子阅览室发现一件白色绿联数据线，线身缠着黄色标识绳，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "数码配件",
+        "brand": "绿联",
+        "model": "Type-C",
+        "color": "白色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "线身缠着黄色标识绳",
+        "time_hint": "前天中午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "f02714fa-1654-5360-85f5-3b50603e4f76",
+      "post_type": "found",
+      "raw_text": "招领：在实验实训中心-2楼-机房A拾获蓝色折叠雨伞，伞骨内侧写着数字，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "3463e371-1a15-5247-992f-ba4260d37411",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A服务台收到一件蓝色折叠雨伞，伞骨内侧写着数字，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "dec95e67-0475-55c3-96ee-f220164a915e",
+      "post_type": "found",
+      "raw_text": "有同学在实验实训中心-2楼-机房A捡到蓝色折叠雨伞，伞骨内侧写着数字，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "5fa239f6-9076-522c-94c3-b86fe0fe1d90",
+      "post_type": "found",
+      "raw_text": "实验实训中心-2楼-机房A发现一件蓝色折叠雨伞，伞骨内侧写着数字，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "实验实训中心-2楼-机房A",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "e7416b6c-7790-502b-b6ab-8781fd4b14be",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼C栋-4楼-401教室拾获蓝色学生证，夹层里夹着一张照片，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "夹层里夹着一张照片",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "8339c103-5133-5b8c-a690-64e1c6d18018",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室服务台收到一件蓝色学生证，夹层里夹着一张照片，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "夹层里夹着一张照片",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "e9ac9f62-1174-569a-b928-8021971cdb7a",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼C栋-4楼-401教室捡到蓝色学生证，夹层里夹着一张照片，现寻找失主。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "夹层里夹着一张照片",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a8189990-c379-5ea1-a621-6b8d324ad285",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室发现一件蓝色学生证，夹层里夹着一张照片，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "证件卡片",
+        "brand": null,
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "夹层里夹着一张照片",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "dace566e-354f-518c-9d31-4cd2098de0a1",
+      "post_type": "found",
+      "raw_text": "招领：在第一食堂-2楼-座位区拾获灰色连帽卫衣，袖口有一处小破洞，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "袖口有一处小破洞",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "38a49f8a-6c7a-5b25-8cae-5bd03ebadb11",
+      "post_type": "found",
+      "raw_text": "第一食堂-2楼-座位区服务台收到一件灰色连帽卫衣，袖口有一处小破洞，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "袖口有一处小破洞",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "bcb41374-87ad-56a7-b80e-a95bf9f3c7be",
+      "post_type": "found",
+      "raw_text": "有同学在第一食堂-2楼-座位区捡到灰色连帽卫衣，袖口有一处小破洞，现寻找失主。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "袖口有一处小破洞",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "85dd5cb1-1f67-50d9-bef8-b0d5c63a125e",
+      "post_type": "found",
+      "raw_text": "第一食堂-2楼-座位区发现一件灰色连帽卫衣，袖口有一处小破洞，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "服饰箱包",
+        "brand": null,
+        "model": null,
+        "color": "灰色",
+        "location_norm": "第一食堂-2楼-座位区",
+        "distinctive_features": "袖口有一处小破洞",
+        "time_hint": "今天上午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b8c3061d-014a-5a9b-8ff1-281e44ee07a6",
+      "post_type": "found",
+      "raw_text": "招领：在图文信息中心-3楼-电子阅览室拾获红色电动车，车筐里有一张旧贴纸，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "8268d4e8-2d75-5823-a6f3-eff8c5d97534",
+      "post_type": "found",
+      "raw_text": "图文信息中心-3楼-电子阅览室服务台收到一件红色电动车，车筐里有一张旧贴纸，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "edc392e4-daa8-5cd9-91bd-8dbf4804e395",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-3楼-电子阅览室捡到红色电动车，车筐里有一张旧贴纸，现寻找失主。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "a126aa08-7e78-5ae7-8781-238f2ee013b2",
+      "post_type": "found",
+      "raw_text": "图文信息中心-3楼-电子阅览室发现一件红色电动车，车筐里有一张旧贴纸，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "其他",
+        "brand": null,
+        "model": null,
+        "color": "红色",
+        "location_norm": "图文信息中心-3楼-电子阅览室",
+        "distinctive_features": "车筐里有一张旧贴纸",
+        "time_hint": "昨天下午"
+      },
+      "image_path": null
+    },
+    {
+      "id": "2427d77a-26e2-5be7-a241-0fa50b72d543",
+      "post_type": "found",
+      "raw_text": "招领：在教学楼C栋-4楼-401教室拾获黑色折叠雨伞，伞骨内侧写着数字，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "e8fd707a-77a2-5503-af21-b7ed1444e4ca",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室服务台收到一件黑色折叠雨伞，伞骨内侧写着数字，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "74d43b41-7977-501d-af9a-1f2fb18fd926",
+      "post_type": "found",
+      "raw_text": "有同学在教学楼C栋-4楼-401教室捡到黑色折叠雨伞，伞骨内侧写着数字，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "a7ed83ba-2a64-5fce-ac61-0e519322241b",
+      "post_type": "found",
+      "raw_text": "教学楼C栋-4楼-401教室发现一件黑色折叠雨伞，伞骨内侧写着数字，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "教学楼C栋-4楼-401教室",
+        "distinctive_features": "伞骨内侧写着数字",
+        "time_hint": null
+      },
+      "image_path": null
+    },
+    {
+      "id": "fe644209-3ca9-50bb-98c3-d68bca642656",
+      "post_type": "found",
+      "raw_text": "招领：在图文信息中心-1楼-休闲阅读区拾获蓝色尤尼克斯羽毛球拍，拍柄缠着蓝色手胶，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "拍柄缠着蓝色手胶",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "b9b659ef-d4c5-5f84-ade8-6ae473fa36bd",
+      "post_type": "found",
+      "raw_text": "图文信息中心-1楼-休闲阅读区服务台收到一件蓝色尤尼克斯羽毛球拍，拍柄缠着蓝色手胶，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "拍柄缠着蓝色手胶",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "7895f2cf-2377-5ad6-b6e3-376aff912851",
+      "post_type": "found",
+      "raw_text": "有同学在图文信息中心-1楼-休闲阅读区捡到蓝色尤尼克斯羽毛球拍，拍柄缠着蓝色手胶，现寻找失主。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "拍柄缠着蓝色手胶",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "abbbb769-4f13-557c-b22c-c1e72fb5f960",
+      "post_type": "found",
+      "raw_text": "图文信息中心-1楼-休闲阅读区发现一件蓝色尤尼克斯羽毛球拍，拍柄缠着蓝色手胶，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "运动器材",
+        "brand": "尤尼克斯",
+        "model": null,
+        "color": "蓝色",
+        "location_norm": "图文信息中心-1楼-休闲阅读区",
+        "distinctive_features": "拍柄缠着蓝色手胶",
+        "time_hint": "上周三"
+      },
+      "image_path": null
+    },
+    {
+      "id": "f292bc78-0d00-5d8e-bc42-30928ecfc299",
+      "post_type": "found",
+      "raw_text": "招领：在学生公寓群楼-打印店附近-快递点拾获黑色眼镜，镜盒里塞着一张便签，请失主凭细节认领。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "镜盒里塞着一张便签",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "94a06e78-4355-509b-879a-9d8a6838b40c",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点服务台收到一件黑色眼镜，镜盒里塞着一张便签，失主请尽快联系。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "镜盒里塞着一张便签",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "0ec4f37f-3431-5594-a6d8-357e77ac64ab",
+      "post_type": "found",
+      "raw_text": "有同学在学生公寓群楼-打印店附近-快递点捡到黑色眼镜，镜盒里塞着一张便签，现寻找失主。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "镜盒里塞着一张便签",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    },
+    {
+      "id": "c22cd8a7-6302-505f-8d83-01ddee640142",
+      "post_type": "found",
+      "raw_text": "学生公寓群楼-打印店附近-快递点发现一件黑色眼镜，镜盒里塞着一张便签，请失主核对信息后领取。",
+      "structured_attrs": {
+        "category": "生活用品",
+        "brand": null,
+        "model": null,
+        "color": "黑色",
+        "location_norm": "学生公寓群楼-打印店附近-快递点",
+        "distinctive_features": "镜盒里塞着一张便签",
+        "time_hint": "今天傍晚"
+      },
+      "image_path": null
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "exact-01",
+      "query": "我的白色 AirPods Pro 在图文信息中心三楼电子阅览室丢了，充电盒背面有一道浅划痕，有人看到吗？",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "6f81dd1a-2d93-55ee-83d9-e721af4eb1b6",
+        "c5f7744b-14e8-5118-a721-3500d1dbfb17",
+        "f96e8381-8f7d-50e6-abcc-a10d5157da8b",
+        "0c7c745a-96e2-5d5d-b0f6-f4acbe2770d4"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "exact-02",
+      "query": "黑色保温杯落在教学楼B栋202教室了，杯盖边缘磕了一小块，捡到的同学请联系我。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "bff85318-7199-5e8e-85e6-1548ed30169a",
+        "ce13250f-2cff-55fb-be53-63c22ea4f622",
+        "d71bfb1a-acff-5229-ab5e-92b3014f1459",
+        "37b30d0d-b932-569c-a09f-08ce8488c23e"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "exact-03",
+      "query": "银色 iPad 在双创大厦8楼路演厅不见了，保护壳背面贴着卡通贴纸，急寻。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "f4d29caf-b932-5e6b-9933-6432a1b97c9a",
+        "81fddc9e-96b6-5c47-a278-265349e3e9f0",
+        "cc227d58-859d-5760-bb8c-706e7534a400",
+        "138ba0e5-b427-5056-8bf1-68dc9f2a00c6"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "exact-04",
+      "query": "第一食堂二楼座位区丢了一个黑色双肩包，肩带上挂着小玩偶，有人看到吗？",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "7385453f-2c0a-5d0d-aceb-4eb4cec9c306",
+        "d4890eec-3056-5961-a827-894d43b505f6",
+        "88292cec-1124-5799-a031-2d3ffa29d189",
+        "8e843b81-2a6c-5d51-8f78-232a92f895bd"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "synonym-01",
+      "query": "三教401教室落了一副索尼耳机，耳罩内侧有浅划痕，谁收着了麻烦说一声。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "d64fb509-67fe-53b7-aa47-1507bdfe4747",
+        "334d6281-a3df-517f-bca9-c5cdb0cd6635",
+        "439140d0-3f5b-5876-8922-51e3d03cf4bc",
+        "5c030f5a-bb8e-50a0-9537-0030b4f7185c"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "synonym-02",
+      "query": "一教301教室课桌里可能留着我的果子耳机，充电盒少了一只左耳塞，求扩散。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "975642b6-43a1-5a66-89a4-6a7faae6b228",
+        "fe578860-146c-5019-afe4-970a585754b4",
+        "39104311-22c9-586c-81c3-3dfa7139533e",
+        "a5e422ca-a17e-5055-9a46-bc35043a51ef"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "synonym-03",
+      "query": "图书馆二楼期刊阅览室看到一台苹果平板，屏幕边缘有小磕碰，是我的吗？请留言。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "43d0c7fd-e0ed-5284-8dd9-f92cc7d55e48",
+        "355b564e-bf0e-591e-be29-839e617e59eb",
+        "b2bd00f0-e752-540f-ba51-2b40d3780da2",
+        "73d1d141-cb98-5a32-800b-99448f297999"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "synonym-04",
+      "query": "宿舍区快递点旁边的小电驴不见了，红色车身，车筐里有张旧贴纸，有线索吗？",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "531acb70-3be3-5bdb-96f6-8cf1f81b8c98",
+        "442048fb-0ecf-502e-9fd1-3f18e373aa0e",
+        "a4968921-a6e0-512f-a698-afa15ce44192",
+        "4fc1e05c-94f6-5154-98c3-09bb359914a2"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "synonym-05",
+      "query": "双创5楼办公区丢了苹果电脑，银色机身，键盘上贴着猫咪贴纸，麻烦帮忙留意。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "5e4470ce-8e89-59d6-a228-be6eb2700340",
+        "19f2e196-ba82-5735-b1ea-a72aea0ede6f",
+        "ccb9ffa8-823e-576c-bf1f-08f35ecef203",
+        "ef763b0f-3ef9-5f6d-b305-bc7834eab142"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "synonym-06",
+      "query": "二食堂一楼座位区少了我的雨伞，黑色伞柄系着红绳，捡到请说一声。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "07599255-6f2f-5ef0-bb8a-a94b2d968c59",
+        "1c22f659-4faf-52c9-b3c8-0e5199d4b3a0",
+        "3dc55b34-3b00-5ab9-8e0b-3277c2f993de",
+        "28aafbbc-1d5b-599d-b486-45c54afffc9f"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "missing-01",
+      "query": "白色保温杯不见了，应该是在实验实训中心附近，杯盖边缘有磕碰，有人看到吗？",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "b63992b7-e14c-5348-8fe7-8b64c2a6216a",
+        "88a565e0-70b6-5061-a020-a5d70db76c0f",
+        "8ccbcfbd-28cc-5be2-912a-6b771a0802c3",
+        "24afd611-0413-55e2-9c21-8056cd8a2001"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "missing-02",
+      "query": "我的倍思充电器找不到了，插脚旁贴着一张小标签，捡到的同学联系我。",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "a1b7095d-1d8e-5413-827c-bca83a892729",
+        "628d73c5-15d2-57a1-90a4-ecb6f6237a6c",
+        "4b4a09a8-13bf-5703-ad98-1f017c1aa1db",
+        "d336415a-06bc-589c-8e0c-f0f727c3890d"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "missing-03",
+      "query": "蓝色学生证掉了，夹层里夹着照片，最近有谁看到？",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "dc0d3c87-8095-5a79-9b58-91c3c5b93e96",
+        "3dbd53e1-04ac-5810-8ebb-e074aa86cbff",
+        "08e71887-d030-50eb-b12a-5b5b21322f94",
+        "5aaaef07-cce1-598a-83a2-615041894b93"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "missing-04",
+      "query": "橙色篮球找不到了，球面用黑笔写着数字，昨天下午还在东侧球场。",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "783f5684-5518-5cc1-a8e5-c0e1bfb93561",
+        "8023ce66-df34-53ca-97ff-ce7254a01a83",
+        "d5478c78-6f95-5f6a-a1bf-8b51a388081a",
+        "17da6207-b5ff-5e13-bef9-2312f935ad70"
+      ],
+      "handwritten": true
+    },
+    {
+      "query_id": "exact-05",
+      "query": "我在运动场-篮球场-东侧场地丢了白色绿联数据线，线身缠着黄色标识绳，有人捡到吗？",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "803cf1c3-1939-55e6-9b5b-999ee3738bc1",
+        "e02a8166-ffd5-588d-936a-dc3c8f804f1e",
+        "a552383f-96a4-56f1-8337-b93a69503e18",
+        "e1b23940-e0aa-5f94-aeb2-fa3cc01ca035"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-06",
+      "query": "我的银色闪迪U盘在实验实训中心-2楼-机房A不见了，挂绳上系着一个小牌，请帮忙留意。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "0e52d2ce-6b17-52e0-b52f-099c7cc1b24e",
+        "5b49e2d5-11a2-5079-ad4a-d47725e98c9b",
+        "98263958-257a-5c1f-a5e7-496e77cb1763",
+        "ab8521c7-e0fc-535f-9559-f0f7b0842ed5"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-07",
+      "query": "实验实训中心-2楼-机房A附近丢失红色电动车，车筐里有一张旧贴纸，捡到请联系我。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "6a262615-74e1-54c3-af02-f103bcbe6500",
+        "6ccc265b-c0d9-5dc0-9802-11bf6c9c67d0",
+        "550edb08-86d8-5e06-9b31-89a07b737053",
+        "ce488c15-13bc-5600-bbb0-169a205c7cbd"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-08",
+      "query": "遗失红色电动车于运动场-篮球场-东侧场地，车锁旁系着一段红绳，寻回必有重谢。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "bd9b8024-0031-5b4f-9b1f-5d6bcb2906aa",
+        "67c1ee8f-20bf-59d7-9491-de2ec7c9af94",
+        "ed40a2b2-ed3d-5e11-8674-281994dc9a5e",
+        "f40e06f1-6b97-5e13-97eb-a1cb3ce36fb7"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-09",
+      "query": "我在教学楼C栋-4楼-401教室丢了粉色保温杯，杯底贴着一张蓝色小贴纸，有人捡到吗？",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "8c03dedc-be1c-5ce8-ab47-42605533b760",
+        "041586ac-e36a-5238-b6ae-be2b0656c8c5",
+        "c0cce0b3-305d-551d-a139-5192c73476ef",
+        "6ba0ddef-660f-5ffd-9afc-8dc20262e356"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-10",
+      "query": "我的黑色折叠雨伞在教学楼B栋-2楼-202教室不见了，伞骨内侧写着数字，请帮忙留意。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "c0844144-158f-5576-a09b-bdfafae09dbf",
+        "f0e654f1-1c85-58c7-9d39-2e186e447d3d",
+        "d3e44c56-ced0-53e2-b55c-e1ec3792e4d7",
+        "9b67297b-d9fe-5613-bc92-c1a8111ff124"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-11",
+      "query": "双创大厦-8楼-路演厅附近丢失透明折叠雨伞，伞柄上系着一条红绳，捡到请联系我。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "e0f70446-4718-5863-aaf4-2fa8b9e9cfd6",
+        "2b69307a-fd78-5bd8-94a2-9a340c448cf2",
+        "1be48255-cb09-5329-bfb4-cbd32b80ef00",
+        "6943e447-443f-569a-934e-402f525a3406"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-12",
+      "query": "遗失银色MacBook Air于运动场-篮球场-东侧场地，电源键旁贴着姓名缩写，寻回必有重谢。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "f56ad532-fe21-5a86-aeb8-48a98e4c7784",
+        "d8179a19-f632-56b4-ab5a-60bdeb7d0c91",
+        "a76e5e13-4958-5608-902d-db63704e092c",
+        "2c7226c8-90b4-59a0-a6f3-e36ee1155fcb"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-13",
+      "query": "我在学生公寓群楼-打印店附近-快递点丢了白色校园一卡通，背面用黑笔写着学号尾号，有人捡到吗？",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "419b267d-18e8-5685-9b8b-4fad0dab376d",
+        "6411d3f5-a30e-5df4-a51d-0dd7f815aea0",
+        "c0300eca-5474-5bd5-89c7-c05d5980846b",
+        "c8531dd3-4e2c-547c-8d00-92287487ed5f"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-14",
+      "query": "我的黑色尤尼克斯羽毛球拍在实验实训中心-2楼-机房A不见了，拍框上有一处掉漆，请帮忙留意。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "0acf493e-1dc6-55ae-bbc5-44b41f56794c",
+        "0c1a5945-e842-5112-8b8a-275cadeaea3d",
+        "10343fbb-e058-5dae-bca3-79b70b5442e1",
+        "85b8fbfd-e07b-52f3-8ec6-f0a9b12166ce"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-15",
+      "query": "实验实训中心-2楼-机房A附近丢失蓝色闪迪U盘，外壳上用记号笔写着名字缩写，捡到请联系我。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "a436d1a3-5d9c-50e1-b0c5-c53426c7c760",
+        "5bea06a7-6540-5d3b-a155-5b79f3a3343c",
+        "31cac6ca-fbf6-5610-b125-831a1fbf5549",
+        "e31c9b04-e28d-52d4-b02d-34a072ab017e"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-16",
+      "query": "遗失黑色绿联数据线于双创大厦-5楼-办公区，接头处贴着小贴纸，寻回必有重谢。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "af51b8e4-230d-5f53-98df-95861850d353",
+        "d5f0b38e-857c-5496-8d16-c4d718c27d63",
+        "779e5e2c-41d3-524f-b6a4-5866f93e1f3a",
+        "b3118b85-bb1b-54df-b41e-5789ee5157ec"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-17",
+      "query": "我在教学楼A栋-3楼-301教室丢了深空灰MacBook Air，键盘上有一张猫咪贴纸，有人捡到吗？",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "fd83c759-d6ed-51cf-a916-f8952cea47bb",
+        "6d7f3a5a-6d34-5e06-a308-feb9faf9442d",
+        "6e1639bc-15ae-5fda-8d8b-d0675f558a4a",
+        "1f16c304-4bf5-51cb-92e2-ef081965e607"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-18",
+      "query": "我的黑色倍思充电器在图文信息中心-3楼-电子阅览室不见了，外壳上有一道划痕，请帮忙留意。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "3722c9fe-6b4c-5d8e-b279-8036020010fa",
+        "9749c82b-f216-5758-99fa-5d9a444e7842",
+        "e0ffa7b4-8042-5224-9cd4-aecbf4f5e8b1",
+        "f7d5922d-dd1f-515d-bdaa-e0b6bcfe3798"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-19",
+      "query": "第二食堂-1楼-座位区附近丢失蓝色教材，扉页写着姓名缩写，捡到请联系我。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "4b9da585-f683-5eba-8fec-ddb93a2a29ab",
+        "c35ca56d-7940-59e5-8af5-1c6b718baf14",
+        "339fbc59-6eab-5836-a100-f58e36f1ee12",
+        "514a9b61-2017-5ca1-88ce-c9edc40336e4"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-20",
+      "query": "遗失白色绿联数据线于学生公寓群楼-1栋-一楼门厅，接头处贴着小贴纸，寻回必有重谢。",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "3618ad9c-2c65-5322-b2c1-43c82cf24735",
+        "b1624f51-6ec7-52cc-b184-859b774df2c3",
+        "3b575a82-7f4d-5bcb-a07c-83419cbeb5a3",
+        "a64c774c-2d60-508a-87e9-cd77d4216c53"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "exact-21",
+      "query": "我在实验实训中心-2楼-机房A丢了白色绿联数据线，线身缠着黄色标识绳，有人捡到吗？",
+      "query_type": "exact",
+      "expected_item_ids": [
+        "2d6adcf1-172b-5b09-999b-39cd52305156",
+        "7ae9c178-6647-5985-a4e0-65c38fc0ac55",
+        "22814f7b-e152-5305-8da9-6b1098607d77",
+        "b30f343d-179f-5479-93f0-c101ebcf3b7d"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-07",
+      "query": "实训中心2楼机房A丢了我的蓝色双肩包，拉链头系着红绳，谁看到麻烦说一声。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "8a178e38-df61-5c0b-81dc-ca981b506f47",
+        "16e7bce6-2342-5e94-a2d4-6f8e97fbd0da",
+        "d37a037c-8155-5602-8d6e-0aaae9d96e13",
+        "b4d62039-95fc-5ea3-b44b-368ea2909c63"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-08",
+      "query": "在宿舍区打印店附近快递点找不到白色卡西欧计算器了，背面贴着一张星星贴纸，有捡到的吗？",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "aa00dd4b-de22-5698-bd66-94a5510b97b1",
+        "f268eea6-5a4d-5930-90b5-953f435744ca",
+        "4d9fc4f1-95fd-5a03-94c3-958d6221d079",
+        "3d512b9b-a896-50e3-8c4b-7d44274e286c"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-09",
+      "query": "我的橙色斯伯丁篮球可能落在一教3楼301教室，气嘴旁贴着一张贴纸，求扩散。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "3f85f03d-9dc8-5fee-8499-c4a11a721ce9",
+        "2b90ce28-9164-50f1-b7e9-acb4a54648f2",
+        "ca1b8893-be31-5021-ac6a-70e624511398",
+        "96d925c1-d839-59ba-b68c-f743b0bff93a"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-10",
+      "query": "图书馆1楼休闲阅读区附近有没有人捡到黑色眼镜？镜腿内侧刻着两个字母，急寻。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "d0bcda8f-e158-5649-b28f-143996bf5bd1",
+        "b97b1753-5bb2-5dbc-b9f9-7b30f6041885",
+        "37232eb3-2cfb-51b4-9f29-b5f99540699f",
+        "3214a439-f829-5381-923b-8008c9a1337b"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-11",
+      "query": "二食堂1楼座位区丢了我的蓝色尤尼克斯羽毛球拍，拍框上有一处掉漆，谁看到麻烦说一声。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "2b805e9f-098a-5e7f-b18b-9133c9aa31d7",
+        "a7a053e5-b8a1-5668-8100-0a1f0c8927cf",
+        "e9993fb7-ac95-50d9-aaa8-ec28bcc7d5c5",
+        "5e22107f-6a6f-50a5-b1a7-cbd9282f2af4"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-12",
+      "query": "在双创5楼办公区找不到灰色连帽卫衣了，口袋里有张手写便条，有捡到的吗？",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "5a9a0919-95ff-58fa-a314-451a20a28f55",
+        "9408ba25-215e-55f0-b5e9-aeaf3fcbbfda",
+        "ba11f74e-0849-530d-9e66-03b4c8742a77",
+        "32bd780c-a29b-5581-9bfd-d6a58856da7d"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-13",
+      "query": "我的灰色双肩包可能落在三教4楼401教室，拉链头系着红绳，求扩散。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "3326add3-cb23-57d5-bebb-8aeb2e86e1ac",
+        "fa4208ef-6e51-53c9-b3f8-553facae5aa8",
+        "3b81e909-7c76-5ad8-a5c6-526dadbcf11b",
+        "49865f25-5247-5d10-a721-d6d5d2c87705"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-14",
+      "query": "宿舍区打印店附近快递点附近有没有人捡到蓝色双肩包？肩带上挂着小玩偶，急寻。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "1258ec55-e8df-5d0a-9f9a-e98f2d8ee06c",
+        "74020896-47ba-5cf4-bdd9-da8710c2520d",
+        "3460243e-486f-54dd-a0ec-983b69af05d5",
+        "71e4c21a-a483-591a-a528-e4632ec60ae1"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-15",
+      "query": "二教2楼202教室丢了我的白色保温杯，杯底贴着一张蓝色小贴纸，谁看到麻烦说一声。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "2cb32cc2-d857-5c8f-87f3-13c9752b7490",
+        "d0261ab8-473a-56be-a622-40b6076dbbf0",
+        "3c3904ee-542a-5526-b0f7-decc5d1c1747",
+        "fb8afddc-59e1-5ad4-8ee5-32f4bdda06f5"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-16",
+      "query": "在宿舍区1栋一楼门厅找不到白色保温杯了，杯盖边缘有一处磕碰，有捡到的吗？",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "5edb6f83-ffe4-5fe0-96b1-7517a69b43f7",
+        "4c421d28-baf0-5442-9f2b-6fbd0639ac15",
+        "f5d92782-5849-5ec6-aa8f-3ef43fe30383",
+        "d4670401-d392-505f-a89e-714f76deb99d"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-17",
+      "query": "我的金色眼镜可能落在操场篮球场东侧场地，镜盒里塞着一张便签，求扩散。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "712e8c6e-bb3b-55ac-89a4-8c4bd0688975",
+        "3b08c9ba-bb4a-57b1-8fd9-200110601b66",
+        "70ae1f2c-bebc-5ff8-b384-b3e8973cdb9a",
+        "6d214efc-ce4e-5d5d-9c7d-159cecca4785"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-18",
+      "query": "三教4楼401教室附近有没有人捡到绿色教材？扉页写着姓名缩写，急寻。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "93d9d4f6-5cdb-52b0-8b0d-0d9c8afcbb9b",
+        "37cbc546-5be4-510c-a863-fb1a9739ec01",
+        "a574abbe-ee81-597d-829b-c1551d4c4a08",
+        "2a27bdc5-ba14-5dfa-bba8-e2744e071cb8"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-19",
+      "query": "操场篮球场东侧场地丢了我的蓝色双肩包，拉链头系着红绳，谁看到麻烦说一声。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "8680522d-6e83-5ed8-b7c5-05d74b805fa3",
+        "3528ed5f-54c9-5318-bc32-2b5b7936fb34",
+        "7534b487-33d6-5255-a435-95342757dcaf",
+        "c20ad17f-66b4-5a64-9a32-6f643c2bfef7"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-20",
+      "query": "在三教4楼401教室找不到银色闪迪U盘了，外壳上用记号笔写着名字缩写，有捡到的吗？",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "419cf208-512f-5fee-be7a-0d3510d03018",
+        "d4e913c7-55a6-529d-8f11-9e0e33675fa0",
+        "328ae231-101c-5975-b959-05f85b72b2b5",
+        "fb103434-f3d7-5a54-a406-e9bc39bc4790"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-21",
+      "query": "我的绿色教材可能落在图书馆3楼电子阅览室，书页里夹着一张书签，求扩散。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "f553793c-a208-5429-8267-125228a224c6",
+        "9bbc0ad4-0f89-5a9f-b225-fce8383d6b5c",
+        "8b832c7f-096e-5d3f-89c9-854e49ced97a",
+        "c1e8a5a7-0494-5232-80d3-905845c6a1de"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-22",
+      "query": "二教2楼202教室附近有没有人捡到黑色尤尼克斯羽毛球拍？拍柄缠着蓝色手胶，急寻。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "c622108f-96a3-5999-9a37-86e827e5ea93",
+        "9e5c6da8-1041-5594-8526-c829f1ce5ab2",
+        "4666633d-61f4-5511-a9b8-0b90e1d14559",
+        "7bfa8791-90b6-57c4-a472-e169faf5d6d5"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-23",
+      "query": "二食堂1楼座位区丢了我的白色果子耳机，充电盒里少了一只左耳塞，谁看到麻烦说一声。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "1c2874df-6ec8-5839-949c-828d86639763",
+        "94d2fa29-0b0e-58a1-8fad-2576ff3876f7",
+        "a93a1eee-ee87-513b-9088-79e82c4ad137",
+        "03ad38b5-6d20-5ccc-9944-8f9f583790df"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-24",
+      "query": "在实训中心2楼机房A找不到黑色索尼耳机了，耳罩内侧有一道浅划痕，有捡到的吗？",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "5d80cd8e-1fe4-5110-9200-3c419b3871fb",
+        "804df896-f402-5991-90db-82aac3417726",
+        "cf2c2852-0b82-57df-b791-b9bf822a0f42",
+        "389caa18-c36d-599a-97cd-b228530f3dfa"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-25",
+      "query": "我的白色倍思充电器可能落在宿舍区打印店附近快递点，外壳上有一道划痕，求扩散。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "18bfeaf4-e9da-5605-932c-a732a698dff2",
+        "add3e1ff-3d72-56c9-99df-2f7b237e60d1",
+        "885dc2c9-8bd0-5121-a2e9-abed7beff784",
+        "fa699b2f-fd46-5391-9497-83495fd13214"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-26",
+      "query": "图书馆1楼休闲阅读区附近有没有人捡到银色索尼耳机？耳罩内侧有一道浅划痕，急寻。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "5dd79ba2-79e1-55f5-a757-830b61234aa5",
+        "4f3d7204-0a4b-535c-a89f-88a8ed35f901",
+        "bb5122b6-5b6f-5d0f-b40f-c0afa02f3be1",
+        "57d994d6-3b03-5943-a5fa-eb1f189e67b5"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-27",
+      "query": "图书馆1楼休闲阅读区丢了我的粉色保温杯，杯底贴着一张蓝色小贴纸，谁看到麻烦说一声。",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "50a222d2-d949-5d2b-99ba-f66ae7efeb24",
+        "224dbf32-fe13-5813-b267-a103d9a3376f",
+        "88942c27-fe71-554a-b6ed-e317bff17376",
+        "3b8c26ae-9344-5d47-8034-468e676c3179"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "synonym-28",
+      "query": "在双创5楼办公区找不到黑色果子耳机了，充电盒背面有一道浅划痕，有捡到的吗？",
+      "query_type": "synonym",
+      "expected_item_ids": [
+        "9dbc8af3-2ec4-5a66-bde7-784c5b47fa70",
+        "b140f72b-d2ca-5ce5-b6fe-a568a4cd557c",
+        "03b03910-a1a8-56d0-858d-a3d561ecabe4",
+        "647ed0c2-bd8e-5408-b46d-925e269fa5b8"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "missing-05",
+      "query": "我的黑色电动车今天上午不见了，车锁旁系着一段红绳，有人看到吗？",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "c3c0b21a-ab10-560b-9080-78a63c1dfc23",
+        "ffee145d-4a10-5fd0-b67d-1571a7b16eed",
+        "160b6aa6-9ff5-5b04-9e63-9c075958189f",
+        "2972245c-730a-5787-b547-0056ab12f7f2"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "missing-06",
+      "query": "丢了一件灰色连帽卫衣，昨天中午还在学校，口袋里有张手写便条，捡到请联系我。",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "761523c8-0719-5bb8-be48-cea0f8c029be",
+        "6215facc-64b8-520e-ab17-a084baf52e1d",
+        "fb0ea5ff-995c-51eb-96af-e1d68883241c",
+        "1872a56b-98f8-5356-9697-ac5daba09e2e"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "missing-07",
+      "query": "橙色斯伯丁篮球前天傍晚找不到了，气嘴旁贴着一张贴纸，麻烦大家帮忙留意。",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "1ea2f55f-20a4-5777-9861-6f7cb02bfcff",
+        "7c9dda61-bc7b-5947-a052-c0de89d58891",
+        "6250aa5d-8b07-5a80-8002-cf1406e398d5",
+        "8c5eb372-c309-5ad1-a9a3-535494b1ba18"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "missing-08",
+      "query": "寻物：白色卡西欧计算器，上周二发现不见，背面贴着一张星星贴纸，谢谢。",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "f028b110-8e94-588e-8548-8cb86e8bc1f2",
+        "909060f3-9360-5c02-8320-2fee2a669eb5",
+        "aedb4af8-1252-5319-a095-25af33c25ed2",
+        "65a9240d-8e51-5a50-8869-f4388d7a411c"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "missing-09",
+      "query": "我的黑色尤尼克斯羽毛球拍上周五不见了，拍框上有一处掉漆，有人看到吗？",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "2f116f1b-3d0d-51c7-a512-acf1e9cc4f08",
+        "95072898-46ff-5325-8011-2ff9dbd1812c",
+        "b4cc8aa3-84a5-5903-883a-b22c4ed13ebc",
+        "7fb7e603-4fef-5c0f-9d75-4d3e7325cb64"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "missing-10",
+      "query": "丢了一件黑色索尼头戴式耳机，上周六还在学校，耳罩内侧有一道浅划痕，捡到请联系我。",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "0b49c797-bf61-5b8b-85a3-dc009844838f",
+        "c2d07f60-973a-5d31-9543-94723a9e9fa1",
+        "6b99a879-ea91-5ec2-8f73-2d2555bc0c18",
+        "836b2d48-16b3-55a0-8feb-68797164351a"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "missing-11",
+      "query": "银色闪迪U盘大前天找不到了，挂绳上系着一个小牌，麻烦大家帮忙留意。",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "9a3e4c97-f090-52f1-a672-c89cf5170e98",
+        "c1287681-16ce-5394-af57-fefce99306cf",
+        "ceba93ac-2f1e-57d2-a211-33117160baa9",
+        "679783f2-f8e6-51c9-9053-3b0376eb65ec"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "missing-12",
+      "query": "寻物：黑色卡西欧计算器，今天下午发现不见，背面贴着一张星星贴纸，谢谢。",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "d922ae12-a643-5b0e-bbaf-44398e2197f3",
+        "49f0e27f-077c-5986-8685-2f3b4865818e",
+        "89f8319e-a942-5f12-a6ba-07717fa48c48",
+        "5ddb7722-340c-5b3c-84b0-7470aeb8b18c"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "missing-13",
+      "query": "我的蓝色闪迪U盘昨天傍晚不见了，挂绳上系着一个小牌，有人看到吗？",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "ab6544d4-04fd-50fd-b939-7a09a6973aa7",
+        "16ae7000-fbed-55f6-96d8-4e119f7c6b29",
+        "70231fb7-dc84-5a7a-acb6-92d81bd54272",
+        "2c544229-ae1a-586d-b549-5847f2ef8814"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "missing-14",
+      "query": "丢了一件白色绿联数据线，上周日还在学校，线身缠着黄色标识绳，捡到请联系我。",
+      "query_type": "missing",
+      "expected_item_ids": [
+        "6e66292b-c877-5217-93bf-8509771d0f60",
+        "ac58f06b-bf5b-51ee-ae44-bc35bd17d81a",
+        "9d879e72-5e99-52fe-957a-6cfb3bd2433a",
+        "fca2d5ff-3d68-5500-9fbc-7cbbc13be846"
+      ],
+      "handwritten": false
+    },
+    {
+      "query_id": "no_match-01",
+      "query": "有没有人捡到银色单反相机？今天上午在图文信息中心-3楼-电子阅览室附近见过一个，麻烦联系我。",
+      "query_type": "no_match",
+      "expected_item_ids": [],
+      "handwritten": false
+    },
+    {
+      "query_id": "no_match-02",
+      "query": "寻物：红色吉他不见了，琴头贴着两张贴纸，有人看到吗？",
+      "query_type": "no_match",
+      "expected_item_ids": [],
+      "handwritten": false
+    },
+    {
+      "query_id": "no_match-03",
+      "query": "图文信息中心-1楼-休闲阅读区附近有没有人看到黑色小提琴？琴盒里塞着一块绒布，急寻。",
+      "query_type": "no_match",
+      "expected_item_ids": [],
+      "handwritten": false
+    },
+    {
+      "query_id": "no_match-04",
+      "query": "有没有人捡到蓝色滑板？上周二在教学楼A栋-3楼-301教室附近见过一个，麻烦联系我。",
+      "query_type": "no_match",
+      "expected_item_ids": [],
+      "handwritten": false
+    },
+    {
+      "query_id": "no_match-05",
+      "query": "寻物：白色望远镜不见了，镜筒上缠着一圈胶带，有人看到吗？",
+      "query_type": "no_match",
+      "expected_item_ids": [],
+      "handwritten": false
+    },
+    {
+      "query_id": "no_match-06",
+      "query": "教学楼C栋-4楼-401教室附近有没有人看到绿色电饭煲？内胆边缘有一道划痕，急寻。",
+      "query_type": "no_match",
+      "expected_item_ids": [],
+      "handwritten": false
+    },
+    {
+      "query_id": "no_match-07",
+      "query": "有没有人捡到黑色自行车？大前天在双创大厦-8楼-路演厅附近见过一个，麻烦联系我。",
+      "query_type": "no_match",
+      "expected_item_ids": [],
+      "handwritten": false
+    }
+  ]
+}

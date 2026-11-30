@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "202edd84-ff10-5e98-bb2c-4cdef8ea1910",
+    "owner_demo_id": "student_a",
+    "post_type": "lost",
+    "raw_text": "我的黑色双肩包落在实验实训中心了，肩带上挂着小玩偶，好心人看到请联系我。",
+    "contact_info": "微信: campus_demo_01",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "实验实训中心",
+      "distinctive_features": "肩带上挂着小玩偶",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "5f94e601-43bb-5854-986b-6b7d77532be7",
+    "owner_demo_id": "student_b",
+    "post_type": "lost",
+    "raw_text": "寻物启事：学生公寓群楼附近不见了黑色绿联数据线，接头处贴着小贴纸，麻烦捡到的同学联系我。",
+    "contact_info": "微信: campus_demo_02",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "绿联",
+      "model": "Type-C",
+      "color": "黑色",
+      "location_norm": "学生公寓群楼",
+      "distinctive_features": "接头处贴着小贴纸",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "735a9516-3488-58a5-9130-46458d335553",
+    "owner_demo_id": "student_c",
+    "post_type": "lost",
+    "raw_text": "今天在第一食堂弄丢了黑色罗技鼠标，滚轮旁贴着一颗小星星，有线索请留言。",
+    "contact_info": "微信: campus_demo_03",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "罗技",
+      "model": "M185",
+      "color": "黑色",
+      "location_norm": "第一食堂",
+      "distinctive_features": "滚轮旁贴着一颗小星星",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "c429bd19-6b30-5281-8569-bc7fe189e98f",
+    "owner_demo_id": "student_a",
+    "post_type": "lost",
+    "raw_text": "教学楼A栋附近有没有人看到白色绿联数据线？接头处贴着小贴纸，找到了请告诉我。",
+    "contact_info": "微信: campus_demo_04",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "绿联",
+      "model": "Type-C",
+      "color": "白色",
+      "location_norm": "教学楼A栋",
+      "distinctive_features": "接头处贴着小贴纸",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "185f4f2c-5ca3-5bd4-b9b9-7a78b18ec9e1",
+    "owner_demo_id": "student_b",
+    "post_type": "lost",
+    "raw_text": "我的白色罗技鼠标落在学生公寓群楼了，滚轮旁贴着一颗小星星，好心人看到请联系我。",
+    "contact_info": "微信: campus_demo_05",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "罗技",
+      "model": "M185",
+      "color": "白色",
+      "location_norm": "学生公寓群楼",
+      "distinctive_features": "滚轮旁贴着一颗小星星",
+      "time_hint": null
+    }
+  },
+  {
+    "id": "0e728d65-e159-59e4-98d6-39dd15eb1db6",
+    "owner_demo_id": "student_c",
+    "post_type": "lost",
+    "raw_text": "寻物启事：双创大厦附近不见了白色绿联数据线，接头处贴着小贴纸，麻烦捡到的同学联系我。",
+    "contact_info": "微信: campus_demo_06",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "绿联",
+      "model": "Type-C",
+      "color": "白色",
+      "location_norm": "双创大厦",
+      "distinctive_features": "接头处贴着小贴纸",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "df683bbe-fd4c-5163-bc1e-2c3402d04407",
+    "owner_demo_id": "student_a",
+    "post_type": "lost",
+    "raw_text": "今天在教学楼B栋弄丢了蓝色闪迪U盘，外壳上刻着名字缩写，有线索请留言。",
+    "contact_info": "微信: campus_demo_07",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "学习用品",
+      "brand": "闪迪",
+      "model": "64G",
+      "color": "蓝色",
+      "location_norm": "教学楼B栋",
+      "distinctive_features": "外壳上刻着名字缩写",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "3e9ea650-fbe0-5638-bd8a-94003add7c0b",
+    "owner_demo_id": "student_b",
+    "post_type": "lost",
+    "raw_text": "学生公寓群楼附近有没有人看到蓝色折叠雨伞？伞骨内侧写着数字，找到了请告诉我。",
+    "contact_info": "微信: campus_demo_08",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "蓝色",
+      "location_norm": "学生公寓群楼",
+      "distinctive_features": "伞骨内侧写着数字",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "714254d2-699f-5548-8f74-ecb8a2519201",
+    "owner_demo_id": "student_c",
+    "post_type": "lost",
+    "raw_text": "我的黑色眼镜落在第一食堂了，镜腿内侧刻着两个字母，好心人看到请联系我。",
+    "contact_info": "微信: campus_demo_09",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "第一食堂",
+      "distinctive_features": "镜腿内侧刻着两个字母",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "b2d14daa-06f1-5f1b-826e-124cc68cc633",
+    "owner_demo_id": "student_a",
+    "post_type": "lost",
+    "raw_text": "寻物启事：教学楼A栋附近不见了白色保温杯，杯身印着一只小猫，麻烦捡到的同学联系我。",
+    "contact_info": "微信: campus_demo_10",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "白色",
+      "location_norm": "教学楼A栋",
+      "distinctive_features": "杯身印着一只小猫",
+      "time_hint": "昨天晚上"
+    }
+  },
+  {
+    "id": "a2b881a4-969c-53a2-8643-797aa61a62f6",
+    "owner_demo_id": "student_b",
+    "post_type": "lost",
+    "raw_text": "今天在教学楼C栋弄丢了黑色折叠雨伞，伞柄上系着一条红绳，有线索请留言。",
+    "contact_info": "微信: campus_demo_11",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "教学楼C栋",
+      "distinctive_features": "伞柄上系着一条红绳",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "e978c161-9b51-52c9-97c3-b6e18622b9c2",
+    "owner_demo_id": "student_c",
+    "post_type": "lost",
+    "raw_text": "运动场附近有没有人看到灰色双肩包？拉链头系着红绳，找到了请告诉我。",
+    "contact_info": "微信: campus_demo_12",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "灰色",
+      "location_norm": "运动场",
+      "distinctive_features": "拉链头系着红绳",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "b4c4b36c-4528-52ad-bae1-95ee4fa2f946",
+    "owner_demo_id": "student_a",
+    "post_type": "lost",
+    "raw_text": "我的黑色连帽卫衣落在双创大厦了，口袋里有一张手写便条，好心人看到请联系我。",
+    "contact_info": "微信: campus_demo_13",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "双创大厦",
+      "distinctive_features": "口袋里有一张手写便条",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "936f90f9-12cf-5679-84ea-2c0fea282810",
+    "owner_demo_id": "student_b",
+    "post_type": "lost",
+    "raw_text": "寻物启事：运动场附近不见了白色保温杯，杯身印着一只小猫，麻烦捡到的同学联系我。",
+    "contact_info": "微信: campus_demo_14",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "白色",
+      "location_norm": "运动场",
+      "distinctive_features": "杯身印着一只小猫",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "2b910e17-bdfb-539f-87cd-a5b4cd4ff6c9",
+    "owner_demo_id": "student_c",
+    "post_type": "lost",
+    "raw_text": "今天在教学楼B栋弄丢了绿色课本，扉页画着一只简笔画小猫，有线索请留言。",
+    "contact_info": "微信: campus_demo_15",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "学习用品",
+      "brand": null,
+      "model": null,
+      "color": "绿色",
+      "location_norm": "教学楼B栋",
+      "distinctive_features": "扉页画着一只简笔画小猫",
+      "time_hint": null
+    }
+  },
+  {
+    "id": "109bf992-1f8f-5aa3-80f8-cafd6893d18a",
+    "owner_demo_id": "student_a",
+    "post_type": "lost",
+    "raw_text": "第一食堂附近有没有人看到绿色课本？书页里夹着一张书签，找到了请告诉我。",
+    "contact_info": "微信: campus_demo_16",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "学习用品",
+      "brand": null,
+      "model": null,
+      "color": "绿色",
+      "location_norm": "第一食堂",
+      "distinctive_features": "书页里夹着一张书签",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "e48c127f-8ac2-5213-87fb-3b63c8d7909a",
+    "owner_demo_id": "student_b",
+    "post_type": "lost",
+    "raw_text": "我的灰色连帽卫衣落在第一食堂了，口袋里有一张手写便条，好心人看到请联系我。",
+    "contact_info": "微信: campus_demo_17",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "灰色",
+      "location_norm": "第一食堂",
+      "distinctive_features": "口袋里有一张手写便条",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "7873d927-b377-577c-b951-0ce60cc9b171",
+    "owner_demo_id": "student_c",
+    "post_type": "lost",
+    "raw_text": "寻物启事：双创大厦附近不见了黑色绿联数据线，接头处贴着小贴纸，麻烦捡到的同学联系我。",
+    "contact_info": "微信: campus_demo_18",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "绿联",
+      "model": "Type-C",
+      "color": "黑色",
+      "location_norm": "双创大厦",
+      "distinctive_features": "接头处贴着小贴纸",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "e6c7dbb6-f668-5c63-9d4d-b5c1eefe8baf",
+    "owner_demo_id": "student_a",
+    "post_type": "lost",
+    "raw_text": "今天在第二食堂弄丢了黑色折叠雨伞，伞柄上系着一条红绳，有线索请留言。",
+    "contact_info": "微信: campus_demo_19",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "第二食堂",
+      "distinctive_features": "伞柄上系着一条红绳",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "3417e522-25e6-5316-b32f-367e0e450dd4",
+    "owner_demo_id": "student_b",
+    "post_type": "lost",
+    "raw_text": "教学楼A栋附近有没有人看到白色罗技鼠标？底部写着名字缩写，找到了请告诉我。",
+    "contact_info": "微信: campus_demo_20",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "罗技",
+      "model": null,
+      "color": "白色",
+      "location_norm": "教学楼A栋",
+      "distinctive_features": "底部写着名字缩写",
+      "time_hint": "昨天晚上"
+    }
+  },
+  {
+    "id": "0047a9c4-2ec1-5018-aa22-9a79724d3a05",
+    "owner_demo_id": "student_c",
+    "post_type": "lost",
+    "raw_text": "我的银色闪迪U盘落在教学楼C栋了，外壳上刻着名字缩写，好心人看到请联系我。",
+    "contact_info": "微信: campus_demo_21",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "学习用品",
+      "brand": "闪迪",
+      "model": "64G",
+      "color": "银色",
+      "location_norm": "教学楼C栋",
+      "distinctive_features": "外壳上刻着名字缩写",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "40b6b63d-cf3c-5eca-827e-a90e8546248d",
+    "owner_demo_id": "student_a",
+    "post_type": "lost",
+    "raw_text": "寻物启事：学生公寓群楼附近不见了白色棒球帽，帽后别着一枚小徽章，麻烦捡到的同学联系我。",
+    "contact_info": "微信: campus_demo_22",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "白色",
+      "location_norm": "学生公寓群楼",
+      "distinctive_features": "帽后别着一枚小徽章",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "3ce7bebf-34c4-5242-a294-4f870fc50d69",
+    "owner_demo_id": "student_b",
+    "post_type": "lost",
+    "raw_text": "今天在图文信息中心弄丢了蓝色校园一卡通，卡套上贴着一张星星贴纸，有线索请留言。",
+    "contact_info": "微信: campus_demo_23",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "证件卡片",
+      "brand": null,
+      "model": null,
+      "color": "蓝色",
+      "location_norm": "图文信息中心",
+      "distinctive_features": "卡套上贴着一张星星贴纸",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "f7032246-0b1c-53e4-b77b-e6cb0a82e1c3",
+    "owner_demo_id": "student_c",
+    "post_type": "lost",
+    "raw_text": "教学楼C栋附近有没有人看到黑色连帽卫衣？袖口有一处小破洞，找到了请告诉我。",
+    "contact_info": "微信: campus_demo_24",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "教学楼C栋",
+      "distinctive_features": "袖口有一处小破洞",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "83fcfefc-37fd-5b7b-b6a5-7bab3b646b44",
+    "owner_demo_id": "student_a",
+    "post_type": "lost",
+    "raw_text": "我的银色钥匙串落在学生公寓群楼了，钥匙扣上挂着一枚旧校徽，好心人看到请联系我。",
+    "contact_info": "微信: campus_demo_25",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "银色",
+      "location_norm": "学生公寓群楼",
+      "distinctive_features": "钥匙扣上挂着一枚旧校徽",
+      "time_hint": null
+    }
+  },
+  {
+    "id": "42a1364b-c311-53ad-9b71-566d382c28ae",
+    "owner_demo_id": "student_b",
+    "post_type": "lost",
+    "raw_text": "寻物启事：第一食堂附近不见了黑色折叠雨伞，伞骨内侧写着数字，麻烦捡到的同学联系我。",
+    "contact_info": "微信: campus_demo_26",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "第一食堂",
+      "distinctive_features": "伞骨内侧写着数字",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "67b83286-c976-5dc8-a646-ef68220f6e4e",
+    "owner_demo_id": "student_c",
+    "post_type": "lost",
+    "raw_text": "今天在第二食堂弄丢了绿色课本，扉页画着一只简笔画小猫，有线索请留言。",
+    "contact_info": "微信: campus_demo_27",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "学习用品",
+      "brand": null,
+      "model": null,
+      "color": "绿色",
+      "location_norm": "第二食堂",
+      "distinctive_features": "扉页画着一只简笔画小猫",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "8b63a3c6-3736-5006-9c3c-71cb6701517a",
+    "owner_demo_id": "student_a",
+    "post_type": "lost",
+    "raw_text": "教学楼B栋附近有没有人看到黑色眼镜？镜盒里塞着一张便签，找到了请告诉我。",
+    "contact_info": "微信: campus_demo_28",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "教学楼B栋",
+      "distinctive_features": "镜盒里塞着一张便签",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "63ff9acc-48d7-5eb4-b1a1-10fa61e9752a",
+    "owner_demo_id": "student_b",
+    "post_type": "lost",
+    "raw_text": "我的黑色连帽卫衣落在第二食堂了，口袋里有一张手写便条，好心人看到请联系我。",
+    "contact_info": "微信: campus_demo_29",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "第二食堂",
+      "distinctive_features": "口袋里有一张手写便条",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "1142dcfb-4212-5bb9-a060-a336e42896a0",
+    "owner_demo_id": "student_c",
+    "post_type": "lost",
+    "raw_text": "寻物启事：教学楼A栋附近不见了黑色保温杯，杯身印着一只小猫，麻烦捡到的同学联系我。",
+    "contact_info": "微信: campus_demo_30",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "教学楼A栋",
+      "distinctive_features": "杯身印着一只小猫",
+      "time_hint": "昨天晚上"
+    }
+  },
+  {
+    "id": "9acb55a9-8055-5430-a999-e46e328a3e78",
+    "owner_demo_id": "student_a",
+    "post_type": "found",
+    "raw_text": "招领：在实验实训中心捡到黑色双肩包，肩带上挂着小玩偶，请失主联系我。",
+    "contact_info": "微信: campus_demo_31",
+    "secret_clue": "内衬缝着一个手写姓名标签",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "实验实训中心",
+      "distinctive_features": "肩带上挂着小玩偶",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "2bc8e0da-5212-59ff-8dfb-7f650399de6b",
+    "owner_demo_id": "student_b",
+    "post_type": "found",
+    "raw_text": "学生公寓群楼服务台收到黑色绿联数据线一件，接头处贴着小贴纸，失主可来认领。",
+    "contact_info": "微信: campus_demo_32",
+    "secret_clue": "夹层里放着备用钥匙",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "绿联",
+      "model": null,
+      "color": "黑色",
+      "location_norm": "学生公寓群楼",
+      "distinctive_features": "接头处贴着小贴纸",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "f7a19602-b5f4-51e9-be09-6404c9424f2a",
+    "owner_demo_id": "student_c",
+    "post_type": "found",
+    "raw_text": "失物招领：第一食堂拾获黑色罗技鼠标，滚轮旁贴着一颗小星星，请说明特征后领取。",
+    "contact_info": "微信: campus_demo_33",
+    "secret_clue": "盒底刻着生日日期",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "罗技",
+      "model": "M185",
+      "color": "黑色",
+      "location_norm": "第一食堂",
+      "distinctive_features": "滚轮旁贴着一颗小星星",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "13051de6-2310-52ef-a1e5-7b5dfee0f8c4",
+    "owner_demo_id": "student_a",
+    "post_type": "found",
+    "raw_text": "在教学楼A栋捡到白色绿联数据线，接头处贴着小贴纸，失主请留言联系。",
+    "contact_info": "微信: campus_demo_34",
+    "secret_clue": "内袋里有一张写错的旧车票",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "绿联",
+      "model": "Type-C",
+      "color": "白色",
+      "location_norm": "教学楼A栋",
+      "distinctive_features": "接头处贴着小贴纸",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "7eec8457-7516-5ff1-ab73-82b2ac8f1f3b",
+    "owner_demo_id": "student_b",
+    "post_type": "found",
+    "raw_text": "招领：在学生公寓群楼捡到白色罗技鼠标，滚轮旁贴着一颗小星星，请失主联系我。",
+    "contact_info": "微信: campus_demo_35",
+    "secret_clue": "书页第 12 页夹着两枚硬币",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "罗技",
+      "model": "M185",
+      "color": "白色",
+      "location_norm": "学生公寓群楼",
+      "distinctive_features": "滚轮旁贴着一颗小星星",
+      "time_hint": null
+    }
+  },
+  {
+    "id": "0bea704d-b3d2-5fee-924d-081db3d738db",
+    "owner_demo_id": "student_c",
+    "post_type": "found",
+    "raw_text": "双创大厦服务台收到白色绿联数据线一件，接头处贴着小贴纸，失主可来认领。",
+    "contact_info": "微信: campus_demo_36",
+    "secret_clue": "盒子底部粘着一小片银杏叶",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "绿联",
+      "model": "Type-C",
+      "color": "白色",
+      "location_norm": "双创大厦",
+      "distinctive_features": "接头处贴着小贴纸",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "2b69c209-7549-5fd5-9d8a-6c4d55eb404e",
+    "owner_demo_id": "student_a",
+    "post_type": "found",
+    "raw_text": "失物招领：教学楼B栋拾获蓝色闪迪U盘，外壳上刻着名字缩写，请说明特征后领取。",
+    "contact_info": "微信: campus_demo_37",
+    "secret_clue": "杯底藏着一枚景区纪念币",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "学习用品",
+      "brand": "闪迪",
+      "model": "64G",
+      "color": "蓝色",
+      "location_norm": "教学楼B栋",
+      "distinctive_features": "外壳上刻着名字缩写",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "30209d42-d4ec-59dc-bfbf-6648d61be3dd",
+    "owner_demo_id": "student_b",
+    "post_type": "found",
+    "raw_text": "在学生公寓群楼捡到蓝色折叠雨伞，伞骨内侧写着数字，失主请留言联系。",
+    "contact_info": "微信: campus_demo_38",
+    "secret_clue": "钥匙扣背面刻着电话号码",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "蓝色",
+      "location_norm": "学生公寓群楼",
+      "distinctive_features": "伞骨内侧写着数字",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "d9627aad-84e0-5938-91b0-c985c67f2269",
+    "owner_demo_id": "student_c",
+    "post_type": "found",
+    "raw_text": "招领：在第一食堂捡到黑色眼镜，镜腿内侧刻着两个字母，请失主联系我。",
+    "contact_info": "微信: campus_demo_39",
+    "secret_clue": "耳机线根部缠着一根橡皮筋",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "第一食堂",
+      "distinctive_features": "镜腿内侧刻着两个字母",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "5e03e967-78a9-5641-9643-93c3bd9ae17c",
+    "owner_demo_id": "student_a",
+    "post_type": "found",
+    "raw_text": "教学楼A栋服务台收到白色保温杯一件，杯身印着一只小猫，失主可来认领。",
+    "contact_info": "微信: campus_demo_40",
+    "secret_clue": "电池仓里放着一张小纸条",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "白色",
+      "location_norm": "教学楼A栋",
+      "distinctive_features": "杯身印着一只小猫",
+      "time_hint": "昨天晚上"
+    }
+  },
+  {
+    "id": "15877703-90ad-59fa-b9e6-646fab68751f",
+    "owner_demo_id": "student_b",
+    "post_type": "found",
+    "raw_text": "失物招领：教学楼C栋拾获黑色折叠雨伞，伞柄上系着一条红绳，请说明特征后领取。",
+    "contact_info": "微信: campus_demo_41",
+    "secret_clue": "外壳凹槽里刻着姓氏",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "教学楼C栋",
+      "distinctive_features": "伞柄上系着一条红绳",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "62fd58bc-e57a-5a61-9838-fc90f47cbabf",
+    "owner_demo_id": "student_c",
+    "post_type": "found",
+    "raw_text": "在运动场捡到灰色双肩包，拉链头系着红绳，失主请留言联系。",
+    "contact_info": "微信: campus_demo_42",
+    "secret_clue": "背面刻着英文名缩写",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "灰色",
+      "location_norm": "运动场",
+      "distinctive_features": "拉链头系着红绳",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "5261b37a-8c86-5098-87fa-0b41258df1df",
+    "owner_demo_id": "student_a",
+    "post_type": "found",
+    "raw_text": "招领：在双创大厦捡到黑色连帽卫衣，口袋里有一张手写便条，请失主联系我。",
+    "contact_info": "微信: campus_demo_43",
+    "secret_clue": "第 3 章空白页写着一行日期",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "双创大厦",
+      "distinctive_features": "口袋里有一张手写便条",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "61ccdfd3-b183-55b1-8aa0-c1effc0c7377",
+    "owner_demo_id": "student_b",
+    "post_type": "found",
+    "raw_text": "运动场服务台收到白色保温杯一件，杯身印着一只小猫，失主可来认领。",
+    "contact_info": "微信: campus_demo_44",
+    "secret_clue": "口袋里有半张电影票",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "白色",
+      "location_norm": "运动场",
+      "distinctive_features": "杯身印着一只小猫",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "87004686-5ea3-59d9-b6f1-f0f741a95e7e",
+    "owner_demo_id": "student_c",
+    "post_type": "found",
+    "raw_text": "失物招领：教学楼B栋拾获绿色课本，扉页画着一只简笔画小猫，请说明特征后领取。",
+    "contact_info": "微信: campus_demo_45",
+    "secret_clue": "内衬缝着一枚姓名贴",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "学习用品",
+      "brand": null,
+      "model": null,
+      "color": "绿色",
+      "location_norm": "教学楼B栋",
+      "distinctive_features": "扉页画着一只简笔画小猫",
+      "time_hint": null
+    }
+  },
+  {
+    "id": "5221409a-a0d1-50f9-be9c-9b23b7f5ede6",
+    "owner_demo_id": "student_a",
+    "post_type": "found",
+    "raw_text": "在第一食堂捡到绿色课本，书页里夹着一张书签，失主请留言联系。",
+    "contact_info": "微信: campus_demo_46",
+    "secret_clue": "骨架内侧绑着一小段红线",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "学习用品",
+      "brand": null,
+      "model": null,
+      "color": "绿色",
+      "location_norm": "第一食堂",
+      "distinctive_features": "书页里夹着一张书签",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "e108f241-2571-508b-8148-26a0f5f3ef4d",
+    "owner_demo_id": "student_b",
+    "post_type": "found",
+    "raw_text": "招领：在第一食堂捡到灰色连帽卫衣，口袋里有一张手写便条，请失主联系我。",
+    "contact_info": "微信: campus_demo_47",
+    "secret_clue": "夹层里藏着一张食堂饭票",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "灰色",
+      "location_norm": "第一食堂",
+      "distinctive_features": "口袋里有一张手写便条",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "a9a5e4d3-ca1c-5077-b46c-df98b2a91965",
+    "owner_demo_id": "student_c",
+    "post_type": "found",
+    "raw_text": "双创大厦服务台收到黑色绿联数据线一件，接头处贴着小贴纸，失主可来认领。",
+    "contact_info": "微信: campus_demo_48",
+    "secret_clue": "外壳内侧贴着一张序列号标签",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "绿联",
+      "model": "Type-C",
+      "color": "黑色",
+      "location_norm": "双创大厦",
+      "distinctive_features": "接头处贴着小贴纸",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "4ac117be-9f29-58e7-a7ef-c2caa778baff",
+    "owner_demo_id": "student_a",
+    "post_type": "found",
+    "raw_text": "失物招领：第二食堂拾获黑色折叠雨伞，伞柄上系着一条红绳，请说明特征后领取。",
+    "contact_info": "微信: campus_demo_49",
+    "secret_clue": "接头处包着一圈黄胶带",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "第二食堂",
+      "distinctive_features": "伞柄上系着一条红绳",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "16d4cad7-8896-5a5b-83ab-0932d9e9d80f",
+    "owner_demo_id": "student_b",
+    "post_type": "found",
+    "raw_text": "在教学楼A栋捡到白色罗技鼠标，底部写着名字缩写，失主请留言联系。",
+    "contact_info": "微信: campus_demo_50",
+    "secret_clue": "底盖刻着三位数字",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "数码配件",
+      "brand": "罗技",
+      "model": "M185",
+      "color": "白色",
+      "location_norm": "教学楼A栋",
+      "distinctive_features": "底部写着名字缩写",
+      "time_hint": "昨天晚上"
+    }
+  },
+  {
+    "id": "19a94cdb-78f9-5401-912b-650c919f6fb2",
+    "owner_demo_id": "student_c",
+    "post_type": "found",
+    "raw_text": "招领：在教学楼C栋捡到银色闪迪U盘，外壳上刻着名字缩写，请失主联系我。",
+    "contact_info": "微信: campus_demo_51",
+    "secret_clue": "气嘴内侧塞着一张小卡片",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "学习用品",
+      "brand": "闪迪",
+      "model": "64G",
+      "color": "银色",
+      "location_norm": "教学楼C栋",
+      "distinctive_features": "外壳上刻着名字缩写",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "61d69d7c-46de-5152-b746-a3340c3b03fc",
+    "owner_demo_id": "student_a",
+    "post_type": "found",
+    "raw_text": "学生公寓群楼服务台收到白色棒球帽一件，帽后别着一枚小徽章，失主可来认领。",
+    "contact_info": "微信: campus_demo_52",
+    "secret_clue": "卡套里夹着一张旧照片",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "白色",
+      "location_norm": "学生公寓群楼",
+      "distinctive_features": "帽后别着一枚小徽章",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "c33550bf-7131-5357-a593-cd53ac829c90",
+    "owner_demo_id": "student_b",
+    "post_type": "found",
+    "raw_text": "失物招领：图文信息中心拾获蓝色校园一卡通，卡套上贴着一张星星贴纸，请说明特征后领取。",
+    "contact_info": "微信: campus_demo_53",
+    "secret_clue": "卡面右下角贴着一小块透明胶",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "证件卡片",
+      "brand": null,
+      "model": null,
+      "color": "蓝色",
+      "location_norm": "图文信息中心",
+      "distinctive_features": "卡套上贴着一张星星贴纸",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "0faf1991-db4c-5fde-a1e4-ed69f3d87d16",
+    "owner_demo_id": "student_c",
+    "post_type": "found",
+    "raw_text": "在教学楼C栋捡到黑色连帽卫衣，袖口有一处小破洞，失主请留言联系。",
+    "contact_info": "微信: campus_demo_54",
+    "secret_clue": "镜片边缘有一道细小裂纹",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "教学楼C栋",
+      "distinctive_features": "袖口有一处小破洞",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "e175db33-d9e1-5af4-a380-91ee5eaa6a9d",
+    "owner_demo_id": "student_a",
+    "post_type": "found",
+    "raw_text": "招领：在学生公寓群楼捡到银色钥匙串，钥匙扣上挂着一枚旧校徽，请失主联系我。",
+    "contact_info": "微信: campus_demo_55",
+    "secret_clue": "侧袋里塞着一只耳塞",
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "银色",
+      "location_norm": "学生公寓群楼",
+      "distinctive_features": "钥匙扣上挂着一枚旧校徽",
+      "time_hint": null
+    }
+  },
+  {
+    "id": "fdae9383-a06b-59c6-8624-b053e194b2c9",
+    "owner_demo_id": "student_b",
+    "post_type": "found",
+    "raw_text": "第一食堂服务台收到黑色折叠雨伞一件，伞骨内侧写着数字，失主可来认领。",
+    "contact_info": "微信: campus_demo_56",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "第一食堂",
+      "distinctive_features": "伞骨内侧写着数字",
+      "time_hint": "今天上午"
+    }
+  },
+  {
+    "id": "47ac2ebf-b09e-541d-b371-9ee76b3d6a3b",
+    "owner_demo_id": "student_c",
+    "post_type": "found",
+    "raw_text": "失物招领：第二食堂拾获绿色课本，扉页画着一只简笔画小猫，请说明特征后领取。",
+    "contact_info": "微信: campus_demo_57",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "学习用品",
+      "brand": null,
+      "model": null,
+      "color": "绿色",
+      "location_norm": "第二食堂",
+      "distinctive_features": "扉页画着一只简笔画小猫",
+      "time_hint": "昨天下午"
+    }
+  },
+  {
+    "id": "e003c49a-1f28-5fec-bf32-26aff13815e5",
+    "owner_demo_id": "student_a",
+    "post_type": "found",
+    "raw_text": "在教学楼B栋捡到黑色眼镜，镜盒里塞着一张便签，失主请留言联系。",
+    "contact_info": "微信: campus_demo_58",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "教学楼B栋",
+      "distinctive_features": "镜盒里塞着一张便签",
+      "time_hint": "上周五"
+    }
+  },
+  {
+    "id": "8113c559-0d1f-5fa4-b39f-dd93b72c4713",
+    "owner_demo_id": "student_b",
+    "post_type": "found",
+    "raw_text": "招领：在第二食堂捡到黑色连帽卫衣，口袋里有一张手写便条，请失主联系我。",
+    "contact_info": "微信: campus_demo_59",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "服饰箱包",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "第二食堂",
+      "distinctive_features": "口袋里有一张手写便条",
+      "time_hint": "今天中午"
+    }
+  },
+  {
+    "id": "bb030ee6-8d48-5752-894c-f30dd3edcecd",
+    "owner_demo_id": "student_c",
+    "post_type": "found",
+    "raw_text": "教学楼A栋服务台收到黑色保温杯一件，杯身印着一只小猫，失主可来认领。",
+    "contact_info": "微信: campus_demo_60",
+    "secret_clue": null,
+    "image_path": null,
+    "structured_attrs": {
+      "category": "生活用品",
+      "brand": null,
+      "model": null,
+      "color": "黑色",
+      "location_norm": "教学楼A栋",
+      "distinctive_features": "杯身印着一只小猫",
+      "time_hint": "昨天晚上"
+    }
+  }
+]

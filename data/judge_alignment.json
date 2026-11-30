@@ -1,0 +1,17 @@
+[
+  {"query_id": "exact-01", "human_score": 5},
+  {"query_id": "exact-02", "human_score": 4},
+  {"query_id": "exact-03", "human_score": 4},
+  {"query_id": "exact-04", "human_score": 3},
+  {"query_id": "synonym-01", "human_score": 5},
+  {"query_id": "synonym-02", "human_score": 4},
+  {"query_id": "synonym-03", "human_score": 3},
+  {"query_id": "synonym-06", "human_score": 4},
+  {"query_id": "synonym-10", "human_score": 2},
+  {"query_id": "synonym-15", "human_score": 1},
+  {"query_id": "missing-01", "human_score": 4},
+  {"query_id": "missing-02", "human_score": 3},
+  {"query_id": "missing-06", "human_score": 2},
+  {"query_id": "missing-09", "human_score": 4},
+  {"query_id": "missing-12", "human_score": 5}
+]
