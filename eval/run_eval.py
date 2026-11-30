@@ -1247,10 +1247,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"errors={len(report['errors'])}"
     )
     for group, values in report["groups"].items():
+        latency = values.get("latency_ms") or {}
         print(
-            f"  {group}: hit@1={values['hit@1']:.3f} "
-            f"recall@5={values['recall@5']:.3f} mrr={values['mrr']:.3f} "
-            f"fpr={values['fpr']:.3f} p95={values['latency_ms']['p95']:.1f}ms"
+            f"  {group}: hit@1={_fmt(values.get('hit@1'))} "
+            f"recall@5={_fmt(values.get('recall@5'))} "
+            f"mrr={_fmt(values.get('mrr'))} "
+            f"fpr={_fmt(values.get('fpr'))} "
+            f"fpr_ci={_fmt_ci((values.get('ci95') or {}).get('fpr'))} "
+            f"p95={_fmt(latency.get('p95'))}ms"
         )
     print(f"report: {args.out}")
     return 0

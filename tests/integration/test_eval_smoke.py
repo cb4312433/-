@@ -6,6 +6,9 @@ never fall back to the demo database when ``db_url`` is omitted.
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pgserver
@@ -13,6 +16,8 @@ import pytest
 
 from backend.app.config import Settings
 from eval.run_eval import run_eval
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # If run_eval ever used Settings.database_url instead of its own server, the
 # whole call would fail against this unreachable host.
@@ -180,3 +185,35 @@ async def test_run_eval_smoke_starts_its_own_pgserver(tmp_path, monkeypatch):
     assert "| C | 2 | 2 | 2 | 2 | 0 |" in markdown_text
     assert "| D | 3 | 3 | 3 | 3 | 1 |" in markdown_text
     assert "attrs+synonyms" in markdown_text
+
+
+def test_cli_limit_2_without_no_match_exits_zero(tmp_path):
+    """Regression: null FPR must not crash the CLI summary (Important, re-review)."""
+    out_path = tmp_path / "cli-report.json"
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "eval" / "run_eval.py"),
+            "--limit",
+            "2",
+            "--out",
+            str(out_path),
+        ],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        timeout=180,
+    )
+
+    assert completed.returncode == 0, (completed.stdout, completed.stderr)
+    assert "eval complete:" in completed.stdout
+    report = json.loads(out_path.read_text(encoding="utf-8"))
+    assert report["meta"]["query_count"] == 2
+    for group in report["groups"].values():
+        # The first two queries are answerable, so the FPR sample is empty.
+        assert group["fpr"] is None
+        assert group["ci95"]["fpr"] is None
+    assert out_path.with_name("report_latest.md").is_file()
