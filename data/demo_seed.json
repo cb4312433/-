@@ -546,7 +546,7 @@
     "raw_text": "招领：在实验实训中心捡到黑色双肩包，肩带上挂着小玩偶，请失主联系我。",
     "contact_info": "微信: campus_demo_31",
     "secret_clue": "内袋里有一张写错的旧车票",
-    "image_path": null,
+    "image_path": "data/demo_images/item_01.png",
     "structured_attrs": {
       "category": "服饰箱包",
       "brand": null,
@@ -564,7 +564,7 @@
     "raw_text": "学生公寓群楼服务台收到黑色绿联数据线一件，接头处贴着小贴纸，失主可来认领。",
     "contact_info": "微信: campus_demo_32",
     "secret_clue": "线身中段印着一个小星星",
-    "image_path": null,
+    "image_path": "data/demo_images/item_06.png",
     "structured_attrs": {
       "category": "数码配件",
       "brand": "绿联",
@@ -582,7 +582,7 @@
     "raw_text": "失物招领：第一食堂拾获黑色罗技鼠标，滚轮旁贴着一颗小星星，请说明特征后领取。",
     "contact_info": "微信: campus_demo_33",
     "secret_clue": "电池仓里放着一张小纸条",
-    "image_path": null,
+    "image_path": "data/demo_images/item_07.png",
     "structured_attrs": {
       "category": "数码配件",
       "brand": "罗技",
@@ -600,7 +600,7 @@
     "raw_text": "在教学楼A栋捡到白色绿联数据线，接头处贴着小贴纸，失主请留言联系。",
     "contact_info": "微信: campus_demo_34",
     "secret_clue": "线身中段印着一个小星星",
-    "image_path": null,
+    "image_path": "data/demo_images/item_08.png",
     "structured_attrs": {
       "category": "数码配件",
       "brand": "绿联",
@@ -618,7 +618,7 @@
     "raw_text": "招领：在学生公寓群楼捡到白色罗技鼠标，滚轮旁贴着一颗小星星，请失主联系我。",
     "contact_info": "微信: campus_demo_35",
     "secret_clue": "电池仓里放着一张小纸条",
-    "image_path": null,
+    "image_path": "data/demo_images/item_09.png",
     "structured_attrs": {
       "category": "数码配件",
       "brand": "罗技",
@@ -654,7 +654,7 @@
     "raw_text": "失物招领：教学楼B栋拾获蓝色闪迪U盘，外壳上刻着名字缩写，请说明特征后领取。",
     "contact_info": "微信: campus_demo_37",
     "secret_clue": "外壳凹槽里夹着一小片纸屑",
-    "image_path": null,
+    "image_path": "data/demo_images/item_10.png",
     "structured_attrs": {
       "category": "学习用品",
       "brand": "闪迪",
@@ -672,7 +672,7 @@
     "raw_text": "在学生公寓群楼捡到蓝色折叠雨伞，伞骨内侧写着数字，失主请留言联系。",
     "contact_info": "微信: campus_demo_38",
     "secret_clue": "伞柄底部缠着一圈黄胶带",
-    "image_path": null,
+    "image_path": "data/demo_images/item_14.png",
     "structured_attrs": {
       "category": "生活用品",
       "brand": null,
@@ -690,7 +690,7 @@
     "raw_text": "招领：在第一食堂捡到黑色眼镜，镜腿内侧刻着两个字母，请失主联系我。",
     "contact_info": "微信: campus_demo_39",
     "secret_clue": "镜盒底部粘着一片银杏叶",
-    "image_path": null,
+    "image_path": "data/demo_images/item_15.png",
     "structured_attrs": {
       "category": "生活用品",
       "brand": null,
@@ -708,7 +708,7 @@
     "raw_text": "教学楼A栋服务台收到白色保温杯一件，杯身印着一只小猫，失主可来认领。",
     "contact_info": "微信: campus_demo_40",
     "secret_clue": "杯底夹层里藏着一张食堂饭票",
-    "image_path": null,
+    "image_path": "data/demo_images/item_16.png",
     "structured_attrs": {
       "category": "生活用品",
       "brand": null,
@@ -744,7 +744,7 @@
     "raw_text": "在运动场捡到灰色双肩包，拉链头系着红绳，失主请留言联系。",
     "contact_info": "微信: campus_demo_42",
     "secret_clue": "拉链头挂着一颗塑料小珠",
-    "image_path": null,
+    "image_path": "data/demo_images/item_02.png",
     "structured_attrs": {
       "category": "服饰箱包",
       "brand": null,
@@ -762,7 +762,7 @@
     "raw_text": "招领：在双创大厦捡到黑色连帽卫衣，口袋里有一张手写便条，请失主联系我。",
     "contact_info": "微信: campus_demo_43",
     "secret_clue": "口袋里放着半张电影票",
-    "image_path": null,
+    "image_path": "data/demo_images/item_03.png",
     "structured_attrs": {
       "category": "服饰箱包",
       "brand": null,
@@ -798,7 +798,7 @@
     "raw_text": "失物招领：教学楼B栋拾获绿色课本，扉页画着一只简笔画小猫，请说明特征后领取。",
     "contact_info": "微信: campus_demo_45",
     "secret_clue": "书页第 12 页夹着两枚硬币",
-    "image_path": null,
+    "image_path": "data/demo_images/item_11.png",
     "structured_attrs": {
       "category": "学习用品",
       "brand": null,
@@ -816,7 +816,7 @@
     "raw_text": "在第一食堂捡到绿色课本，书页里夹着一张书签，失主请留言联系。",
     "contact_info": "微信: campus_demo_46",
     "secret_clue": "扉页写着一行日期",
-    "image_path": null,
+    "image_path": "data/demo_images/item_12.png",
     "structured_attrs": {
       "category": "学习用品",
       "brand": null,
@@ -906,7 +906,7 @@
     "raw_text": "招领：在教学楼C栋捡到银色闪迪U盘，外壳上刻着名字缩写，请失主联系我。",
     "contact_info": "微信: campus_demo_51",
     "secret_clue": "外壳凹槽里夹着一小片纸屑",
-    "image_path": null,
+    "image_path": "data/demo_images/item_13.png",
     "structured_attrs": {
       "category": "学习用品",
       "brand": "闪迪",
@@ -924,7 +924,7 @@
     "raw_text": "学生公寓群楼服务台收到白色棒球帽一件，帽后别着一枚小徽章，失主可来认领。",
     "contact_info": "微信: campus_demo_52",
     "secret_clue": "帽顶内侧缝着一枚姓名贴",
-    "image_path": null,
+    "image_path": "data/demo_images/item_04.png",
     "structured_attrs": {
       "category": "服饰箱包",
       "brand": null,
@@ -942,7 +942,7 @@
     "raw_text": "失物招领：图文信息中心拾获蓝色校园一卡通，卡套上贴着一张星星贴纸，请说明特征后领取。",
     "contact_info": "微信: campus_demo_53",
     "secret_clue": "卡面右下角贴着一小块透明胶",
-    "image_path": null,
+    "image_path": "data/demo_images/item_18.png",
     "structured_attrs": {
       "category": "证件卡片",
       "brand": null,
@@ -960,7 +960,7 @@
     "raw_text": "在教学楼C栋捡到黑色连帽卫衣，袖口有一处小破洞，失主请留言联系。",
     "contact_info": "微信: campus_demo_54",
     "secret_clue": "袖口内侧写着一个数字",
-    "image_path": null,
+    "image_path": "data/demo_images/item_05.png",
     "structured_attrs": {
       "category": "服饰箱包",
       "brand": null,
@@ -978,7 +978,7 @@
     "raw_text": "招领：在学生公寓群楼捡到银色钥匙串，钥匙扣上挂着一枚旧校徽，请失主联系我。",
     "contact_info": "微信: campus_demo_55",
     "secret_clue": "钥匙扣背面刻着电话号码",
-    "image_path": null,
+    "image_path": "data/demo_images/item_17.png",
     "structured_attrs": {
       "category": "生活用品",
       "brand": null,

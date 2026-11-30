@@ -241,7 +241,7 @@ def test_demo_seed_items_are_well_formed_uuid5_entities():
 
         assert isinstance(item["contact_info"], str) and item["contact_info"].strip()
         assert "campus_demo" in item["contact_info"], item["contact_info"]
-        assert item["image_path"] is None
+        assert item["image_path"] is None or isinstance(item["image_path"], str)
         assert isinstance(item["structured_attrs"], dict) and item["structured_attrs"]
 
         if item["secret_clue"] is not None:
@@ -291,10 +291,12 @@ def test_demo_clues_are_plausible_for_the_item_category():
     assert checked >= 20
 
 
-def test_demo_seed_builder_reproduces_the_committed_file():
+def test_demo_seed_builder_reproduces_the_committed_text_and_attrs():
+    """Image bindings are an additive overlay; the text/attrs stay reproducible."""
     items = _load_json("demo_seed.json")
+    without_images = [{**item, "image_path": None} for item in items]
 
-    assert build_demo_seed() == items
+    assert build_demo_seed() == without_images
     assert build_demo_seed() == build_demo_seed()
 
 

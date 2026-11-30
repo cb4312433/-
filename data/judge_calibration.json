@@ -1,0 +1,77 @@
+[
+  {
+    "query_id": "exact-01",
+    "human_score": 5,
+    "notes": "精确锚点：白色 AirPods Pro + 图文信息中心三楼 + 充电盒划痕齐全，检索可稳定命中。"
+  },
+  {
+    "query_id": "exact-02",
+    "human_score": 4,
+    "notes": "黑色保温杯 + 教学楼B栋202 + 杯盖磕碰，关键属性较全，仅时间未给，4分。"
+  },
+  {
+    "query_id": "exact-03",
+    "human_score": 4,
+    "notes": "银色 iPad + 双创大厦8楼路演厅 + 卡通贴纸，属性强，地点略宽泛，4分。"
+  },
+  {
+    "query_id": "exact-04",
+    "human_score": 3,
+    "notes": "黑色双肩包 + 小玩偶特征明确，但第一食堂二楼座位区范围较大，可匹配但非强锚点，3分。"
+  },
+  {
+    "query_id": "synonym-01",
+    "human_score": 5,
+    "notes": "“三教”别名归一为教学楼C栋，索尼耳机 + 耳罩划痕齐全，等价精确查询，5分。"
+  },
+  {
+    "query_id": "synonym-02",
+    "human_score": 4,
+    "notes": "“果子耳机”归一为 AirPods，一教301 + 左耳塞缺失清晰，4分。"
+  },
+  {
+    "query_id": "synonym-03",
+    "human_score": 3,
+    "notes": "“苹果平板”归一为 iPad，但“看到一台”指代较弱且缺具体特征，3分。"
+  },
+  {
+    "query_id": "synonym-06",
+    "human_score": 4,
+    "notes": "二食堂 + 黑色雨伞 + 黑色伞柄系红绳，口语化但锚点具体，4分。"
+  },
+  {
+    "query_id": "synonym-10",
+    "human_score": 2,
+    "notes": "仅黑色眼镜 + 镜腿刻字，图书馆1楼休闲阅读区范围宽，弱区分，2分。"
+  },
+  {
+    "query_id": "synonym-15",
+    "human_score": 1,
+    "notes": "白色保温杯 + 蓝色小贴纸属高频通用描述，地点二教202仍难唯一定位，应判低相关，1分。"
+  },
+  {
+    "query_id": "missing-01",
+    "human_score": 4,
+    "notes": "白色保温杯 + 实验实训中心 + 杯盖磕碰，缺时间但锚点足够，4分。"
+  },
+  {
+    "query_id": "missing-02",
+    "human_score": 3,
+    "notes": "倍思充电器 + 插脚旁小标签，特征明确，但无地点与时间，3分。"
+  },
+  {
+    "query_id": "missing-06",
+    "human_score": 2,
+    "notes": "灰色连帽卫衣 + 口袋手写便条，描述常见且地点仅“学校”，区分度低，2分。"
+  },
+  {
+    "query_id": "missing-09",
+    "human_score": 4,
+    "notes": "黑色尤尼克斯羽毛球拍 + 拍框掉漆，品牌与特征强，仅缺地点，4分。"
+  },
+  {
+    "query_id": "missing-12",
+    "human_score": 5,
+    "notes": "黑色卡西欧计算器 + 背面星星贴纸，品牌/颜色/特征完整，5分。"
+  }
+]
