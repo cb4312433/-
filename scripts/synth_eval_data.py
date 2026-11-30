@@ -25,12 +25,14 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import unicodedata
 import uuid
 from pathlib import Path
 from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
+CAMPUS_PATH = DATA_DIR / "campus.json"
 DEMO_SEED_PATH = DATA_DIR / "demo_seed.json"
 EVAL_DATASET_PATH = DATA_DIR / "eval_dataset.json"
 
@@ -221,37 +223,86 @@ _DEMO_FOUND_TEMPLATES = (
     "在{location}捡到{desc}，{feature}，失主请留言联系。",
 )
 
-# Hidden clues only; never re-used inside ``raw_text`` or public
-# ``distinctive_features``.  Phrasing deliberately avoids the repository's
-# verification-question vocabulary so the seeded found items always obtain a
-# public question.
-_DEMO_CLUES = (
-    "内衬缝着一个手写姓名标签",
-    "夹层里放着备用钥匙",
-    "盒底刻着生日日期",
-    "内袋里有一张写错的旧车票",
-    "书页第 12 页夹着两枚硬币",
-    "盒子底部粘着一小片银杏叶",
-    "杯底藏着一枚景区纪念币",
-    "钥匙扣背面刻着电话号码",
-    "耳机线根部缠着一根橡皮筋",
-    "电池仓里放着一张小纸条",
-    "外壳凹槽里刻着姓氏",
-    "背面刻着英文名缩写",
-    "第 3 章空白页写着一行日期",
-    "口袋里有半张电影票",
-    "内衬缝着一枚姓名贴",
-    "骨架内侧绑着一小段红线",
-    "夹层里藏着一张食堂饭票",
-    "外壳内侧贴着一张序列号标签",
-    "接头处包着一圈黄胶带",
-    "底盖刻着三位数字",
-    "气嘴内侧塞着一张小卡片",
-    "卡套里夹着一张旧照片",
-    "卡面右下角贴着一小块透明胶",
-    "镜片边缘有一道细小裂纹",
-    "侧袋里塞着一只耳塞",
-)
+# Hidden clues per demo product; never re-used inside ``raw_text`` or public
+# ``distinctive_features``.  Pairing by product keeps the verification ground
+# truth coherent with the item (task review Important 1).  Phrasing deliberately
+# avoids the repository's verification-question vocabulary so the seeded found
+# items always obtain a public question.
+_DEMO_PRODUCT_CLUES: dict[str, tuple[str, ...]] = {
+    "保温杯": (
+        "杯盖内侧用签字笔写着名字缩写",
+        "杯底夹层里藏着一张食堂饭票",
+    ),
+    "折叠雨伞": (
+        "伞骨内侧用铅笔标了一个小三角",
+        "伞柄底部缠着一圈黄胶带",
+    ),
+    "钥匙串": (
+        "钥匙扣背面刻着电话号码",
+        "钥匙环上系着一颗塑料小珠",
+    ),
+    "眼镜": (
+        "镜盒底部粘着一片银杏叶",
+        "镜片边缘有一道细小裂纹",
+    ),
+    "蓝牙耳机": (
+        "充电盒里少了一只左耳塞",
+        "耳机线根部缠着一根橡皮筋",
+    ),
+    "充电宝": (
+        "外壳内侧刻着名字缩写",
+        "电池仓边缘有一道小划痕",
+    ),
+    "数据线": (
+        "接头处包着一圈黄胶带",
+        "线身中段印着一个小星星",
+    ),
+    "鼠标": (
+        "电池仓里放着一张小纸条",
+        "滚轮缝隙里卡着一小片纸屑",
+    ),
+    "U盘": (
+        "外壳凹槽里夹着一小片纸屑",
+        "挂绳尾端打了一个死结",
+    ),
+    "计算器": (
+        "按键缝隙里卡着一片纸屑",
+        "按键旁边贴着一张写有名字的小贴纸",
+    ),
+    "课本": (
+        "书页第 12 页夹着两枚硬币",
+        "扉页写着一行日期",
+    ),
+    "双肩包": (
+        "内袋里有一张写错的旧车票",
+        "肩带内侧缝着姓名标签",
+        "拉链头挂着一颗塑料小珠",
+    ),
+    "连帽卫衣": (
+        "口袋里放着半张电影票",
+        "内衬缝着一枚姓名贴",
+        "袖口内侧写着一个数字",
+    ),
+    "棒球帽": (
+        "帽顶内侧缝着一枚姓名贴",
+        "帽子内衬写着班级号",
+        "帽檐夹层里塞着一张车票",
+    ),
+    "羽毛球拍": (
+        "拍柄底盖刻着三位数字",
+        "拍柄内侧缠着一小段红线",
+        "拍框侧面贴着一张小贴纸",
+    ),
+    "篮球": (
+        "气嘴内侧塞着一张小卡片",
+        "球缝里夹着一小段线头",
+    ),
+    "校园一卡通": (
+        "卡套里夹着一张旧照片",
+        "卡面右下角贴着一小块透明胶",
+        "夹层里夹着一张写有号码的纸片",
+    ),
+}
 
 
 def _display_desc(product: dict[str, Any], color: str) -> str:
@@ -318,7 +369,9 @@ def _demo_item(
 
     secret_clue = None
     if post_type == "found" and variant < 25:
-        secret_clue = _DEMO_CLUES[variant]
+        product_name = spec["product"]["name"]
+        clues = _DEMO_PRODUCT_CLUES[product_name]
+        secret_clue = clues[variant % len(clues)]
 
     return {
         "id": str(uuid.uuid5(DEMO_NAMESPACE, f"demo-item-{index:03d}")),
@@ -383,7 +436,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "AirPods Pro",
         "brand": "AirPods",
         "model": "Pro 2",
-        "alias": "果子耳机",
+        "alias_canonical": "AirPods",
         "colors": ("白色", "黑色"),
         "features": ("充电盒背面有一道浅划痕", "充电盒里少了一只左耳塞"),
     },
@@ -393,7 +446,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "iPad",
         "brand": "iPad",
         "model": "Air 5",
-        "alias": "苹果平板",
+        "alias_canonical": "iPad",
         "colors": ("深空灰", "银色"),
         "features": ("保护壳背面贴着卡通贴纸", "屏幕边缘有一处小磕碰"),
     },
@@ -403,7 +456,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "MacBook Air",
         "brand": "MacBook",
         "model": "M2",
-        "alias": "苹果电脑",
+        "alias_canonical": "MacBook",
         "colors": ("深空灰", "银色"),
         "features": ("键盘上有一张猫咪贴纸", "电源键旁贴着姓名缩写"),
     },
@@ -413,7 +466,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "索尼头戴式耳机",
         "brand": "索尼",
         "model": "WH-1000XM5",
-        "alias": "索尼耳机",
+        "alias_canonical": "索尼",
         "colors": ("黑色", "银色"),
         "features": ("耳罩内侧有一道浅划痕", "耳机线缠着红色绳结"),
     },
@@ -423,7 +476,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "电动车",
         "brand": None,
         "model": None,
-        "alias": "小电驴",
+        "alias_canonical": "电动车",
         "colors": ("黑色", "白色", "红色"),
         "features": ("车筐里有一张旧贴纸", "车锁旁系着一段红绳"),
     },
@@ -433,7 +486,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "保温杯",
         "brand": None,
         "model": None,
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("黑色", "白色", "粉色"),
         "features": (
             "杯盖内侧刻着姓名缩写",
@@ -447,7 +500,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "折叠雨伞",
         "brand": None,
         "model": None,
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("黑色", "蓝色", "透明"),
         "features": ("伞柄上系着一条红绳", "伞骨内侧写着数字"),
     },
@@ -457,7 +510,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "眼镜",
         "brand": None,
         "model": None,
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("黑色", "金色"),
         "features": ("镜腿内侧刻着两个字母", "镜盒里塞着一张便签"),
     },
@@ -467,7 +520,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "双肩包",
         "brand": None,
         "model": None,
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("黑色", "灰色", "蓝色"),
         "features": ("肩带上挂着小玩偶", "拉链头系着红绳"),
     },
@@ -477,7 +530,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "连帽卫衣",
         "brand": None,
         "model": None,
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("灰色", "白色"),
         "features": ("口袋里有张手写便条", "袖口有一处小破洞"),
     },
@@ -487,7 +540,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "棒球帽",
         "brand": None,
         "model": None,
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("黑色", "白色"),
         "features": ("帽檐内侧写着两行字", "帽后别着一枚小徽章"),
     },
@@ -497,7 +550,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "教材",
         "brand": None,
         "model": None,
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("蓝色", "绿色"),
         "features": ("扉页写着姓名缩写", "书页里夹着一张书签"),
     },
@@ -507,7 +560,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "卡西欧计算器",
         "brand": "卡西欧",
         "model": "fx-991",
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("黑色", "白色"),
         "features": ("背面贴着一张星星贴纸", "按键上有一处磨损"),
     },
@@ -517,7 +570,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "闪迪U盘",
         "brand": "闪迪",
         "model": "64G",
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("银色", "蓝色"),
         "features": ("外壳上用记号笔写着名字缩写", "挂绳上系着一个小牌"),
     },
@@ -527,7 +580,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "倍思充电器",
         "brand": "倍思",
         "model": "65W",
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("白色", "黑色"),
         "features": ("插脚旁贴着一张标签", "外壳上有一道划痕"),
     },
@@ -537,7 +590,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "绿联数据线",
         "brand": "绿联",
         "model": "Type-C",
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("白色", "黑色"),
         "features": ("线身缠着黄色标识绳", "接头处贴着小贴纸"),
     },
@@ -547,7 +600,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "尤尼克斯羽毛球拍",
         "brand": "尤尼克斯",
         "model": "NF-800",
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("黑色", "蓝色"),
         "features": ("拍柄缠着蓝色手胶", "拍框上有一处掉漆"),
     },
@@ -557,7 +610,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "斯伯丁篮球",
         "brand": "斯伯丁",
         "model": "74-602Y",
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("橙色",),
         "features": ("球面用黑笔写着数字", "气嘴旁贴着一张贴纸"),
     },
@@ -567,7 +620,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "学生证",
         "brand": None,
         "model": None,
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("蓝色",),
         "features": ("夹层里夹着一张照片", "封底写着姓名缩写"),
     },
@@ -577,7 +630,7 @@ _EVAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "display": "校园一卡通",
         "brand": None,
         "model": None,
-        "alias": None,
+        "alias_canonical": None,
         "colors": ("蓝色", "白色"),
         "features": ("背面用黑笔写着学号尾号", "卡套上贴着一张星星贴纸"),
     },
@@ -599,19 +652,6 @@ _EVAL_LOCATIONS = (
     "第二食堂-1楼-座位区",
     "运动场-篮球场-东侧场地",
 )
-
-_LOCATION_ALIASES = {
-    "图文信息中心": "图书馆",
-    "教学楼A栋": "一教",
-    "教学楼B栋": "二教",
-    "教学楼C栋": "三教",
-    "双创大厦": "双创",
-    "实验实训中心": "实训中心",
-    "学生公寓群楼": "宿舍区",
-    "第一食堂": "一食堂",
-    "第二食堂": "二食堂",
-    "运动场": "操场",
-}
 
 # 14 hand-written anchor groups (occupied by the handwritten queries below).
 _ANCHOR_GROUPS: tuple[tuple[str, str, str, str], ...] = (
@@ -879,16 +919,81 @@ def _group_ids(group: int) -> list[str]:
     ]
 
 
-def _alias_location(location: str) -> str:
+def _alias_key(value: str) -> str:
+    """Mirror ``backend.app.services.tokenizer._alias_key`` (NFKC + lower + alnum)."""
+    text = unicodedata.normalize("NFKC", str(value)).lower()
+    return "".join(ch for ch in text if ch.isalnum())
+
+
+def _load_campus_alias_variants(
+    path: str | Path = CAMPUS_PATH,
+) -> dict[str, list[str]]:
+    """Canonical key -> campus alias surfaces, in file order (first = preferred).
+
+    ``data/campus.json`` stores variant -> canonical; the generator needs the
+    reverse direction so synonym queries are derived from the single alias
+    source instead of a second hardcoded mapping (task review Important 3).
+    """
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    aliases = data.get("aliases")
+    if not isinstance(aliases, dict):
+        raise ValueError(f"{path} has no aliases block")
+
+    by_canonical: dict[str, list[str]] = {}
+    for block in aliases.values():
+        if not isinstance(block, dict):
+            continue
+        for variant, canonical in block.items():
+            if not isinstance(variant, str) or not isinstance(canonical, str):
+                continue
+            canonical_key = _alias_key(canonical)
+            surfaces = by_canonical.setdefault(canonical_key, [])
+            if variant not in surfaces:
+                surfaces.append(variant)
+    return by_canonical
+
+
+def _preferred_alias_surface(
+    canonical: str, alias_variants: dict[str, list[str]]
+) -> str | None:
+    surfaces = alias_variants.get(_alias_key(canonical))
+    return surfaces[0] if surfaces else None
+
+
+def _alias_location(
+    location: str, alias_variants: dict[str, list[str]]
+) -> tuple[str, str | None]:
     head, _, tail = location.partition("-")
-    alias = _LOCATION_ALIASES.get(head, head)
-    return f"{alias}{tail.replace('-', '')}" if tail else alias
+    surface = _preferred_alias_surface(head, alias_variants)
+    if surface is not None:
+        head = surface
+    formatted = f"{head}{tail.replace('-', '')}" if tail else head
+    return formatted, surface
 
 
-def _name_alias(spec: dict[str, Any]) -> str:
+def _name_alias(
+    spec: dict[str, Any], alias_variants: dict[str, list[str]]
+) -> tuple[str, str | None]:
     product = spec["product"]
-    colloquial = product["alias"] or product["display"]
-    return f"{spec['color']}{colloquial}"
+    canonical = product.get("alias_canonical")
+    surface = (
+        _preferred_alias_surface(canonical, alias_variants)
+        if canonical
+        else None
+    )
+    colloquial = surface or product["display"]
+    return f"{spec['color']}{colloquial}", surface
+
+
+def _alias_surfaces_in(
+    text: str, alias_variants: dict[str, list[str]]
+) -> set[str]:
+    return {
+        surface
+        for surfaces in alias_variants.values()
+        for surface in surfaces
+        if surface in text
+    }
 
 
 def _anchor_queries() -> list[dict[str, Any]]:
@@ -910,7 +1015,11 @@ def _anchor_queries() -> list[dict[str, Any]]:
     return queries
 
 
-def _generated_queries(specs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _generated_queries(
+    specs: list[dict[str, Any]],
+    alias_variants: dict[str, list[str]],
+    used_alias_surfaces: set[str],
+) -> list[dict[str, Any]]:
     """Template-generated queries for groups 14..62 + 7 no-match negatives."""
     queries: list[dict[str, Any]] = []
 
@@ -938,12 +1047,20 @@ def _generated_queries(specs: list[dict[str, Any]]) -> list[dict[str, Any]]:
         template = _SYNONYM_QUERY_TEMPLATES[
             offset % len(_SYNONYM_QUERY_TEMPLATES)
         ]
+        location_alias, location_surface = _alias_location(
+            spec["location"], alias_variants
+        )
+        name_alias, name_surface = _name_alias(spec, alias_variants)
+        if location_surface is not None:
+            used_alias_surfaces.add(location_surface)
+        if name_surface is not None:
+            used_alias_surfaces.add(name_surface)
         queries.append(
             {
                 "query_id": f"synonym-{offset + 7:02d}",
                 "query": template.format(
-                    location_alias=_alias_location(spec["location"]),
-                    name_alias=_name_alias(spec),
+                    location_alias=location_alias,
+                    name_alias=name_alias,
                     feature=spec["feature"],
                 ),
                 "query_type": "synonym",
@@ -995,10 +1112,24 @@ def _generated_queries(specs: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def build_eval_dataset(seed: int = 42) -> dict[str, Any]:
     """Return the deterministic 280-item / 70-query evaluation dataset."""
+    alias_variants = _load_campus_alias_variants()
     specs = _eval_specs(seed)
 
     items = [_eval_item(spec, variant) for spec in specs for variant in range(4)]
-    queries = _anchor_queries() + _generated_queries(specs)
+
+    generated_alias_surfaces: set[str] = set()
+    queries = _anchor_queries() + _generated_queries(
+        specs, alias_variants, generated_alias_surfaces
+    )
+    anchor_alias_surfaces: set[str] = set()
+    for query in queries:
+        if query["query_type"] == "synonym" and query["handwritten"]:
+            anchor_alias_surfaces |= _alias_surfaces_in(
+                query["query"], alias_variants
+            )
+    synonym_alias_surfaces = sorted(
+        generated_alias_surfaces | anchor_alias_surfaces
+    )
 
     type_counts = {
         query_type: sum(
@@ -1011,6 +1142,7 @@ def build_eval_dataset(seed: int = 42) -> dict[str, Any]:
         "meta": {
             "seed": seed,
             "generator": "scripts/synth_eval_data.py",
+            "alias_source": "data/campus.json",
             "description": "校园失物招领分层评测集：280 条合成物品 + 70 条合成/手写查询",
             "counts": {
                 "items": len(items),
@@ -1020,6 +1152,8 @@ def build_eval_dataset(seed: int = 42) -> dict[str, Any]:
             },
             "item_groups": len(specs),
             "items_per_group": 4,
+            "generated_synonym_alias_surfaces": sorted(generated_alias_surfaces),
+            "synonym_alias_surfaces": synonym_alias_surfaces,
             "disclaimer": DISCLAIMER,
         },
         "items": items,

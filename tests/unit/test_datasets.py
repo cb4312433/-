@@ -11,6 +11,7 @@ Covers the exact, non-negotiable dataset contracts:
 from __future__ import annotations
 
 import json
+import unicodedata
 import uuid
 from collections import Counter
 from pathlib import Path
@@ -24,9 +25,27 @@ DATA_DIR = PROJECT_ROOT / "data"
 QUERY_TYPES = {"exact", "synonym", "missing", "no_match"}
 EXPECTED_TYPE_COUNTS = {"exact": 21, "synonym": 28, "missing": 14, "no_match": 7}
 
+# A hidden clue must be plausible for the category it verifies (task review
+# Important 1): e.g. a mouse clue cannot talk about book pages.
+DEMO_CLUE_KEYWORDS = {
+    "电子数码": ("充电盒", "耳机", "接口", "电池", "屏幕", "键盘", "机身", "外壳"),
+    "数码配件": ("接头", "线身", "接口", "电池", "滚轮", "按键", "外壳", "贴纸"),
+    "生活用品": ("杯", "伞", "钥匙", "镜", "瓶", "盒"),
+    "服饰箱包": ("口袋", "内衬", "内袋", "肩带", "拉链", "帽", "袖", "小珠"),
+    "证件卡片": ("卡套", "卡面", "夹层", "卡", "照片", "封底"),
+    "学习用品": ("书页", "扉页", "封面", "按键", "外壳", "挂绳", "纸", "书"),
+    "运动器材": ("拍柄", "拍框", "气嘴", "球", "线头", "握把"),
+    "其他": ("车", "锁", "筐", "贴纸"),
+}
+
 
 def _load_json(name: str):
     return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+
+
+def _normalize_alias_surface(value: str) -> str:
+    normalized = unicodedata.normalize("NFKC", str(value)).lower()
+    return "".join(ch for ch in normalized if ch.isalnum())
 
 
 # ---------------------------------------------------------------------------
@@ -82,12 +101,79 @@ def test_campus_json_declares_required_aliases_and_stopwords():
     assert aliases["brands"]["小电驴"] == "电动车"
     assert aliases["brands"]["索尼耳机"] == "索尼"
 
-    assert aliases["categories"]["耳机"] == "电子数码"
-    assert aliases["categories"]["雨伞"] == "生活用品"
+    # Category aliases are true hypernyms ("数码产品" -> "电子数码"), never
+    # concrete item nouns (task review Important 2).
+    assert aliases["categories"]["数码产品"] == "电子数码"
+    assert aliases["categories"]["电子产品"] == "电子数码"
+    assert aliases["categories"]["学习用具"] == "学习用品"
+    assert aliases["categories"]["运动装备"] == "运动器材"
+    assert aliases["categories"]["日用品"] == "生活用品"
+    assert aliases["categories"]["箱包"] == "服饰箱包"
+    assert aliases["categories"]["证件"] == "证件卡片"
 
     stopwords = campus["stopwords"]
     assert isinstance(stopwords, list) and len(stopwords) >= 10
     assert all(isinstance(word, str) and word for word in stopwords)
+
+
+def test_concrete_item_nouns_are_not_collapsed_into_categories():
+    """A thermos must stay a thermos; only category-level synonyms collapse."""
+    campus = _load_json("campus.json")
+    concrete_nouns = {
+        "耳机",
+        "蓝牙耳机",
+        "手机",
+        "平板",
+        "电脑",
+        "雨伞",
+        "保温杯",
+        "水杯",
+        "双肩包",
+        "书包",
+        "学生证",
+        "一卡通",
+        "校园卡",
+        "数据线",
+        "充电器",
+        "充电宝",
+        "教材",
+        "课本",
+        "U盘",
+        "羽毛球拍",
+        "球拍",
+        "篮球",
+        "跳绳",
+    }
+    assert concrete_nouns.isdisjoint(campus["aliases"]["categories"])
+
+    aliases = load_aliases()
+    for noun in ("耳机", "雨伞", "保温杯", "双肩包", "学生证", "数据线"):
+        assert noun not in aliases, f"{noun} must not be a category alias"
+        tokens = tokenize(noun)
+        assert noun in tokens, (noun, tokens)
+        assert tokens == [noun], (noun, tokens)
+
+    tokens = tokenize("黑色保温杯")
+    assert "保温杯" in tokens, tokens
+    assert "生活用品" not in tokens, tokens
+
+
+def test_category_level_colloquialisms_collapse_to_canonical_categories():
+    cases = {
+        "数码产品": "电子数码",
+        "电子产品": "电子数码",
+        "学习用具": "学习用品",
+        "运动装备": "运动器材",
+        "日用品": "生活用品",
+        "箱包": "服饰箱包",
+        "证件": "证件卡片",
+    }
+    aliases = load_aliases()
+    for surface, canonical in cases.items():
+        assert aliases.get(surface) == canonical, (surface, aliases.get(surface))
+        tokens = tokenize(surface)
+        assert tokens == [canonical], (surface, tokens)
+
 
 
 def test_load_aliases_normalizes_variants_to_canonical_forms():
@@ -103,8 +189,15 @@ def test_load_aliases_normalizes_variants_to_canonical_forms():
     assert aliases["苹果平板"] == "ipad"
     assert aliases["小电驴"] == "电动车"
     assert aliases["索尼耳机"] == "索尼"
-    assert aliases["耳机"] == "电子数码"
-    assert aliases["雨伞"] == "生活用品"
+    assert aliases["数码产品"] == "电子数码"
+    assert aliases["学习用具"] == "学习用品"
+    assert aliases["运动装备"] == "运动器材"
+    assert aliases["日用品"] == "生活用品"
+    assert aliases["箱包"] == "服饰箱包"
+    assert aliases["证件"] == "证件卡片"
+    assert "耳机" not in aliases
+    assert "雨伞" not in aliases
+    assert "保温杯" not in aliases
 
 
 def test_tokenize_applies_campus_aliases():
@@ -174,6 +267,28 @@ def test_demo_seed_clue_distribution_matches_demo_story():
     assert len(with_clue) >= 20
     assert len(without_clue) >= 5
     assert all(item["secret_clue"] is None for item in lost)
+
+
+def test_demo_clues_are_plausible_for_the_item_category():
+    items = _load_json("demo_seed.json")
+
+    checked = 0
+    for item in items:
+        clue = (item.get("secret_clue") or "").strip()
+        if not clue:
+            continue
+
+        category = item["structured_attrs"]["category"]
+        assert category in DEMO_CLUE_KEYWORDS, (item["id"], category)
+        keywords = DEMO_CLUE_KEYWORDS[category]
+        assert any(keyword in clue for keyword in keywords), (
+            item["id"],
+            category,
+            clue,
+        )
+        checked += 1
+
+    assert checked >= 20
 
 
 def test_demo_seed_builder_reproduces_the_committed_file():
@@ -306,6 +421,29 @@ def test_eval_builder_reproduces_the_committed_file_deterministically():
 
     assert build_eval_dataset(seed=42) == eval_data
     assert build_eval_dataset(seed=42) == build_eval_dataset(seed=42)
+
+
+def test_synonym_queries_use_campus_alias_surfaces():
+    """Task review Important 3: synonym surfaces must come from campus.json."""
+    eval_data = _load_json("eval_dataset.json")
+    meta = eval_data["meta"]
+
+    assert meta["alias_source"] == "data/campus.json"
+    generated = set(meta["generated_synonym_alias_surfaces"])
+    used = set(meta["synonym_alias_surfaces"])
+    assert generated, "generator must record the alias surfaces it used"
+
+    campus_surfaces = {
+        _normalize_alias_surface(variant)
+        for block in _load_json("campus.json")["aliases"].values()
+        for variant in block
+    }
+    assert generated <= campus_surfaces, generated - campus_surfaces
+    assert used <= campus_surfaces, used - campus_surfaces
+    # A location colloquialism must appear among the synonym surfaces, including
+    # template-generated ones (task review Important 3).
+    assert {"一教", "二教", "三教"} & generated, generated
+    assert {"一教", "二教", "三教"} & used, used
 
 
 # ---------------------------------------------------------------------------

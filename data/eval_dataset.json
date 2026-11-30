@@ -2,6 +2,7 @@
   "meta": {
     "seed": 42,
     "generator": "scripts/synth_eval_data.py",
+    "alias_source": "data/campus.json",
     "description": "校园失物招领分层评测集：280 条合成物品 + 70 条合成/手写查询",
     "counts": {
       "items": 280,
@@ -16,6 +17,36 @@
     },
     "item_groups": 70,
     "items_per_group": 4,
+    "generated_synonym_alias_surfaces": [
+      "一教",
+      "三教",
+      "二教",
+      "二食堂",
+      "双创",
+      "图书馆",
+      "实训中心",
+      "宿舍区",
+      "操场",
+      "果子耳机",
+      "索尼耳机"
+    ],
+    "synonym_alias_surfaces": [
+      "一教",
+      "三教",
+      "二教",
+      "二食堂",
+      "双创",
+      "图书馆",
+      "实训中心",
+      "宿舍",
+      "宿舍区",
+      "小电驴",
+      "操场",
+      "果子耳机",
+      "索尼耳机",
+      "苹果平板",
+      "苹果电脑"
+    ],
     "disclaimer": "合成+手写混合，仅组间对比，不代表线上真实召回率"
   },
   "items": [
