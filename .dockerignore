@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+.tmp
+.localpg
+.pytest_cache
+.superpowers
+__pycache__
+*.pyc
+.env
+.env.local
+.fernet.key
+logs
+uploads
+eval/report_*.json

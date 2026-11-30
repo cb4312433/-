@@ -1,0 +1,90 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: campus
+      POSTGRES_PASSWORD: campus
+      POSTGRES_DB: campus_lost_found
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campus -d campus_lost_found"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  mcp:
+    build: .
+    command: python -m backend.app.mcp_server.server
+    ports:
+      - "8200:8200"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://campus:campus@db:5432/campus_lost_found
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8200"
+      FERNET_KEY: "${FERNET_KEY:?set FERNET_KEY}"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;s=socket.create_connection(('127.0.0.1', 8200), 3);s.close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  api:
+    build: .
+    command: python -m backend.app.run_api
+    ports:
+      - "8100:8100"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://campus:campus@db:5432/campus_lost_found
+      MCP_URL: http://mcp:8200/mcp
+      API_HOST: 0.0.0.0
+      API_PORT: "8100"
+      FERNET_KEY: "${FERNET_KEY:?set FERNET_KEY}"
+    depends_on:
+      db:
+        condition: service_healthy
+      mcp:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8100/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build: .
+    command: streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    ports:
+      - "8501:8501"
+    env_file: .env
+    environment:
+      BACKEND_URL: http://api:8100
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  pgdata:

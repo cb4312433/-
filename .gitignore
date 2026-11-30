@@ -8,9 +8,14 @@ __pycache__/
 # local env / runtime artifacts
 .venv/
 .tmp/
+.localpg/
 .superpowers/
 logs/
 uploads/
 .fernet.key
 eval/report_*.json
 eval/report_latest.md
+
+# 已入库的评测报告保持可提交（临时报告仍被上面的通配符忽略）
+!eval/report.json
+!eval/report_latest.md
