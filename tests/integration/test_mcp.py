@@ -21,7 +21,12 @@ from backend.app.config import Settings
 from backend.app.db.crypto import FernetCipher
 from backend.app.db.database import Database
 from backend.app.db.repository import Repository
-from backend.app.mcp_server import MCPClient, MCPToolError, create_mcp_server
+from backend.app.mcp_server import (
+    MCPClient,
+    MCPToolError,
+    MCPTransportError,
+    create_mcp_server,
+)
 from backend.app.services.embeddings import HashingEmbedding
 from backend.app.services.tokenizer import tokenize, tokens_str
 
@@ -459,3 +464,48 @@ async def test_tool_error_does_not_reconnect(mcp_harness):
             "get_item_public_detail", {"item_id": posted["item_id"]}
         )
         assert detail["id"] == posted["item_id"]
+
+
+async def test_call_tool_can_disable_the_owner_task_transport_retry(mcp_harness):
+    """``retry_transport=False`` must not reconnect/retry after a transport error."""
+    async with mcp_harness() as harness:
+        posted = await _persist(harness, raw_text="捡到蓝色保温杯")
+        owner = harness.client._owner
+        assert owner is not None and owner.session is not None
+        real_session = owner.session
+
+        class _TransportFailureSession:
+            """The next call raises a transport error (simulated outage)."""
+
+            def __init__(self) -> None:
+                self.calls = 0
+
+            async def call_tool(self, name: str, arguments: dict) -> None:  # noqa: ARG002
+                self.calls += 1
+                raise MCPTransportError("simulated transport outage")
+
+        # retry_transport=False: surface the error after exactly one attempt and
+        # keep the existing owner session (no close/reopen).
+        failing = _TransportFailureSession()
+        owner.session = failing
+        with pytest.raises(MCPTransportError, match="simulated transport outage"):
+            await harness.client.call_tool(
+                "get_item_public_detail",
+                {"item_id": posted["item_id"]},
+                retry_transport=False,
+            )
+        assert failing.calls == 1
+        assert owner.session is failing
+        assert owner.session is not real_session
+
+        # The default (retry_transport=True) reconnects once and completes the
+        # same call against a freshly opened real session.
+        reopened = _TransportFailureSession()
+        owner.session = reopened
+        detail = await harness.client.call_tool(
+            "get_item_public_detail", {"item_id": posted["item_id"]}
+        )
+        assert detail["id"] == posted["item_id"]
+        assert reopened.calls == 1
+        assert owner.session is not reopened
+        assert owner.session is not real_session

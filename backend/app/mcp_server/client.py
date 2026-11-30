@@ -13,10 +13,14 @@ Failure policy:
   reconnect.
 - Transport/session failures close and reopen the session once (inside the
   owner task) and retry the pending call once; a second transport failure for
-  the same call is surfaced to the caller.
+  the same call is surfaced to the caller.  Callers invoking a side-effecting
+  tool that must not be replayed can pass ``retry_transport=False`` to their
+  own call only (``MCPClient.call_tool(..., retry_transport=False)``).
 - Side-effecting tools are not idempotent across a transport-failure retry.  A
   caller that wants safe retries must supply ``item_id`` (the demo graph does),
   which keeps a replayed ``persist_item_post`` from creating a second row.
+  Graph B's ``verify_and_unlock_claim`` therefore disables the transport retry
+  explicitly.
 """
 from __future__ import annotations
 
@@ -78,6 +82,7 @@ class _Request:
     name: str | None
     arguments: dict[str, Any] | None
     future: asyncio.Future
+    retry_transport: bool = True
 
 
 @dataclass
@@ -165,9 +170,19 @@ class MCPClient:
         )
 
     async def call_tool(
-        self, name: str, arguments: dict[str, Any]
+        self,
+        name: str,
+        arguments: dict[str, Any],
+        *,
+        retry_transport: bool = True,
     ) -> dict[str, Any] | list[Any]:
-        """Call one tool, reconnect once on transport failure, parse JSON.
+        """Call one tool, optionally reconnect once on transport failure, parse JSON.
+
+        ``retry_transport=True`` (the default) keeps the historical behaviour:
+        one reconnect + one automatic replay after a transport/session failure.
+        Pass ``retry_transport=False`` for a side-effecting tool that must never
+        be replayed automatically (e.g. claim verification); the transport error
+        is then surfaced to the caller immediately, without reconnecting.
 
         Persistence/detail/verification tools return JSON objects, while the
         recall tools return JSON arrays; both are returned decoded.
@@ -180,6 +195,7 @@ class MCPClient:
             kind="call_tool",
             name=name,
             arguments=dict(arguments or {}),
+            retry_transport=bool(retry_transport),
         )
 
     # -- owner/lifecycle internals ---------------------------------------
@@ -209,10 +225,15 @@ class MCPClient:
         kind: str,
         name: str | None,
         arguments: dict[str, Any] | None,
+        retry_transport: bool = True,
     ) -> Any:
         future: asyncio.Future = asyncio.get_running_loop().create_future()
         request = _Request(
-            kind=kind, name=name, arguments=arguments, future=future
+            kind=kind,
+            name=name,
+            arguments=arguments,
+            future=future,
+            retry_transport=retry_transport,
         )
         await owner.queue.put(request)
         # The owner may have closed between our readiness check and this put;
@@ -293,7 +314,11 @@ class MCPClient:
             except asyncio.CancelledError:
                 raise
             except Exception as exc:  # noqa: BLE001 - classified below
-                if not _is_transport_error(exc) or attempts >= 1:
+                if (
+                    not request.retry_transport
+                    or not _is_transport_error(exc)
+                    or attempts >= 1
+                ):
                     raise
                 attempts += 1
                 logger.warning(
