@@ -173,6 +173,35 @@ def start_pgserver(
 
     path = Path(pgdata)
     path.parent.mkdir(parents=True, exist_ok=True)
+    # On Windows, pgserver puts its log inside pgdata (./log) and hardcodes a
+    # 10s pg_ctl timeout.  After an unclean shutdown, crash recovery fsyncs ./log
+    # while postgres holds it open, triggering a 30s sharing-violation retry and
+    # failing pgserver.get_server.  Pre-starting with an external log file lets
+    # recovery finish cleanly before pgserver attaches.
+    if os.name == "nt" and (path / "PG_VERSION").exists():
+        from pgserver.utils import PostmasterInfo, find_suitable_port
+
+        info = PostmasterInfo.read_from_pgdata(path)
+        if info is None or not info.is_running():
+            port = find_suitable_port("127.0.0.1")
+            ext_log = path.parent / "pgserver.log"
+            pgserver.pg_ctl(
+                [
+                    "-w",
+                    "-t",
+                    "90",
+                    "-o",
+                    '-h "127.0.0.1"',
+                    "-o",
+                    f"-p {port}",
+                    "-l",
+                    str(ext_log),
+                    "start",
+                ],
+                pgdata=path,
+                timeout=90,
+            )
+
     server = pgserver.get_server(path, cleanup_mode=None)
     ensure_database(server, database_name)
     return server.get_uri(database=database_name), server
