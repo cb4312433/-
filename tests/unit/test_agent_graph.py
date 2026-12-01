@@ -343,6 +343,12 @@ async def test_autonomous_agent_selects_image_keyword_detail_and_filters_ghosts(
     )
 
     assert len(vision.calls) == 1
+    persist_calls = [args for name, args in mcp.calls if name == "persist_item_post"]
+    assert len(persist_calls) == 1
+    assert persist_calls[0]["image_path"] == f"{upload_prefix(upload_dir)}/{img_name}"
+    assert persist_calls[0]["visual_caption"] == "黑色无线鼠标，滚轮旁有金色星星贴纸"
+    assert persist_calls[0]["attrs"]["category"] == "数码配件"
+    assert persist_calls[0]["attrs"]["color"] == "黑色"
     assert [row["item_id"] for row in final["matches"]] == [cand_id]
     assert final["matches"][0]["score"] == pytest.approx(0.92)
     assert final["top_score"] == pytest.approx(0.92)
@@ -424,11 +430,17 @@ async def test_autonomous_agent_interrupts_for_clarification_and_resumes(tmp_pat
     )
     assert "__interrupt__" in paused
     assert paused["pending_question"] == "请问杯子是什么颜色、有什么图案？"
+    assert cache.has(ref) is True
+    assert not any(name == "persist_item_post" for name, _ in mcp.calls)
 
     final = await graph.ainvoke(Command(resume={"answer": "白色，上面印着小猫"}), config)
     assert [m["item_id"] for m in final["matches"]] == [cand_id]
     assert final["clarification_count"] == 1
     assert final["clarification_answer"] == "白色，上面印着小猫"
+    persist_calls = [args for name, args in mcp.calls if name == "persist_item_post"]
+    assert len(persist_calls) == 1
+    assert "白色，上面印着小猫" in persist_calls[0]["raw_text"]
+    assert persist_calls[0]["attrs"].get("color") == "白色"
 
 
 async def test_autonomous_agent_falls_back_cleanly_without_llm(tmp_path: Path):

@@ -389,7 +389,11 @@ def build_agent_post_graph(
             "current_node": "agent_prepare",
         }
 
-    async def persist_item(state: AgentPostState) -> dict[str, Any]:
+    async def _ensure_persisted(state: AgentPostState) -> dict[str, Any]:
+        """Persist the post once, after any image inspection or clarification."""
+        existing = state.get("current_item_id")
+        if existing:
+            return {"current_item_id": str(existing)}
         pending_ref = state.get("pending_ref")
         if not pending_ref:
             raise PendingPostExpired("pending post reference is missing")
@@ -426,10 +430,7 @@ def build_agent_post_graph(
                 raise RuntimeError("persist_item_post returned an unusable payload")
             current_item_id = str(result["item_id"])
             span.set_output({"item_id": current_item_id})
-        return {
-            "current_item_id": current_item_id,
-            "current_node": "persist_item",
-        }
+        return {"current_item_id": current_item_id}
 
     async def agent_reason(state: AgentPostState) -> dict[str, Any]:
         step_count = int(state.get("agent_step_count") or 0)
@@ -558,11 +559,29 @@ def build_agent_post_graph(
         state: AgentPostState,
         observed: dict[str, dict[str, Any]],
         warnings: list[str],
+        *,
+        allow_persist: bool = True,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Run a single autonomous tool call; returns (tool_output, state_patch)."""
         target = opposite_post_type(state.get("post_type"))
         exclude_id = state.get("current_item_id")
         patch: dict[str, Any] = {}
+
+        if (
+            allow_persist
+            and not exclude_id
+            and name
+            in {
+                "code_search",
+                "keyword_search",
+                "vector_search",
+                "get_item_detail",
+                "cross_check_images",
+            }
+        ):
+            persist_patch = await _ensure_persisted(state)
+            patch.update(persist_patch)
+            exclude_id = persist_patch["current_item_id"]
 
         if name == "lookup_category_rule":
             category = str(args.get("category") or "").strip()
@@ -629,8 +648,22 @@ def build_agent_post_graph(
             except Exception as exc:  # noqa: BLE001
                 warnings.append(f"vision_call_failed:{type(exc).__name__}")
                 return {"error": f"vision_failed:{type(exc).__name__}"}, patch
-            if isinstance(features, dict) and features.get("visual_caption"):
-                patch["visual_caption"] = str(features["visual_caption"])
+            if isinstance(features, dict):
+                attrs = dict(state.get("extracted_attrs") or {})
+                attrs_changed = False
+                for field in ("category", "color", "distinctive_features"):
+                    val = features.get(field)
+                    if (
+                        isinstance(val, str)
+                        and val.strip()
+                        and not str(attrs.get(field) or "").strip()
+                    ):
+                        attrs[field] = val.strip()
+                        attrs_changed = True
+                if attrs_changed:
+                    patch["extracted_attrs"] = attrs
+                if features.get("visual_caption"):
+                    patch["visual_caption"] = str(features["visual_caption"])
             return {"features": features}, patch
 
         if name == "ask_user_clarification":
@@ -652,6 +685,19 @@ def build_agent_post_graph(
             patch["clarification_count"] = int(state.get("clarification_count") or 0) + 1
             patch["clarification_answer"] = answer
             patch["pending_question"] = None
+            if answer:
+                updated_raw = f"{state.get('raw_text') or ''}；补充：{answer}".strip("；")
+                patch["raw_text"] = updated_raw
+                re_extracted = rule_extract(updated_raw)
+                attrs = dict(state.get("extracted_attrs") or {})
+                for field, val in dict(re_extracted.get("attributes") or {}).items():
+                    if (
+                        isinstance(val, str)
+                        and val.strip()
+                        and not str(attrs.get(field) or "").strip()
+                    ):
+                        attrs[field] = val.strip()
+                patch["extracted_attrs"] = attrs
             return {"user_answer": answer or "（用户未填写补充）"}, patch
 
         if name == "keyword_search":
@@ -786,6 +832,11 @@ def build_agent_post_graph(
             "agent_tools",
             {"tool_count": len(calls)},
         ) as span:
+            has_pending_clarification = int(state.get("clarification_count") or 0) == 0 and any(
+                isinstance(c, dict)
+                and (c.get("function") or {}).get("name") == "ask_user_clarification"
+                for c in calls
+            )
             for call in calls:
                 call_id = str(call.get("id") or f"call_{uuid.uuid4().hex[:8]}")
                 fn = call.get("function") if isinstance(call, dict) else {}
@@ -793,7 +844,12 @@ def build_agent_post_graph(
                 args = _parse_tool_args((fn or {}).get("arguments"))
 
                 output, patch = await _execute_one_tool(
-                    name, args, {**state, **merged_patch}, observed, warnings
+                    name,
+                    args,
+                    {**state, **merged_patch},
+                    observed,
+                    warnings,
+                    allow_persist=not has_pending_clarification,
                 )
                 merged_patch.update(patch)
                 messages.append(
@@ -837,12 +893,16 @@ def build_agent_post_graph(
         clarification = state.get("clarification_answer") or ""
         effective_query = f"{raw_text} {clarification}".strip()
         warnings: list[str] = []
+        persisted_patch: dict[str, Any] = {}
 
         async with _span(
             deps,
             "finalize_matches",
             {"observed_count": len(observed)},
         ) as span:
+            if not state.get("current_item_id"):
+                persisted_patch = await _ensure_persisted(state)
+                state = {**state, **persisted_patch}
             matches = _parse_agent_final_matches(
                 state.get("final_assistant_text"), observed
             )
@@ -898,6 +958,7 @@ def build_agent_post_graph(
             span.set_output({"match_count": len(matches), "top_score": top_score})
 
         updates: dict[str, Any] = {
+            **persisted_patch,
             "matches": matches,
             "top_score": top_score,
             "current_node": "finalize_matches",
@@ -912,14 +973,12 @@ def build_agent_post_graph(
         return "finalize_matches"
 
     builder.add_node("agent_prepare", agent_prepare)
-    builder.add_node("persist_item", persist_item)
     builder.add_node("agent_reason", agent_reason)
     builder.add_node("agent_tools", agent_tools)
     builder.add_node("finalize_matches", finalize_matches)
 
     builder.add_edge(START, "agent_prepare")
-    builder.add_edge("agent_prepare", "persist_item")
-    builder.add_edge("persist_item", "agent_reason")
+    builder.add_edge("agent_prepare", "agent_reason")
     builder.add_conditional_edges(
         "agent_reason",
         route_after_reason,
