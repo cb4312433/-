@@ -106,6 +106,7 @@ async def _persist(
     owner_demo_id: str = "demo",
     dataset_tag: str = "live",
     item_id: str | None = None,
+    visual_caption: str | None = None,
 ) -> dict:
     return await repository.persist_item_post(
         post_type=post_type,
@@ -117,6 +118,7 @@ async def _persist(
         owner_demo_id=owner_demo_id,
         dataset_tag=dataset_tag,
         item_id=item_id,
+        visual_caption=visual_caption,
     )
 
 
@@ -280,7 +282,7 @@ async def test_search_summary_tokens_and_optional_item_id(
         owner_demo_id="student_x",
     )
 
-    expected = "电子数码 WH-1000XM5 黑色 右耳有划痕 教学楼B栋-3楼 Sony 耳机 丢了"
+    expected = "电子数码 WH-1000XM5 黑色 教学楼B栋-3楼 右耳有划痕 Sony 耳机 丢了"
     assert posted["item_id"] == item_id
     assert posted["search_summary"] == expected
     assert posted["verification_question"] is None
@@ -304,6 +306,62 @@ async def test_search_summary_tokens_and_optional_item_id(
     assert detail is not None
     assert detail["dataset_tag"] == "eval"
     assert detail["owner_demo_id"] == "student_x"
+
+
+async def test_visual_caption_is_stored_and_ordered_into_the_search_summary(
+    repository: Repository, database: Database
+):
+    caption = "银色耳机盒，盒盖内侧贴着一张星星贴纸"
+    attrs = {
+        "category": "电子数码",
+        "brand": "索尼",
+        "model": "WH-1000XM5",
+        "color": "银色",
+        "location_norm": "教学楼B栋-3楼",
+        "distinctive_features": "右耳有划痕",
+    }
+
+    posted = await _persist(
+        repository,
+        raw_text="捡到索尼耳机",
+        attrs=attrs,
+        contact_info="contact-caption",
+        visual_caption=caption,
+    )
+
+    # Order must be category brand model color location_norm
+    # distinctive_features visual_caption raw_text.
+    assert posted["search_summary"] == (
+        "电子数码 索尼 WH-1000XM5 银色 教学楼B栋-3楼 右耳有划痕 "
+        f"{caption} 捡到索尼耳机"
+    )
+    assert caption in posted["search_summary"]
+
+    row = await _fetch_one(
+        database,
+        "SELECT search_tokens, structured_attrs FROM items WHERE id = %s",
+        (posted["item_id"],),
+    )
+    assert row is not None
+    assert row["search_tokens"] == tokens_str(posted["search_summary"])
+    # The caption lives inside structured_attrs without dropping existing keys.
+    assert row["structured_attrs"] == {**attrs, "visual_caption": caption}
+
+    # No caption: the summary and attrs stay exactly as before this feature.
+    plain = await _persist(
+        repository,
+        raw_text="捡到黑色雨伞",
+        attrs={"category": "生活用品", "color": "黑色"},
+        contact_info="contact-plain",
+    )
+    assert "visual_caption" not in plain["search_summary"]
+    plain_row = await _fetch_one(
+        database,
+        "SELECT structured_attrs FROM items WHERE id = %s",
+        (plain["item_id"],),
+    )
+    assert plain_row is not None
+    assert plain_row["structured_attrs"] == {"category": "生活用品", "color": "黑色"}
 
 
 async def test_persist_same_item_id_is_idempotent(
@@ -489,6 +547,123 @@ async def test_keyword_recall_mixed_language_sanitizes_and_filters(
     assert english_item["item_id"] in {row["id"] for row in excluded}
     ranks = [row["rank"] for row in excluded]
     assert ranks == sorted(ranks, reverse=True)
+
+
+async def test_recall_and_public_list_isolate_live_from_eval(
+    repository: Repository, embedder: HashingEmbedding
+):
+    shared_text = "蓝色保温杯 图书馆 贴纸"
+    live = await _persist(
+        repository,
+        raw_text=shared_text,
+        contact_info="c-live",
+        dataset_tag="live",
+    )
+    eval_item = await _persist(
+        repository,
+        raw_text=shared_text,
+        contact_info="c-eval",
+        dataset_tag="eval",
+    )
+    query_vector = await embedder.embed_one(shared_text)
+
+    live_vectors = await repository.vector_recall(
+        target_post_type="found", query_vector=query_vector, top_k=10
+    )
+    eval_vectors = await repository.vector_recall(
+        target_post_type="found",
+        query_vector=query_vector,
+        top_k=10,
+        dataset_tag="eval",
+    )
+    assert [row["id"] for row in live_vectors] == [live["item_id"]]
+    assert [row["id"] for row in eval_vectors] == [eval_item["item_id"]]
+
+    live_keywords = await repository.keyword_recall(
+        target_post_type="found", tokens_str=tokens_str(shared_text), top_k=10
+    )
+    eval_keywords = await repository.keyword_recall(
+        target_post_type="found",
+        tokens_str=tokens_str(shared_text),
+        top_k=10,
+        dataset_tag="eval",
+    )
+    assert [row["id"] for row in live_keywords] == [live["item_id"]]
+    assert [row["id"] for row in eval_keywords] == [eval_item["item_id"]]
+
+    # Live list is the default; eval rows are only visible when asked for.
+    listed = await repository.list_public_items()
+    assert [row["id"] for row in listed] == [live["item_id"]]
+    eval_listed = await repository.list_public_items(dataset_tag="eval")
+    assert [row["id"] for row in eval_listed] == [eval_item["item_id"]]
+    everything = await repository.list_public_items(dataset_tag=None)
+    assert {row["id"] for row in everything} == {live["item_id"], eval_item["item_id"]}
+
+    # Claims may only target live rows: the eval item is invisible to create_claim.
+    with pytest.raises(ClaimNotFound):
+        await repository.create_claim(
+            target_item_id=eval_item["item_id"], claimant_demo_id="student_a"
+        )
+    live_claim = await repository.create_claim(
+        target_item_id=live["item_id"], claimant_demo_id="student_a"
+    )
+    assert live_claim["target_item_id"] == live["item_id"]
+
+
+async def test_eval_cleanup_deletes_only_eval_rows_and_their_claims(
+    repository: Repository, database: Database
+):
+    from eval.run_eval import _cleanup_eval_rows
+
+    live = await _persist(repository, raw_text="live 蓝色保温杯", contact_info="c-live")
+    eval_item = await _persist(
+        repository, raw_text="eval 蓝色保温杯", contact_info="c-eval", dataset_tag="eval"
+    )
+    # ``create_claim`` only targets live rows (§9.1), so a leftover eval claim
+    # (e.g. from an older eval run) is crafted directly to prove cleanup removes
+    # eval claims while preserving live ones.
+    leftover_claim_id = str(uuid.uuid4())
+    async with database.connection() as conn:
+        await conn.execute(
+            """
+            INSERT INTO match_claims (
+                id, target_item_id, claimant_demo_id, thread_id
+            )
+            VALUES (%s, %s, %s, %s)
+            """,
+            (
+                leftover_claim_id,
+                eval_item["item_id"],
+                "student_a",
+                f"claim:{leftover_claim_id}",
+            ),
+        )
+    live_claim = await repository.create_claim(
+        target_item_id=live["item_id"], claimant_demo_id="student_b"
+    )
+
+    await _cleanup_eval_rows(database)
+
+    items = await _fetch_all(
+        database, "SELECT id::text AS id, dataset_tag FROM items ORDER BY id"
+    )
+    assert [(row["id"], row["dataset_tag"]) for row in items] == [
+        (live["item_id"], "live")
+    ]
+    claims = await _fetch_all(
+        database, "SELECT id::text AS id FROM match_claims ORDER BY id"
+    )
+    assert [row["id"] for row in claims] == [live_claim["claim_id"]]
+
+    # A rerun is clean: the same eval id can be seeded again.
+    reseeded = await _persist(
+        repository,
+        raw_text="eval 蓝色保温杯",
+        contact_info="c-eval",
+        dataset_tag="eval",
+        item_id=eval_item["item_id"],
+    )
+    assert reseeded["item_id"] == eval_item["item_id"]
 
 
 # ---------------------------------------------------------------------------

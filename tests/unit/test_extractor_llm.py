@@ -98,6 +98,7 @@ async def test_legal_llm_json_overrides_rule_and_recomputes_missing_fields():
             "distinctive_features": "耳罩上贴了星星贴纸",
             "location_norm": "图文信息中心-2楼",
             "time_hint": "今天下午",
+            "visual_caption": "白色头戴式耳机，耳罩上贴了星星贴纸",
         }
     )
     extractor = Extractor(text_llm=llm)
@@ -107,6 +108,7 @@ async def test_legal_llm_json_overrides_rule_and_recomputes_missing_fields():
     assert result.attributes.color == "白色"  # LLM non-null wins over rule
     assert result.attributes.brand == "索尼"
     assert result.attributes.location_norm == "图文信息中心-2楼"
+    assert result.visual_caption == "白色头戴式耳机，耳罩上贴了星星贴纸"
     assert result.missing_fields == []
     assert len(llm.calls) == 1
 
@@ -254,6 +256,70 @@ async def test_missing_image_file_warns_instead_of_calling_vision(tmp_path):
     assert "image_not_found" in result.warnings
     assert vision.calls == []
     assert result.method == "rule"
+
+
+async def test_vision_caption_is_returned_and_stored_only_when_text_left_it_empty(
+    tmp_path,
+):
+    image = _image(tmp_path)
+    vision = FakeVisionAnalyzer(
+        features={
+            "color": "白色",
+            "category": "电子数码",
+            "distinctive_features": "外壳有明显的划痕",
+            "visible_text": "HUAWEI",
+            "visual_caption": "白色耳机盒，盒盖边缘有一道浅划痕",
+        }
+    )
+    extractor = Extractor(vision_analyzer=vision)
+
+    result = await extractor.extract(
+        raw_text="黑色耳机掉在教学楼B栋-3楼", image_path=image
+    )
+
+    assert result.visual_caption == "白色耳机盒，盒盖边缘有一道浅划痕"
+    assert result.method == "llm_vision"
+
+
+async def test_text_llm_caption_is_preferred_and_vision_only_fills_an_empty_caption(
+    tmp_path,
+):
+    image = _image(tmp_path)
+    text_llm = FakeTextLLM(
+        payload={
+            "category": "电子数码",
+            "visual_caption": "文字描述概括：深色头戴式耳机",
+        }
+    )
+    vision = FakeVisionAnalyzer(features={"visual_caption": "图片描述：白色耳机盒"})
+    extractor = Extractor(text_llm=text_llm, vision_analyzer=vision)
+
+    result = await extractor.extract(
+        raw_text="黑色耳机掉在教学楼B栋-3楼", image_path=image
+    )
+
+    # LLM captions win; vision is a "只补" fallback and never overwrites.
+    assert result.visual_caption == "文字描述概括：深色头戴式耳机"
+    assert result.method == "llm_vision"
+
+
+async def test_visual_caption_stays_none_when_neither_model_returns_one(tmp_path):
+    image = _image(tmp_path)
+    text_llm = FakeTextLLM(payload={"category": "电子数码"})
+    vision = FakeVisionAnalyzer(features={"color": "白色"})
+    extractor = Extractor(text_llm=text_llm, vision_analyzer=vision)
+
+    result = await extractor.extract(
+        raw_text="黑色耳机掉在教学楼B栋-3楼", image_path=image
+    )
+
+    assert result.visual_caption is None
+
+
+async def test_visual_caption_is_none_for_text_only_rule_extraction():
+    result = await Extractor().extract(raw_text="黑色耳机掉在教学楼B栋-3楼")
+
+    assert result.visual_caption is None
 
 
 def test_build_extractor_wires_clients_from_settings_only_when_enabled():

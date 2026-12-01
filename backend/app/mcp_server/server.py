@@ -35,7 +35,7 @@ from ..db.repository import (
 )
 from ..loop import install_selector_event_loop_policy
 from ..services.embeddings import build_embedder
-from ..services.image_paths import validate_uploaded_image_path
+from ..services.image_paths import validate_image_path
 from ..services.llm_client import build_text_llm
 
 logger = logging.getLogger(__name__)
@@ -98,16 +98,18 @@ def create_mcp_server(
         owner_demo_id: str = "demo",
         item_id: str | None = None,
         dataset_tag: str = "live",
+        visual_caption: str | None = None,
     ) -> str:
         """Persist a lost/found item post and return its public summary JSON."""
         try:
             # MCP callers are not the API: reject arbitrary paths at this boundary
             # so a row can never carry a path the vision adapter would later read.
-            if image_path is not None and validate_uploaded_image_path(
+            # Accept only uploaded files or shipped demo images (design §9.1).
+            if image_path is not None and validate_image_path(
                 image_path, settings.upload_dir
             ) is None:
                 raise ValueError(
-                    "image_path must reference a file under the configured upload directory"
+                    "image_path must reference an uploaded file or a demo image"
                 )
             result = await repo.persist_item_post(
                 post_type=post_type,
@@ -119,6 +121,7 @@ def create_mcp_server(
                 owner_demo_id=owner_demo_id,
                 item_id=item_id,
                 dataset_tag=dataset_tag,
+                visual_caption=visual_caption,
             )
         except Exception as exc:  # noqa: BLE001 - every failure becomes is_error
             _fail("persist_item_post", exc)
@@ -130,6 +133,7 @@ def create_mcp_server(
         query_vector: list[float],
         exclude_id: str | None = None,
         top_k: int = 20,
+        dataset_tag: str = "live",
     ) -> str:
         """Nearest-open-item recall for the requested post type."""
         try:
@@ -138,6 +142,7 @@ def create_mcp_server(
                 query_vector=query_vector,
                 exclude_id=exclude_id,
                 top_k=top_k,
+                dataset_tag=dataset_tag,
             )
         except Exception as exc:  # noqa: BLE001
             _fail("vector_recall", exc)
@@ -149,6 +154,7 @@ def create_mcp_server(
         tokens_str: str,
         exclude_id: str | None = None,
         top_k: int = 20,
+        dataset_tag: str = "live",
     ) -> str:
         """Full-text (FTS) recall for the requested post type."""
         try:
@@ -157,6 +163,7 @@ def create_mcp_server(
                 tokens_str=tokens_str,
                 exclude_id=exclude_id,
                 top_k=top_k,
+                dataset_tag=dataset_tag,
             )
         except Exception as exc:  # noqa: BLE001
             _fail("keyword_recall", exc)

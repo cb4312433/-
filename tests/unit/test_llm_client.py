@@ -240,6 +240,7 @@ async def test_vision_analyzer_extract_features_normalizes_output(tmp_path):
                 "category": "电子数码",
                 "distinctive_features": "外壳有划痕",
                 "visible_text": "WH-1000XM5",
+                "visual_caption": " 黑色耳机盒，外壳有划痕，盒盖贴星星贴纸 ",
                 "brand": "索尼",
                 "secret_clue": "金色贴纸",
             }
@@ -253,10 +254,13 @@ async def test_vision_analyzer_extract_features_normalizes_output(tmp_path):
         "category": "电子数码",
         "distinctive_features": "外壳有划痕",
         "visible_text": "WH-1000XM5",
+        "visual_caption": "黑色耳机盒，外壳有划痕，盒盖贴星星贴纸",
     }
     call = fake.calls[0]
     assert call["images"][0].startswith("data:image/png;base64,")
     assert "电子数码" in call["system"]
+    # The vision schema must mandate the objective visual caption (design §5.3).
+    assert "visual_caption" in call["system"]
 
 
 async def test_vision_analyzer_cross_check_normalizes_and_clamps(tmp_path):

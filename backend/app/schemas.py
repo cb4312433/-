@@ -36,6 +36,10 @@ class ExtractResult(BaseModel):
     method: str = "rule"                                        # rule / llm / llm_fallback / llm_vision
     raw_text: str
     warnings: list[str] = Field(default_factory=list)           # 降级/跳过原因，不静默失败
+    # Objective image description (design §5.3): a TEXT_LLM caption wins, the
+    # vision model may only fill an empty one.  ``None`` when nothing objective
+    # was produced; captions are never invented from the public description.
+    visual_caption: str | None = None
 
 
 # ---------------------------------------------------------------------------

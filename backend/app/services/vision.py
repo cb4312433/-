@@ -22,7 +22,13 @@ _MIME_BY_SUFFIX = {
     ".gif": "image/gif",
 }
 _DEFAULT_MIME = "application/octet-stream"
-_FEATURE_KEYS = ("color", "category", "distinctive_features", "visible_text")
+_FEATURE_KEYS = (
+    "color",
+    "category",
+    "distinctive_features",
+    "visible_text",
+    "visual_caption",
+)
 
 _FALLBACK_CATEGORIES = [
     "电子数码",
@@ -96,15 +102,17 @@ class VisionAnalyzer:
         return (
             "你是校园失物招领系统的视觉特征抽取器。"
             "只输出一个 JSON 对象，不要输出 Markdown 代码围栏或解释。"
-            "字段固定为 color、category、distinctive_features、visible_text。"
+            "字段固定为 color、category、distinctive_features、visible_text、visual_caption。"
             f"category 只能取以下之一：{joined}。"
             "distinctive_features 描述可见的贴纸、划痕、挂件、图案等特征；"
-            "visible_text 只记录图片中清晰可见的文字。"
+            "visible_text 只记录图片中清晰可见的文字；"
+            "visual_caption 必须输出一段客观的图片描述，覆盖材质、颜色、贴纸、挂件、"
+            "划痕、屏幕上文字等可见信息，供检索摘要使用。"
             "无法判断的字段填 null，严禁猜测或编造。"
         )
 
     async def extract_features(self, image_path: str) -> dict[str, Any]:
-        """Return ``color/category/distinctive_features/visible_text`` for one image."""
+        """Return ``color/category/distinctive_features/visible_text/visual_caption``."""
         data_uri = encode_image_data_uri(image_path)
         payload = await self.llm.chat_json(
             system=self._system_prompt(),

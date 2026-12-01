@@ -55,6 +55,9 @@ class PostState(TypedDict, total=False):
 
     # -- extraction / clarification ---------------------------------------
     extracted_attrs: dict[str, Any]
+    # Objective image caption (design §5.3); kept out of ``extracted_attrs`` so
+    # the seven-field ItemAttributes contract stays unchanged.
+    visual_caption: str | None
     missing_fields: list[str]
     clarification_count: int
     clarification_answer: str | None
@@ -74,6 +77,9 @@ class PostState(TypedDict, total=False):
     top_score: float
     retrieval_attempts: int
     rewritten_query: str | None
+    # Effective query used for the second recall round (design §5.3).  It is the
+    # single source for the recomputed embedding and the keyword tokens.
+    search_query_override: str | None
 
     # -- observability -----------------------------------------------------
     warnings: Annotated[list[str], operator.add]

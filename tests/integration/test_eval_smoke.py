@@ -16,7 +16,8 @@ import pgserver
 import pytest
 
 from backend.app.config import Settings
-from eval.run_eval import run_eval
+from backend.app.services.embeddings import HashingEmbedding
+from eval.run_eval import _hybrid_candidates, _vector_rows, run_eval
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -168,6 +169,10 @@ async def test_run_eval_smoke_starts_its_own_pgserver(tmp_path, monkeypatch):
     assert report["judge_alignment"]["n"] == 2
     assert isinstance(report["judge_alignment"]["spearman"], float)
     assert isinstance(report["judge_alignment"]["trusted"], bool)
+    # Judge calibration is the primary human-alignment source (design §5.3/§9.1)
+    # and must be named in both report surfaces.
+    assert report["meta"]["judge_source"] == "judge_calibration.json"
+    assert "judge_calibration.json" in report["meta"]["judge_label"]
 
     assert report["cost"]["method"] == "mock/zero"
     assert report["errors"] == []
@@ -186,6 +191,33 @@ async def test_run_eval_smoke_starts_its_own_pgserver(tmp_path, monkeypatch):
     assert "| C | 2 | 2 | 2 | 2 | 0 |" in markdown_text
     assert "| D | 3 | 3 | 3 | 3 | 1 |" in markdown_text
     assert "attrs+synonyms" in markdown_text
+    assert "judge_calibration.json" in markdown_text
+
+
+class _RecordingRepo:
+    """Records recall calls; the helpers under test must scope them to eval."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, dict]] = []
+
+    async def vector_recall(self, **kwargs):
+        self.calls.append(("vector", dict(kwargs)))
+        return []
+
+    async def keyword_recall(self, **kwargs):
+        self.calls.append(("keyword", dict(kwargs)))
+        return []
+
+
+async def test_eval_recall_helpers_are_scoped_to_the_eval_dataset_tag():
+    repo = _RecordingRepo()
+    embedder = HashingEmbedding(dimension=1024)
+
+    await _vector_rows(repo, embedder, "蓝色保温杯")
+    await _hybrid_candidates(repo, embedder, "蓝色保温杯")
+
+    assert {name for name, _args in repo.calls} == {"vector", "keyword"}
+    assert all(args["dataset_tag"] == "eval" for _name, args in repo.calls)
 
 
 async def test_run_eval_rejects_demo_database_url_before_writing(
@@ -269,6 +301,11 @@ async def test_run_eval_prefers_eval_database_url_over_temp_cluster(
         assert report["meta"]["query_count"] == 1
         assert report["errors"] == []
         assert out_path.is_file()
+        # Everything seeded by eval is isolated behind dataset_tag='eval'.
+        async with database.connection() as conn:
+            cursor = await conn.execute("SELECT DISTINCT dataset_tag FROM items")
+            tags = {row[0] for row in await cursor.fetchall()}
+        assert tags == {"eval"}
     finally:
         async with database.connection() as conn:
             await conn.execute("TRUNCATE TABLE match_claims, items")

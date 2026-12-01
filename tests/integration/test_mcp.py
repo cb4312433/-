@@ -204,6 +204,35 @@ async def test_persist_found_with_clue_public_detail_hides_secret_and_contact(
         assert "wxid_cup" not in dumped
 
 
+async def test_persist_accepts_visual_caption_and_stores_it_in_attrs(mcp_harness):
+    caption = "白色耳机盒，盒盖边缘有一道浅划痕，贴着一颗星星贴纸"
+    async with mcp_harness() as harness:
+        posted = await _persist(
+            harness,
+            raw_text="捡到白色耳机",
+            attrs={"category": "电子数码", "color": "白色"},
+            visual_caption=caption,
+        )
+        assert caption in posted["search_summary"]
+
+        detail = await harness.client.call_tool(
+            "get_item_public_detail", {"item_id": posted["item_id"]}
+        )
+        assert detail["structured_attrs"]["visual_caption"] == caption
+        assert detail["structured_attrs"]["category"] == "电子数码"
+        assert detail["structured_attrs"]["color"] == "白色"
+
+
+async def test_persist_accepts_a_trusted_demo_image(mcp_harness):
+    demo_image = "data/demo_images/item_01.png"
+    async with mcp_harness() as harness:
+        posted = await _persist(harness, image_path=demo_image)
+        detail = await harness.client.call_tool(
+            "get_item_public_detail", {"item_id": posted["item_id"]}
+        )
+        assert detail["image_path"] == demo_image
+
+
 async def test_persist_rejects_non_upload_image_paths(mcp_harness):
     async with mcp_harness() as harness:
         for bad in (

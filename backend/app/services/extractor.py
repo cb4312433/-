@@ -146,8 +146,20 @@ _FIELD_NAMES = (
 _MISSING_KEY_FIELDS = ("category", "color", "location_norm")
 # Only these public visual fields may be merged from the vision analyzer.
 _VISION_MERGE_FIELDS = ("distinctive_features", "color", "category")
+_VISUAL_CAPTION_FIELD = "visual_caption"
 _RULE_EXTRACT = extract
 _UNSET = object()
+
+
+def _optional_caption(payload: object) -> str | None:
+    """Extract a non-empty ``visual_caption`` string from an LLM JSON object."""
+    if not isinstance(payload, dict):
+        return None
+    value = payload.get(_VISUAL_CAPTION_FIELD)
+    if not isinstance(value, str):
+        return None
+    cleaned = value.strip()
+    return cleaned or None
 
 
 def _merge_non_empty(target: ItemAttributes, source: ItemAttributes) -> None:
@@ -205,6 +217,8 @@ class Extractor:
             "你是校园失物招领系统的物品信息抽取器。"
             "只输出一个 JSON 对象，不要输出 Markdown 代码围栏、解释或多余文本。"
             f"字段固定为：{'、'.join(_FIELD_NAMES)}；无法判断的字段填 null。"
+            "若输入包含图片或可客观概括的描述，可额外输出 visual_caption（一段客观的"
+            "可见特征摘要，如材质、贴纸、挂件、划痕）；没有依据时填 null，严禁编造。"
             f"category 只能取以下校园品类之一：{categories}。"
             f"location_norm 优先从以下校园地点中选择最具体的一个：{regions}。"
             "只依据用户描述和已知公开属性，严禁编造，严禁输出任何隐私信息。"
@@ -231,6 +245,7 @@ class Extractor:
     ) -> ExtractResult:
         warnings: list[str] = []
         method = "rule"
+        visual_caption: str | None = None
 
         rule_payload = _RULE_EXTRACT(raw_text)
         attrs = ItemAttributes(**rule_payload["attributes"])
@@ -272,6 +287,9 @@ class Extractor:
                     method = "llm_fallback"
                 else:
                     _merge_non_empty(attrs, llm_attrs)
+                    # A text-LLM caption is authoritative; the vision caption
+                    # below only fills an empty one ("只补").
+                    visual_caption = _optional_caption(llm_payload)
                     method = "llm"
 
         vision_used = False
@@ -304,6 +322,15 @@ class Extractor:
                             and not (current or "").strip()
                         ):
                             setattr(attrs, field, value.strip())
+                    caption = features.get(_VISUAL_CAPTION_FIELD)
+                    if (
+                        isinstance(caption, str)
+                        and caption.strip()
+                        and not (visual_caption or "").strip()
+                    ):
+                        # The vision caption is a fallback only: never overwrites
+                        # a caption the text model already produced.
+                        visual_caption = caption.strip()
                 elif features is not None:
                     warnings.append("vision_invalid_output")
 
@@ -319,6 +346,7 @@ class Extractor:
             method=method,
             raw_text=raw_text,
             warnings=warnings,
+            visual_caption=visual_caption,
         )
 
 

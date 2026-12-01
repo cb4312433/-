@@ -180,6 +180,29 @@ async def _reject_non_eval_database(database: Database) -> None:
         )
 
 
+async def _cleanup_eval_rows(database: Database) -> None:
+    """Delete only previous eval rows and the claims that point at them.
+
+    Runs before every eval seed (including a throw-away cluster) so a rerun is
+    reproducible.  ``dataset_tag='live'`` rows and their claims are never
+    touched (design §9.1), even when an explicit eval database is reused.
+    """
+    async with database.connection() as conn:
+        async with conn.transaction():
+            await conn.execute(
+                """
+                DELETE FROM match_claims
+                WHERE target_item_id IN (
+                          SELECT id FROM items WHERE dataset_tag = 'eval'
+                      )
+                   OR source_item_id IN (
+                          SELECT id FROM items WHERE dataset_tag = 'eval'
+                      )
+                """
+            )
+            await conn.execute("DELETE FROM items WHERE dataset_tag = 'eval'")
+
+
 def _mean(values: Sequence[float]) -> float:
     return round(sum(values) / len(values), 6) if values else 0.0
 
@@ -318,6 +341,7 @@ async def _vector_rows(
         target_post_type="found",
         query_vector=query_vector,
         top_k=_FANOUT_TOP_K,
+        dataset_tag="eval",
     )
 
 
@@ -334,11 +358,13 @@ async def _hybrid_candidates(
             target_post_type="found",
             query_vector=query_vector,
             top_k=_FANOUT_TOP_K,
+            dataset_tag="eval",
         ),
         repo.keyword_recall(
             target_post_type="found",
             tokens_str=tokens,
             top_k=_FANOUT_TOP_K,
+            dataset_tag="eval",
         ),
     )
 
@@ -879,7 +905,9 @@ async def _seed_items(
 ) -> tuple[int, int]:
     """Persist every eval item once (idempotent when reusing an eval DB)."""
     async with repo.db.connection() as conn:
-        cursor = await conn.execute("SELECT id::text FROM items")
+        cursor = await conn.execute(
+            "SELECT id::text FROM items WHERE dataset_tag = 'eval'"
+        )
         existing = {str(row[0]) for row in await cursor.fetchall()}
 
     created = 0
@@ -1067,6 +1095,9 @@ def _render_markdown(report: Mapping[str, Any], trace: Mapping[str, Any]) -> str
     lines.append("")
     lines.append("## Judge 对齐")
     lines.append("")
+    lines.append(
+        f"- 校准数据源：{meta.get('judge_label') or meta.get('judge_source')}"
+    )
     lines.append(f"- 样本数 n：{judge.get('n')}")
     lines.append(f"- Spearman ρ：{_fmt(judge.get('spearman'))}")
     lines.append(f"- trusted（ρ ≥ 0.6）：{judge.get('trusted')}")
@@ -1144,7 +1175,13 @@ async def run_eval(
     queries: list[dict[str, Any]] = [
         dict(query) for query in dataset.get("queries") or []
     ]
-    alignment = _load_json(PROJECT_ROOT / "data" / "judge_alignment.json")
+    alignment_path = PROJECT_ROOT / "data" / "judge_calibration.json"
+    if not alignment_path.is_file():
+        # Backwards-compatible fallback for checkouts without the calibration set.
+        alignment_path = PROJECT_ROOT / "data" / "judge_alignment.json"
+    alignment = _load_json(alignment_path)
+    judge_source = alignment_path.name
+    judge_label = f"人工校准金标（{judge_source}）"
     items_by_id = {str(item.get("id")): item for item in items}
     queries_by_id = {str(query.get("query_id")): query for query in queries}
 
@@ -1181,6 +1218,9 @@ async def run_eval(
         await database.open()
         await database.ensure_schema()
         await _reject_non_eval_database(database)
+        # Remove previous eval rows only (never live rows) before seeding, so a
+        # reused/eval-only database is reproducible (design §9.1).
+        await _cleanup_eval_rows(database)
 
         # In-memory throw-away Fernet key: no .fernet.key file is created.
         cipher = FernetCipher(key=Fernet.generate_key().decode("ascii"))
@@ -1238,6 +1278,8 @@ async def run_eval(
                 "fpr_threshold": _FPR_THRESHOLD,
                 "fpr_definition": _FPR_DEFINITION,
                 "disclaimer": DISCLAIMER,
+                "judge_source": judge_source,
+                "judge_label": judge_label,
             },
             "extraction": extraction,
             "groups": group_reports,

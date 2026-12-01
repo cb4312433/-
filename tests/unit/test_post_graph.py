@@ -27,6 +27,7 @@ from backend.app.graphs.post_graph import (
 )
 from backend.app.schemas import ExtractResult, ItemAttributes
 from backend.app.services import unlock_cache
+from backend.app.services.tokenizer import tokens_str
 from backend.app.services.unlock_cache import PendingSecretCache, UnlockCache
 from backend.app.services.llm_client import LLMError
 
@@ -48,7 +49,8 @@ _QUESTION_BY_FIELD = {
 class FakeExtractor:
     """Deterministic stand-in for Task 2 ``Extractor.extract``."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, visual_caption: str | None = None) -> None:
+        self.visual_caption = visual_caption
         self.calls: list[dict[str, Any]] = []
 
     async def extract(
@@ -85,6 +87,7 @@ class FakeExtractor:
             method="rule",
             raw_text=raw_text,
             warnings=[],
+            visual_caption=self.visual_caption,
         )
 
 
@@ -356,7 +359,8 @@ async def test_graph_a_interrupts_on_missing_color_then_resumes_without_leaking_
     cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
     saver = MemorySaver()
     mcp = FakeMCP()
-    deps = make_deps(mcp=mcp, cache=cache)
+    extractor = FakeExtractor()
+    deps = make_deps(mcp=mcp, extractor=extractor, cache=cache)
     graph = build_post_graph(deps, saver)
     thread = f"thread-{uuid.uuid4().hex}"
     config = thread_config(thread)
@@ -386,6 +390,14 @@ async def test_graph_a_interrupts_on_missing_color_then_resumes_without_leaking_
 
     final = await graph.ainvoke(Command(resume="黑色"), config)
 
+    # Resume must flow back through extract_attributes: the appended reply is
+    # re-extracted once and the new attributes are what gets persisted.
+    assert len(extractor.calls) == 2
+    first_call, resumed_call = extractor.calls
+    assert first_call["raw_text"] == "我的耳机丢在教学楼B栋-3楼了"
+    assert resumed_call["raw_text"] == "我的耳机丢在教学楼B栋-3楼了；补充：黑色"
+    assert isinstance(resumed_call["existing"], ItemAttributes)
+    assert resumed_call["existing"].category == "电子数码"
     assert final.get("clarification_count") == 1
     assert final.get("missing_fields") == []
     assert final.get("pending_question") is None
@@ -397,6 +409,8 @@ async def test_graph_a_interrupts_on_missing_color_then_resumes_without_leaking_
     assert persist_args["item_id"] == str(uuid.uuid5(uuid.NAMESPACE_URL, ref))
     assert persist_args["dataset_tag"] == "live"
     assert persist_args["post_type"] == "lost"
+    # The re-extracted reply is the one persisted (not just the first pass).
+    assert persist_args["attrs"]["color"] == "黑色"
     # The cache is consumed exactly once.
     assert cache.pop(ref) is None
 
@@ -407,6 +421,24 @@ async def test_graph_a_interrupts_on_missing_color_then_resumes_without_leaking_
     assert FAKE_CLUE not in _dump(completed.values)
     assert FAKE_CONTACT not in _dump([tup.checkpoint async for tup in saver.alist(config)])
     assert FAKE_CLUE not in _dump([tup.checkpoint async for tup in saver.alist(config)])
+
+
+async def test_visual_caption_flows_from_extraction_into_the_persist_payload():
+    ref = f"pending-{uuid.uuid4().hex}"
+    cache = PendingSecretCache()
+    cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
+    caption = "白色耳机盒，盒盖边缘有一道浅划痕"
+    mcp = FakeMCP()
+    deps = make_deps(mcp=mcp, extractor=FakeExtractor(visual_caption=caption), cache=cache)
+
+    _thread, final, _graph = await _run(
+        deps, initial_state("黑色耳机教学楼B栋-3楼", pending_ref=ref)
+    )
+
+    assert final["visual_caption"] == caption
+    assert mcp.args_for("persist_item_post")[0]["visual_caption"] == caption
+    # The caption is a separate state field, not one of the 7 ItemAttributes.
+    assert "visual_caption" not in final["extracted_attrs"]
 
 
 async def test_persist_happens_before_parallel_recall_and_both_recall_nodes_run():
@@ -519,20 +551,126 @@ async def test_low_score_triggers_exactly_one_rewrite_and_a_second_fanout_with_t
     )
 
     vector_calls = mcp.args_for("vector_recall")
+    keyword_calls = mcp.args_for("keyword_recall")
     assert len(vector_calls) == 2, mcp.names()
+    assert len(keyword_calls) == 2, mcp.names()
     assert vector_calls[0]["exclude_id"] == final["current_item_id"]
     assert vector_calls[1]["exclude_id"] == final["current_item_id"]
     assert vector_calls[0]["query_vector"] != vector_calls[1]["query_vector"]
     assert vector_calls[1]["query_vector"] == embedder.vectors[-1]
+    assert keyword_calls[0]["tokens_str"] != keyword_calls[1]["tokens_str"]
     assert embedder.texts[0] != embedder.texts[-1]
     assert embedder.texts[-1] == llm.rewrite_text
+    # The override is the single source for both recall payloads; no stale
+    # vector/token may be reused from the first round.
+    assert final.get("search_query_override") == llm.rewrite_text
+    assert final.get("active_query") == llm.rewrite_text
+    assert keyword_calls[1]["tokens_str"] == tokens_str(llm.rewrite_text)
+    assert all(call["dataset_tag"] == "live" for call in vector_calls)
+    assert all(call["dataset_tag"] == "live" for call in keyword_calls)
     assert len(llm.rewrite_calls) == 1
     assert len(llm.compare_calls) == 2
     assert final.get("retrieval_attempts") == 1
     assert final.get("rewritten_query") == llm.rewrite_text
     assert any("llm_compare_failed" in warning for warning in final["warnings"]), final["warnings"]
     # Second compare still scores low, so the graph ends instead of looping.
-    assert final["top_score"] < 0.55
+    assert final["top_score"] < 0.60
+
+
+async def test_rewrite_fallback_expands_attributes_and_campus_synonyms():
+    ref = f"pending-{uuid.uuid4().hex}"
+    cache = PendingSecretCache()
+    cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
+    mcp = FakeMCP(
+        vector_results=[vector_row(str(uuid.uuid4()), "蓝色学生证掉在食堂了")],
+        keyword_results=[],
+    )
+    embedder = FakeEmbedder()
+    llm = FakeLLM(
+        compare_error=LLMError("compare endpoint down"),
+        rewrite_error=RuntimeError("rewrite endpoint down"),
+    )
+    deps = make_deps(mcp=mcp, embedder=embedder, llm=llm, cache=cache)
+
+    _thread, final, _graph = await _run(
+        deps,
+        initial_state("黑色耳机丢在教学楼B栋-3楼（二教）", pending_ref=ref),
+    )
+
+    override = final.get("search_query_override")
+    assert override, final
+    # Deterministic fallback still expands the original query + public attrs +
+    # the campus canonical alias of the colloquial "二教".
+    assert "黑色耳机" in override
+    assert "电子数码" in override
+    assert "黑色" in override
+    assert "教学楼b栋" in override
+    assert "rewrite_llm_failed" in final["warnings"]
+
+    vector_calls = mcp.args_for("vector_recall")
+    keyword_calls = mcp.args_for("keyword_recall")
+    assert len(vector_calls) == 2 and len(keyword_calls) == 2
+    assert vector_calls[1]["query_vector"] == embedder.vectors[-1]
+    assert vector_calls[1]["query_vector"] != vector_calls[0]["query_vector"]
+    assert keyword_calls[1]["tokens_str"] == tokens_str(override)
+    assert all(call["dataset_tag"] == "live" for call in vector_calls)
+    assert all(call["dataset_tag"] == "live" for call in keyword_calls)
+
+
+async def test_score_at_or_above_sixty_percent_does_not_rewrite():
+    ref = f"pending-{uuid.uuid4().hex}"
+    candidate_id = str(uuid.uuid4())
+    cache = PendingSecretCache()
+    cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
+    mcp = FakeMCP(
+        vector_results=[vector_row(candidate_id, "黑色耳机教学楼B栋-3楼")],
+        keyword_results=[],
+    )
+    llm = FakeLLM(
+        compare_payload={
+            "matches": [{"item_id": candidate_id, "score": 0.60, "reason": "门槛上"}
+                        ]
+        }
+    )
+    deps = make_deps(mcp=mcp, llm=llm, cache=cache)
+
+    _thread, final, _graph = await _run(
+        deps, initial_state("黑色耳机教学楼B栋-3楼", pending_ref=ref)
+    )
+
+    assert final["top_score"] == pytest.approx(0.60)
+    assert final["matches"][0]["score"] == pytest.approx(0.60)
+    assert final.get("rewritten_query") is None
+    assert final.get("retrieval_attempts") in (None, 0)
+    assert mcp.names().count("vector_recall") == 1
+    assert llm.rewrite_calls == []
+
+
+async def test_score_just_below_sixty_percent_triggers_one_rewrite():
+    ref = f"pending-{uuid.uuid4().hex}"
+    candidate_id = str(uuid.uuid4())
+    cache = PendingSecretCache()
+    cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
+    mcp = FakeMCP(
+        vector_results=[vector_row(candidate_id, "黑色耳机教学楼B栋-3楼")],
+        keyword_results=[],
+    )
+    llm = FakeLLM(
+        compare_payload={
+            "matches": [{"item_id": candidate_id, "score": 0.599, "reason": "低分"}]
+        }
+    )
+    deps = make_deps(mcp=mcp, llm=llm, cache=cache)
+
+    _thread, final, _graph = await _run(
+        deps, initial_state("黑色耳机教学楼B栋-3楼", pending_ref=ref)
+    )
+
+    assert final["top_score"] < 0.60
+    assert final.get("retrieval_attempts") == 1
+    assert len(llm.rewrite_calls) == 1
+    # The rewritten attempt still scores low, so it ends after exactly one retry.
+    assert mcp.names().count("vector_recall") == 2
 
 
 async def test_no_candidates_ends_with_empty_matches_and_zero_score_without_raising():
@@ -635,6 +773,48 @@ async def test_vision_cross_check_veto_halves_the_score_and_records_the_reason(
     assert final["matches"][0]["score"] == pytest.approx(0.4)
     assert "vision" in (final["matches"][0]["reason"] or "")
     assert final["top_score"] == pytest.approx(0.4)
+
+
+async def test_vision_cross_check_accepts_a_trusted_demo_image(tmp_path: Path):
+    ref = f"pending-{uuid.uuid4().hex}"
+    candidate_id = str(uuid.uuid4())
+    query_name = f"{uuid.uuid4().hex}.png"
+    (tmp_path / query_name).write_bytes(b"\\x89PNG query")
+    upload_dir = tmp_path.as_posix()
+    query_image = f"{upload_dir}/{query_name}"
+    demo_image = "data/demo_images/item_01.png"
+    assert (Path(__file__).resolve().parents[2] / demo_image).is_file()
+
+    cache = PendingSecretCache()
+    cache.put(ref, FAKE_CONTACT, FAKE_CLUE)
+    mcp = FakeMCP(
+        vector_results=[
+            vector_row(candidate_id, "黑色耳机教学楼B栋-3楼", image_path=demo_image)
+        ],
+        keyword_results=[],
+    )
+    vision = FakeVision({"same_item": False, "confidence": 0.2, "reason": "颜色不同"})
+    deps = make_deps(
+        mcp=mcp,
+        vision=vision,
+        cache=cache,
+        settings=Settings(upload_dir=upload_dir),
+    )
+
+    _thread, final, _graph = await _run(
+        deps,
+        initial_state(
+            "黑色耳机教学楼B栋-3楼",
+            pending_ref=ref,
+            image_path=query_image,
+            retrieval_attempts=1,
+        ),
+    )
+
+    assert len(vision.calls) == 1
+    assert Path(vision.calls[0][1]).name == "item_01.png"
+    assert final["matches"][0]["score"] == pytest.approx(0.4)
+    assert "candidate_image_rejected" not in final["warnings"]
 
 
 @pytest.mark.parametrize("malicious_suffix", ["absolute", "traversal", "other-name"])

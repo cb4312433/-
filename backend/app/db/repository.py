@@ -14,10 +14,12 @@ Security boundaries implemented here (design §5.2, §6.1, §6.2, §7.2):
 """
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from psycopg.rows import dict_row
@@ -38,8 +40,58 @@ from .database import Database
 logger = logging.getLogger(__name__)
 
 KEYWORD_COVERAGE_THRESHOLD = 0.60
-LLM_COVERAGE_FLOOR = 0.25
+LLM_COVERAGE_FLOOR = 0.30
 _VECTOR_DIMENSION = 1024
+_CAMPUS_DATA_PATH = Path(__file__).resolve().parents[3] / "data" / "campus.json"
+
+# Chinese function words removed before real-token coverage (design §5.3):
+# "蓝色保温杯里有一个贴纸" must not be diluted by 里/有/一个 down to 50%.
+_BUILTIN_STOPWORDS: tuple[str, ...] = (
+    "的", "了", "里", "有", "一个", "是", "在", "和", "与", "就", "都", "也",
+    "很", "我", "你", "他", "她", "它", "这", "那", "上", "下", "中", "内",
+    "外", "个", "只", "副", "张", "条", "把", "位", "吗", "呢", "啊", "吧",
+)
+
+
+def _load_stopword_tokens() -> frozenset[str]:
+    """Build the normalized stopword token set from data + built-in fallback."""
+    words: set[str] = set(_BUILTIN_STOPWORDS)
+    try:
+        data = json.loads(_CAMPUS_DATA_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        data = {}
+    extras = data.get("stopwords") if isinstance(data, dict) else None
+    if isinstance(extras, (list, tuple)):
+        words.update(str(word).strip() for word in extras if str(word).strip())
+    tokens: set[str] = set()
+    for word in words:
+        tokens.update(tokenize(word))
+        cleaned = word.strip().lower()
+        if cleaned:
+            tokens.add(cleaned)
+    return frozenset(tokens)
+
+
+_STOPWORD_TOKENS = _load_stopword_tokens()
+
+
+def _content_tokens(tokens: list[str]) -> list[str]:
+    """Drop Chinese function words before coverage/required-token checks."""
+    return [token for token in tokens if token and token.lower() not in _STOPWORD_TOKENS]
+
+
+def _is_code_token(token: str) -> bool:
+    """True for numeric / English-code tokens that must be echoed verbatim."""
+    return any(ch.isdigit() or ("a" <= ch.lower() <= "z") for ch in token)
+
+
+def _required_code_tokens(tokens: list[str]) -> list[str]:
+    """Distinct numeric/English-code tokens hidden in the clue."""
+    required: list[str] = []
+    for token in tokens:
+        if _is_code_token(token) and token not in required:
+            required.append(token)
+    return required
 
 _LLM_SYSTEM_PROMPT = (
     "You normalize one short verification answer for a lost-and-found claim. "
@@ -200,7 +252,20 @@ async def evaluate_claim_answer(
     secret_clue: str | None,
     llm: LLMClient | None = None,
 ) -> AnswerVerdict:
-    """Run exact -> keyword -> optional LLM expansion, all local where possible."""
+    """Run exact -> keyword -> optional LLM expansion, all local where possible.
+
+    Decision ladder (design §5.3):
+
+    1. ``exact``: normalized clue and answer are identical.
+    2. ``keyword``: every numeric/English-code token in the clue is present AND
+       real-token coverage ``>= 0.60`` (Chinese stopwords removed first).
+    3. ``llm`` gray zone: coverage is ``[0.30, 0.60)`` *or* the coverage is high
+       but a required code token is missing.  The LLM receives only the
+       claimant's answer (never the clue) and coverage/required tokens are
+       recomputed locally.
+    4. Anything below ``0.30`` (without a required-code mismatch) is rejected
+       without spending an LLM call.
+    """
     clue_text = (secret_clue or "").strip()
     answer_text = (claimant_answer or "").strip()
     if not clue_text:
@@ -213,13 +278,28 @@ async def evaluate_claim_answer(
 
     clue_tokens = tokenize(clue_text)
     answer_tokens = tokenize(answer_text)
-    coverage = token_coverage(answer_tokens, clue_tokens)
+    clue_content = _content_tokens(clue_tokens)
+    answer_content = _content_tokens(answer_tokens)
+    coverage = token_coverage(answer_content, clue_content)
 
-    if coverage >= KEYWORD_COVERAGE_THRESHOLD:
+    # Numeric / English-code tokens (尾号1234, WH-1000XM5, 3楼, 301) are hard
+    # requirements: a high coverage alone must never unlock the claim.
+    required = _required_code_tokens(clue_tokens)
+    answer_token_set = {token.lower() for token in answer_tokens}
+    missing_required = [
+        token for token in required if token.lower() not in answer_token_set
+    ]
+
+    if coverage >= KEYWORD_COVERAGE_THRESHOLD and not missing_required:
         return AnswerVerdict(True, "keyword", "keyword_match", coverage)
     if coverage < LLM_COVERAGE_FLOOR:
+        if missing_required:
+            return AnswerVerdict(False, None, "missing_required_code", coverage)
+        # Hard reject: no LLM budget is spent on clearly unrelated answers.
         return AnswerVerdict(False, None, "coverage_below_threshold", coverage)
     if llm is None:
+        if missing_required:
+            return AnswerVerdict(False, None, "missing_required_code", coverage)
         return AnswerVerdict(False, None, "llm_unavailable", coverage)
 
     # Hard privacy boundary: the LLM receives ONLY the claimant answer.  The
@@ -237,9 +317,19 @@ async def evaluate_claim_answer(
         return AnswerVerdict(False, None, "llm_empty", coverage)
 
     expanded_tokens = tokenize(expanded[:2000])
-    expanded_coverage = token_coverage(expanded_tokens, clue_tokens)
+    expanded_content = _content_tokens(expanded_tokens)
+    expanded_token_set = {token.lower() for token in expanded_tokens}
+    expanded_missing = [
+        token for token in required if token.lower() not in expanded_token_set
+    ]
+    if expanded_missing:
+        return AnswerVerdict(False, None, "missing_required_code", coverage)
+
+    expanded_coverage = token_coverage(expanded_content, clue_content)
     if expanded_coverage >= KEYWORD_COVERAGE_THRESHOLD:
-        return AnswerVerdict(True, "llm", "llm_match", expanded_coverage)
+        # Report the deterministic initial coverage (replayable local metric);
+        # the LLM-expanded number is only the gate, not the audit value.
+        return AnswerVerdict(True, "llm", "llm_match", coverage)
     return AnswerVerdict(False, None, "llm_mismatch", coverage)
 
 
@@ -278,13 +368,17 @@ _SUMMARY_ATTR_FIELDS = (
     "brand",
     "model",
     "color",
-    "distinctive_features",
     "location_norm",
+    "distinctive_features",
 )
+_VISUAL_CAPTION_FIELD = "visual_caption"
 
 
 def _build_search_summary(attrs: Mapping[str, Any], raw_text: str | None) -> str:
     parts = [_attr_text(attrs.get(field)) for field in _SUMMARY_ATTR_FIELDS]
+    # The objective image caption sits before raw_text so an image-only post is
+    # still embedded/tokenized with searchable content (design §5.3).
+    parts.append(_attr_text(attrs.get(_VISUAL_CAPTION_FIELD)))
     parts.append(_attr_text(raw_text))
     return " ".join(" ".join(parts).split())
 
@@ -372,9 +466,12 @@ class Repository:
         owner_demo_id: str = "demo",
         item_id: str | None = None,
         dataset_tag: str = "live",
+        visual_caption: str | None = None,
     ) -> dict:
         """Insert an item row; returns the public-facing persistence summary.
 
+        ``visual_caption`` is stored inside ``structured_attrs`` (preserving any
+        existing keys) and prepended to the search summary before ``raw_text``.
         When ``item_id`` is supplied this is idempotent: a replayed call (e.g.
         MCP transport retry after a committed-but-lost response) returns the
         already-committed row instead of raising a primary-key conflict.
@@ -383,6 +480,8 @@ class Repository:
             raise ValueError(f"unsupported post_type: {post_type!r}")
 
         attrs_dict = dict(attrs or {})
+        if isinstance(visual_caption, str) and visual_caption.strip():
+            attrs_dict[_VISUAL_CAPTION_FIELD] = visual_caption.strip()
         summary = _build_search_summary(attrs_dict, raw_text)
         search_tokens = tokens_str(summary)
 
@@ -481,8 +580,13 @@ class Repository:
         query_vector: list[float],
         exclude_id: str | None = None,
         top_k: int = 20,
+        dataset_tag: str | None = "live",
     ) -> list[dict]:
-        """Nearest open items of the opposite post type, ordered by cosine distance."""
+        """Nearest open items of the opposite post type, ordered by cosine distance.
+
+        ``dataset_tag`` isolates the live demo/business corpus from eval rows
+        (design §5.3/§9.1); ``None`` explicitly disables the filter.
+        """
         if target_post_type not in ("lost", "found"):
             raise ValueError(f"unsupported post_type: {target_post_type!r}")
         limit = int(top_k)
@@ -503,6 +607,9 @@ class Repository:
               AND embedding IS NOT NULL
         """
         params: list[Any] = [literal, target_post_type]
+        if dataset_tag is not None:
+            sql += "  AND dataset_tag = %s\n"
+            params.append(str(dataset_tag))
         if exclude is not None:
             sql += "  AND id <> %s\n"
             params.append(exclude)
@@ -530,8 +637,12 @@ class Repository:
         tokens_str: str,
         exclude_id: str | None = None,
         top_k: int = 20,
+        dataset_tag: str | None = "live",
     ) -> list[dict]:
-        """FTS recall using ``plainto_tsquery('simple', ...)`` on sanitized tokens."""
+        """FTS recall using ``plainto_tsquery('simple', ...)`` on sanitized tokens.
+
+        ``dataset_tag`` isolates live rows from eval rows; ``None`` disables it.
+        """
         if target_post_type not in ("lost", "found"):
             raise ValueError(f"unsupported post_type: {target_post_type!r}")
         limit = int(top_k)
@@ -556,6 +667,9 @@ class Repository:
               AND search_tsv @@ q
         """
         params: list[Any] = [safe_query, target_post_type]
+        if dataset_tag is not None:
+            sql += "  AND dataset_tag = %s\n"
+            params.append(str(dataset_tag))
         if exclude is not None:
             sql += "  AND id <> %s\n"
             params.append(exclude)
@@ -597,9 +711,14 @@ class Repository:
         *,
         post_type: str | None = None,
         status: str | None = None,
+        dataset_tag: str | None = "live",
         limit: int = 50,
     ) -> list[dict]:
-        """Public listing with optional post-type/status filters (secrets excluded)."""
+        """Public listing with optional post-type/status/dataset filters.
+
+        The default is ``dataset_tag='live'`` so eval rows never leak into the
+        demo UI; ``None`` explicitly lists every dataset.
+        """
         if post_type is not None and post_type not in ("lost", "found"):
             raise ValueError(f"unsupported post_type: {post_type!r}")
         if status is not None and status not in ("open", "pending_claim", "resolved"):
@@ -617,6 +736,9 @@ class Repository:
         if status is not None:
             clauses.append("status = %s::item_status")
             params.append(status)
+        if dataset_tag is not None:
+            clauses.append("dataset_tag = %s")
+            params.append(str(dataset_tag))
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         params.append(limit_value)
 
@@ -645,7 +767,11 @@ class Repository:
         match_score: float | None = None,
         match_reason: str | None = None,
     ) -> dict:
-        """Optimistically claim a ``found`` item and create the pending claim row."""
+        """Optimistically claim a ``found`` item and create the pending claim row.
+
+        Only ``dataset_tag='live'`` items are claimable (design §9.1): eval rows
+        are invisible to the claim path and surface as ``ClaimNotFound``.
+        """
         target = _canonical_uuid(target_item_id)
         if target is None:
             raise ClaimNotFound(f"target item not found: {target_item_id!r}")
@@ -666,7 +792,10 @@ class Repository:
                         """
                         UPDATE items
                         SET status = 'pending_claim'
-                        WHERE id = %s AND status = 'open' AND post_type = 'found'
+                        WHERE id = %s
+                          AND status = 'open'
+                          AND post_type = 'found'
+                          AND dataset_tag = 'live'
                         RETURNING id
                         """,
                         (target,),
@@ -674,7 +803,13 @@ class Repository:
                     updated = await cur.fetchall()
                 if not updated:
                     existing = await _fetch_one(
-                        conn, "SELECT 1 AS present FROM items WHERE id = %s", (target,)
+                        conn,
+                        """
+                        SELECT 1 AS present
+                        FROM items
+                        WHERE id = %s AND dataset_tag = 'live'
+                        """,
+                        (target,),
                     )
                     if existing is None:
                         raise ClaimNotFound(f"target item not found: {target!r}")

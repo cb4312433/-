@@ -7,7 +7,7 @@ Flow (design §5.1 / §7.1)::
                                 │                                  └→ extract_attributes
                                 └→ persist_item → [Send vector_search, Send keyword_search]
                                                     → rrf_fuse → rerank → llm_compare
-                                                    → (top_score < 0.55 & attempts < 1) rewrite_query
+                                                    → (top_score < 0.60 & attempts < 1) rewrite_query
                                                     → fan-out again → END
 
 Privacy: the plaintext contact/clue arrive only through
@@ -30,7 +30,8 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Send, interrupt
 
 from ..schemas import ItemAttributes
-from ..services.image_paths import validate_uploaded_image_path
+from ..services.image_paths import validate_image_path
+from ..services.tokenizer import load_aliases, normalize_text
 from ..services.tokenizer import rrf_fuse as reciprocal_rank_fusion
 from ..services.tokenizer import tokenize, tokens_str
 from ..services.unlock_cache import PendingPostExpired
@@ -39,10 +40,12 @@ from .state import GraphDeps, PostState
 _FANOUT_TOP_K = 20
 _RRF_TOP_N = 15
 _RERANK_TOP_N = 5
-_LOW_SCORE_THRESHOLD = 0.55
+_LOW_SCORE_THRESHOLD = 0.60
 _MAX_RETRIEVAL_ATTEMPTS = 1
 _DATASET_TAG = "live"
 _MAX_REWRITTEN_QUERY_CHARS = 300
+
+_ALIAS_MAP = load_aliases()
 
 _OPPOSITE_POST_TYPE = {"lost": "found", "found": "lost"}
 _ATTR_QUERY_FIELDS = (
@@ -111,6 +114,45 @@ def _active_query(attrs: Mapping[str, Any] | None, raw_text: str | None) -> str:
     if raw and attrs_text:
         return f"{raw} {attrs_text}"
     return raw or attrs_text
+
+
+def _alias_expansions(text: str) -> list[str]:
+    """Canonical campus synonyms whose colloquial surface appears in ``text``."""
+    normalized = normalize_text(text)
+    expansions: list[str] = []
+    for surface, canonical in _ALIAS_MAP.items():
+        if len(surface) < 2 or surface == canonical:
+            continue
+        if surface in normalized and canonical not in expansions:
+            expansions.append(canonical)
+    return expansions
+
+
+def _fallback_rewrite_query(
+    attrs: Mapping[str, Any] | None, raw_text: str | None
+) -> str:
+    """Deterministic rewrite used when the LLM rewrite is unavailable.
+
+    It expands the original public query with the extracted public attributes and
+    the campus canonical synonyms (design §5.3): the second retrieval round must
+    never reuse the exact first-round query string.
+    """
+    raw = (raw_text or "").strip()
+    parts: list[str] = [raw] if raw else []
+    attrs_text = _attrs_query(attrs)
+    if attrs_text:
+        parts.append(attrs_text)
+    parts.extend(_alias_expansions(raw))
+
+    seen: set[str] = set()
+    deduped: list[str] = []
+    for part in parts:
+        key = normalize_text(part)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        deduped.append(part)
+    return " ".join(" ".join(deduped).split())[:_MAX_REWRITTEN_QUERY_CHARS].strip()
 
 
 def _candidate_text(candidate: Mapping[str, Any]) -> str:
@@ -321,6 +363,9 @@ def build_post_graph(
             needs_clarification = bool(missing) and clarifications == 0
             updates: dict[str, Any] = {
                 "extracted_attrs": attrs,
+                # The caption is a separate public/checkpoint-safe field, not one
+                # of the seven ItemAttributes.
+                "visual_caption": result.visual_caption,
                 "missing_fields": missing,
                 # Mirror the pending question into state so GET /threads can
                 # answer without digging through the interrupts list.  The
@@ -405,6 +450,7 @@ def build_post_graph(
 
         attrs = dict(state.get("extracted_attrs") or {})
         raw_text = state.get("raw_text") or ""
+        visual_caption = state.get("visual_caption")
         active_query = _active_query(attrs, raw_text)
         item_id = str(uuid.uuid5(uuid.NAMESPACE_URL, str(pending_ref)))
         metadata = {
@@ -428,6 +474,7 @@ def build_post_graph(
                     "owner_demo_id": state.get("owner_demo_id") or "demo",
                     "item_id": item_id,
                     "dataset_tag": _DATASET_TAG,
+                    "visual_caption": visual_caption,
                 },
             )
             if not isinstance(result, dict) or not result.get("item_id"):
@@ -467,6 +514,7 @@ def build_post_graph(
                         "query_vector": list(payload.get("query_vector") or []),
                         "exclude_id": payload.get("exclude_id"),
                         "top_k": top_k,
+                        "dataset_tag": payload.get("dataset_tag") or _DATASET_TAG,
                     },
                 )
             except Exception as exc:  # noqa: BLE001 - recall is fail-soft
@@ -501,6 +549,7 @@ def build_post_graph(
                         "tokens_str": payload.get("tokens") or "",
                         "exclude_id": payload.get("exclude_id"),
                         "top_k": top_k,
+                        "dataset_tag": payload.get("dataset_tag") or _DATASET_TAG,
                     },
                 )
             except Exception as exc:  # noqa: BLE001 - recall is fail-soft
@@ -665,7 +714,7 @@ def build_post_graph(
                 # Defense in depth: both paths are re-validated here even if they
                 # entered through the API or MCP boundary.  A candidate row may
                 # predate the MCP allowlist, and the vision adapter reads bytes.
-                query_image_path = validate_uploaded_image_path(
+                query_image_path = validate_image_path(
                     query_image, deps.settings.upload_dir
                 )
                 if query_image_path is None:
@@ -681,7 +730,7 @@ def build_post_graph(
                         candidate_image = candidate.get("image_path")
                         if not candidate_image:
                             continue
-                        candidate_image_path = validate_uploaded_image_path(
+                        candidate_image_path = validate_image_path(
                             candidate_image, deps.settings.upload_dir
                         )
                         if candidate_image_path is None:
@@ -726,7 +775,13 @@ def build_post_graph(
     async def rewrite_query(state: PostState) -> dict[str, Any]:
         attrs = dict(state.get("extracted_attrs") or {})
         previous_query = state.get("active_query") or ""
-        fallback = _attrs_query(attrs) or previous_query
+        # Deterministic fallback: original public query + extracted attrs + the
+        # campus canonical synonyms of the colloquial surfaces it contains.
+        fallback = (
+            _fallback_rewrite_query(attrs, state.get("raw_text"))
+            or _attrs_query(attrs)
+            or previous_query
+        )
         rewritten = ""
         warnings: list[str] = []
         async with _span(
@@ -739,6 +794,7 @@ def build_post_graph(
                         user=_rewrite_user_prompt(state, attrs, previous_query),
                     )
                 except Exception as exc:  # noqa: BLE001 - rewrite is fail-soft
+                    warnings.append("rewrite_llm_failed")
                     warnings.append(f"rewrite_llm_failed:{type(exc).__name__}")
                 else:
                     rewritten = " ".join(str(text or "").split())[
@@ -761,6 +817,9 @@ def build_post_graph(
             )
         updates: dict[str, Any] = {
             "rewritten_query": rewritten,
+            # The override is the single source for the recomputed embedding and
+            # the second-round keyword tokens (both Send payloads read it).
+            "search_query_override": rewritten,
             "active_query": rewritten,
             "query_vector": query_vector,
             "tokens": tokens,
@@ -795,6 +854,7 @@ def build_post_graph(
             "tokens": state.get("tokens") or "",
             "exclude_id": state.get("current_item_id"),
             "top_k": _FANOUT_TOP_K,
+            "dataset_tag": _DATASET_TAG,
         }
         return [
             Send("vector_search", dict(payload)),

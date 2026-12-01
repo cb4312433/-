@@ -73,7 +73,9 @@ async def test_seed_demo_is_idempotent_and_inserts_60_rows(
     tags = await _fetch_all(
         database, "SELECT DISTINCT dataset_tag FROM items"
     )
-    assert [row["dataset_tag"] for row in tags] == ["demo"]
+    # Demo rows are live data (design §5.3/§9.1): only eval runs are isolated
+    # behind dataset_tag='eval', never the demo corpus.
+    assert [row["dataset_tag"] for row in tags] == ["live"]
 
 
 async def test_seed_demo_stores_contact_info_only_as_ciphertext(
