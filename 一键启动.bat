@@ -17,7 +17,7 @@ if exist "E:\all work\python\python.exe" (
   python -m venv .venv
 )
 if errorlevel 1 goto failed
-".venv\Scripts\python.exe" -m pip install -r requirements.txt
+".venv\Scripts\python.exe" -m pip install -r requirements-dev.txt
 if errorlevel 1 goto failed
 
 :start_stack
