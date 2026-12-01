@@ -328,7 +328,21 @@ def test_cli_limit_2_without_no_match_exits_zero(tmp_path):
         text=True,
         encoding="utf-8",
         errors="replace",
-        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        env={
+            **os.environ,
+            "PYTHONIOENCODING": "utf-8",
+            "EMBEDDING_PROVIDER": "hashing",
+            "TEXT_LLM_BASE_URL": "",
+            "TEXT_LLM_API_KEY": "",
+            "TEXT_LLM_MODEL": "",
+            "VISION_LLM_BASE_URL": "",
+            "VISION_LLM_API_KEY": "",
+            "VISION_LLM_MODEL": "",
+            "EMBEDDING_BASE_URL": "",
+            "EMBEDDING_API_KEY": "",
+            "EMBEDDING_MODEL": "",
+            "EVAL_DATABASE_URL": "",
+        },
         timeout=180,
     )
 

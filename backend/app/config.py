@@ -40,11 +40,13 @@ class Settings(BaseSettings):
     vision_llm_api_key: str = ""
     vision_llm_model: str = ""
 
-    # -- embedding (OpenAI-compatible, pgvector dimension locked to 1024) -----
+    # -- embedding (OpenAI-compatible or local fastembed, locked to 1024) ---
+    embedding_provider: str = "auto"
     embedding_base_url: str = ""
     embedding_api_key: str = ""
     embedding_model: str = ""
     embedding_dim: int = Field(default=1024, gt=0)
+    embedding_cache_dir: str = ".models/fastembed"
 
     # -- rerank (independent vendor endpoint) ---------------------------------
     rerank_provider: str = "local"

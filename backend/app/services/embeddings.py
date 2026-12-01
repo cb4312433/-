@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import os
+from pathlib import Path
 from typing import Protocol
 
 import httpx
@@ -24,6 +26,8 @@ from ..config import Settings
 from .tokenizer import normalize_text, tokenize
 
 _DEFAULT_DIMENSION = 1024
+_DEFAULT_FASTEMBED_MODEL = "Qwen/Qwen3-Embedding-0.6B-Q"
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
 _RETRIES = 2
 # Token features carry a little more weight than raw character n-grams so that
 # alias-canonicalized tokens ("果子耳机" -> "airpods") dominate the similarity.
@@ -201,8 +205,85 @@ class OpenAIEmbedding:
         return vectors[0]
 
 
+class FastEmbedEmbedding:
+    """Local ONNX semantic embedder backed by ``fastembed`` (0 API cost)."""
+
+    def __init__(
+        self,
+        *,
+        model_name: str = _DEFAULT_FASTEMBED_MODEL,
+        dimension: int = _DEFAULT_DIMENSION,
+        cache_dir: str | Path = ".models/fastembed",
+    ) -> None:
+        if dimension <= 0:
+            raise ValueError("dimension must be positive")
+        self.dimension = dimension
+        self.model_name = (model_name or _DEFAULT_FASTEMBED_MODEL).strip()
+        raw_cache = Path(cache_dir or ".models/fastembed")
+        self.cache_dir = raw_cache if raw_cache.is_absolute() else (_PROJECT_ROOT / raw_cache)
+        self._model = None
+        self._load_lock = asyncio.Lock()
+
+    def _load_model_sync(self):
+        os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+        try:
+            from fastembed import TextEmbedding
+        except ImportError as exc:
+            raise EmbeddingError(
+                "fastembed is not installed; install fastembed or switch EMBEDDING_PROVIDER"
+            ) from exc
+
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        return TextEmbedding(
+            model_name=self.model_name,
+            cache_dir=str(self.cache_dir),
+        )
+
+    async def _ensure_model(self):
+        if self._model is not None:
+            return self._model
+        async with self._load_lock:
+            if self._model is None:
+                self._model = await asyncio.to_thread(self._load_model_sync)
+        return self._model
+
+    def _embed_sync(self, model, texts: list[str]) -> list[list[float]]:
+        vectors: list[list[float]] = []
+        for raw_vec in model.embed(list(texts)):
+            vec = [float(x) for x in raw_vec]
+            if len(vec) != self.dimension:
+                raise EmbeddingError(
+                    f"embedding dimension mismatch: expected {self.dimension}, got {len(vec)}"
+                )
+            vectors.append(vec)
+        if len(vectors) != len(texts):
+            raise EmbeddingError(
+                f"embedding count mismatch: expected {len(texts)}, got {len(vectors)}"
+            )
+        return vectors
+
+    async def embed(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        model = await self._ensure_model()
+        return await asyncio.to_thread(self._embed_sync, model, list(texts))
+
+    async def embed_one(self, text: str) -> list[float]:
+        vectors = await self.embed([text])
+        return vectors[0]
+
+
 def build_embedder(settings: Settings) -> EmbeddingProvider:
-    """Return an API embedder when configured, otherwise the hashing fallback."""
+    """Select OpenAI-compatible, local fastembed, or deterministic hashing embedder."""
+    provider = settings.embedding_provider.strip().lower()
+    if provider == "hashing":
+        return HashingEmbedding(dimension=settings.embedding_dim)
+    if provider in {"fastembed", "local_model"}:
+        return FastEmbedEmbedding(
+            model_name=settings.embedding_model or _DEFAULT_FASTEMBED_MODEL,
+            dimension=settings.embedding_dim,
+            cache_dir=settings.embedding_cache_dir,
+        )
     if settings.embedding_enabled:
         return OpenAIEmbedding(settings)
     return HashingEmbedding(dimension=settings.embedding_dim)

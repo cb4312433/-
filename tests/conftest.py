@@ -11,10 +11,20 @@ import pgserver
 import psycopg
 import pytest
 
+from backend.app.config import Settings, get_settings
 from backend.app.db.database import Database
 from backend.app.loop import install_selector_event_loop_policy
 
 install_selector_event_loop_policy()
+
+
+@pytest.fixture(autouse=True)
+def _isolate_settings_from_dotenv(monkeypatch):
+    """Never let a developer's local .env (real API keys) leak into tests."""
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 # One fresh database name per test session; the pgserver cluster itself lives in
 # a session-scoped tmp dir (cleanup_mode=None, so we stop it explicitly below).

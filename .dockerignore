@@ -3,6 +3,7 @@
 .venv
 .tmp
 .localpg
+.models
 .pytest_cache
 .superpowers
 __pycache__

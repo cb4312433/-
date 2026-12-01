@@ -14,6 +14,7 @@ import pytest
 from backend.app.config import Settings
 from backend.app.services.embeddings import (
     EmbeddingError,
+    FastEmbedEmbedding,
     HashingEmbedding,
     OpenAIEmbedding,
     build_embedder,
@@ -179,12 +180,50 @@ async def test_openai_embedding_raises_after_retries_exhausted():
 
 
 def test_build_embedder_selects_hashing_without_keys_and_openai_with_keys():
-    assert isinstance(build_embedder(Settings()), HashingEmbedding)
+    assert isinstance(build_embedder(Settings(_env_file=None)), HashingEmbedding)
 
     configured = Settings(
+        _env_file=None,
         embedding_base_url="https://fake.example/v1",
         embedding_api_key="sk-test",
         embedding_model="text-embedding-v3",
     )
     assert isinstance(build_embedder(configured), OpenAIEmbedding)
     assert build_embedder(configured).dimension == 1024
+
+    fast = Settings(
+        _env_file=None,
+        embedding_provider="fastembed",
+        embedding_model="Qwen/Qwen3-Embedding-0.6B-Q",
+        embedding_cache_dir=".models/fastembed",
+    )
+    embedder = build_embedder(fast)
+    assert isinstance(embedder, FastEmbedEmbedding)
+    assert embedder.dimension == 1024
+    assert embedder.model_name == "Qwen/Qwen3-Embedding-0.6B-Q"
+
+
+async def test_fastembed_embedding_validates_dimension_and_caches_model(tmp_path):
+    class FakeModel:
+        def __init__(self, dim: int) -> None:
+            self.dim = dim
+            self.calls: list[list[str]] = []
+
+        def embed(self, texts):
+            batch = list(texts)
+            self.calls.append(batch)
+            for _ in batch:
+                yield [0.05] * self.dim
+
+    fake = FakeModel(1024)
+    embedder = FastEmbedEmbedding(cache_dir=tmp_path)
+    embedder._model = fake
+
+    vec = await embedder.embed_one("苹果无线耳机")
+    assert len(vec) == 1024
+    assert fake.calls == [["苹果无线耳机"]]
+
+    bad = FastEmbedEmbedding(cache_dir=tmp_path)
+    bad._model = FakeModel(512)
+    with pytest.raises(EmbeddingError):
+        await bad.embed(["test"])
