@@ -26,7 +26,7 @@ from langgraph.types import interrupt
 from ..services.extractor import extract as rule_extract
 from ..services.image_paths import validate_image_path
 from ..services.llm_client import extract_json_object
-from ..services.tokenizer import tokenize, tokens_str
+from ..services.tokenizer import normalize_text, tokenize, tokens_str
 from ..services.unlock_cache import PendingPostExpired
 from .post_graph import (
     _clamp_score,
@@ -39,7 +39,8 @@ from .post_graph import (
 from .state import GraphDeps, _last_update
 
 _SKILL_PATH = Path(__file__).resolve().parents[1] / "skills" / "matching_skill.md"
-_DEFAULT_MAX_STEPS = 6
+_CATEGORY_RULES_PATH = Path(__file__).resolve().parents[3] / "data" / "category_rules.json"
+_DEFAULT_MAX_STEPS = 8
 _DATASET_TAG = "live"
 
 _FALLBACK_SKILL = (
@@ -61,7 +62,75 @@ def load_matching_skill() -> str:
     return _FALLBACK_SKILL
 
 
+def load_category_rules() -> dict[str, Any]:
+    """Load the category-specific matching & verification knowledge base."""
+    try:
+        data = json.loads(_CATEGORY_RULES_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        pass
+    return {"trust_tiers": [], "categories": {}}
+
+
+def resolve_category_rule(category: str | None) -> dict[str, Any]:
+    """Return the matched category rule (by exact name or example alias), or fallback."""
+    kb = load_category_rules()
+    categories = kb.get("categories") if isinstance(kb.get("categories"), dict) else {}
+    raw = str(category or "").strip()
+    if raw in categories:
+        return {"category": raw, **dict(categories[raw])}
+    lowered = raw.lower()
+    if lowered:
+        for name, rule in categories.items():
+            if not isinstance(rule, dict):
+                continue
+            examples = [str(ex).lower() for ex in rule.get("examples") or []]
+            if lowered in name.lower() or any(ex in lowered or lowered in ex for ex in examples):
+                return {"category": name, **dict(rule)}
+    fallback = categories.get("其他") if isinstance(categories.get("其他"), dict) else {}
+    return {"category": "其他", **dict(fallback)}
+
+
 AGENT_TOOLS: list[dict[str, Any]] = [
+    {
+        "type": "function",
+        "function": {
+            "name": "lookup_category_rule",
+            "description": "查询品类匹配规则知识库，获取该品类的信任度阶梯、关键追问字段与核验建议。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string",
+                        "description": "物品品类或常见名称，如 '电子数码'、'证件卡片'、'耳机'、'双肩包'。",
+                    }
+                },
+                "required": ["category"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "code_search",
+            "description": "按唯一编码/设备序列号/型号/卡号尾号做高信任度精确检索（优先级最高）。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "唯一标识编码、型号或尾号，如 'WH-1000XM5'、'SN8842'、'M185'、'6612'。",
+                    },
+                    "top_k": {
+                        "type": "integer",
+                        "description": "返回条数上限，建议 5~10。",
+                    },
+                },
+                "required": ["code"],
+            },
+        },
+    },
     {
         "type": "function",
         "function": {
@@ -495,6 +564,55 @@ def build_agent_post_graph(
         exclude_id = state.get("current_item_id")
         patch: dict[str, Any] = {}
 
+        if name == "lookup_category_rule":
+            category = str(args.get("category") or "").strip()
+            return resolve_category_rule(category), patch
+
+        if name == "code_search":
+            code = str(args.get("code") or "").strip()
+            top_k = max(1, min(20, int(args.get("top_k") or 8)))
+            tokens = tokens_str(code)
+            code_norm = normalize_text(code)
+            if not tokens or not code_norm:
+                return {"results": []}, patch
+            try:
+                raw_payload = await deps.mcp.call_tool(
+                    "keyword_recall",
+                    {
+                        "target_post_type": target,
+                        "tokens_str": tokens,
+                        "exclude_id": exclude_id,
+                        "top_k": top_k,
+                        "dataset_tag": _DATASET_TAG,
+                    },
+                )
+            except Exception as exc:  # noqa: BLE001
+                warnings.append(f"code_search_failed:{type(exc).__name__}")
+                return {"error": f"code_search_failed:{type(exc).__name__}"}, patch
+            rows = _rows_from_payload(raw_payload) or []
+            enriched_rows: list[dict[str, Any]] = []
+            for row in rows:
+                row_id = str(row["id"])
+                observed[row_id] = row
+                haystack = normalize_text(
+                    f"{row.get('summary') or ''} {json.dumps(row.get('attrs') or {}, ensure_ascii=False)}"
+                )
+                exact_hit = code_norm in haystack
+                enriched_rows.append(
+                    {
+                        "item_id": row_id,
+                        "exact_code_matched": exact_hit,
+                        "rank": row.get("rank"),
+                        "summary": row.get("summary"),
+                        "attrs": row.get("attrs"),
+                        "has_image": bool(row.get("image_path")),
+                    }
+                )
+            enriched_rows.sort(
+                key=lambda item: (not item["exact_code_matched"], -(float(item.get("rank") or 0.0)))
+            )
+            return {"code_norm": code_norm, "results": enriched_rows}, patch
+
         if name == "inspect_image":
             image_path = state.get("image_path")
             if not image_path:
@@ -817,5 +935,7 @@ __all__ = [
     "AGENT_TOOLS",
     "AgentPostState",
     "build_agent_post_graph",
+    "load_category_rules",
     "load_matching_skill",
+    "resolve_category_rule",
 ]

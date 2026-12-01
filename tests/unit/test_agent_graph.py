@@ -14,7 +14,9 @@ from backend.app.config import Settings
 from backend.app.graphs.agent_graph import (
     AGENT_TOOLS,
     build_agent_post_graph,
+    load_category_rules,
     load_matching_skill,
+    resolve_category_rule,
 )
 from backend.app.graphs.state import GraphDeps
 from backend.app.services.embeddings import HashingEmbedding
@@ -120,9 +122,114 @@ def _make_deps(
 def test_matching_skill_file_is_loaded():
     skill = load_matching_skill()
     assert "inspect_image" in skill
-    assert "keyword_search" in skill
+    assert "lookup_category_rule" in skill
+    assert "code_search" in skill
     assert "vector_search" in skill
-    assert len(AGENT_TOOLS) == 6
+    assert len(AGENT_TOOLS) == 8
+
+
+def test_category_rules_kb_covers_all_campus_categories():
+    campus = json.loads(
+        (Path(__file__).resolve().parents[2] / "data" / "campus.json").read_text(encoding="utf-8")
+    )
+    kb = load_category_rules()
+    for cat in campus["categories"]:
+        assert cat in kb["categories"]
+        rule = resolve_category_rule(cat)
+        assert rule["category"] == cat
+        assert rule["trust_ladder"]
+        assert rule["clarification_priority"]
+        assert rule["form_guidance"]
+
+    assert resolve_category_rule("耳机")["category"] == "电子数码"
+    assert resolve_category_rule("未知冷门物品")["category"] == "其他"
+
+
+async def test_autonomous_agent_uses_category_rule_and_code_search(tmp_path: Path):
+    exact_id = str(uuid.uuid4())
+    partial_id = str(uuid.uuid4())
+    mcp = FakeMCP(
+        keyword_results=[
+            {
+                "id": partial_id,
+                "rank": 0.9,
+                "summary": "黑色 索尼 耳机 WH-1000XM4",
+                "attrs": {"category": "电子数码", "brand": "索尼", "model": "WH-1000XM4"},
+                "image_path": None,
+            },
+            {
+                "id": exact_id,
+                "rank": 0.7,
+                "summary": "黑色 索尼 耳机 WH-1000XM5 序列号 SN8842",
+                "attrs": {"category": "电子数码", "brand": "索尼", "model": "WH-1000XM5"},
+                "image_path": None,
+            },
+        ]
+    )
+    llm = ScriptedToolLLM(
+        turns=[
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": "r1",
+                        "type": "function",
+                        "function": {
+                            "name": "lookup_category_rule",
+                            "arguments": '{"category": "电子数码"}',
+                        },
+                    },
+                    {
+                        "id": "c1",
+                        "type": "function",
+                        "function": {
+                            "name": "code_search",
+                            "arguments": '{"code": "WH-1000XM5"}',
+                        },
+                    },
+                ],
+            },
+            {
+                "role": "assistant",
+                "content": json.dumps(
+                    {
+                        "matches": [
+                            {
+                                "item_id": exact_id,
+                                "score": 0.96,
+                                "reason": "唯一型号编码 WH-1000XM5 精确匹配",
+                            }
+                        ]
+                    },
+                    ensure_ascii=False,
+                ),
+                "tool_calls": [],
+            },
+        ]
+    )
+    cache = PendingSecretCache()
+    ref = "agent:student_a:code_test"
+    cache.put(ref, FAKE_CONTACT, None)
+    deps = _make_deps(tmp_path, llm=llm, mcp=mcp, cache=cache)
+    graph = build_agent_post_graph(deps, checkpointer=MemorySaver())
+
+    final = await graph.ainvoke(
+        {
+            "raw_text": "图书馆丢了黑色索尼 WH-1000XM5 耳机",
+            "post_type": "lost",
+            "owner_demo_id": "student_a",
+            "pending_ref": ref,
+        },
+        {"configurable": {"thread_id": ref}},
+    )
+    assert [m["item_id"] for m in final["matches"]] == [exact_id]
+    assert final["top_score"] == pytest.approx(0.96)
+    tool_msgs = [m for m in final["agent_messages"] if m.get("role") == "tool"]
+    assert "trust_ladder" in tool_msgs[0]["content"]
+    code_payload = json.loads(tool_msgs[1]["content"])
+    assert code_payload["results"][0]["item_id"] == exact_id
+    assert code_payload["results"][0]["exact_code_matched"] is True
 
 
 async def test_autonomous_agent_selects_image_keyword_detail_and_filters_ghosts(

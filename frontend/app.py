@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 from collections.abc import Iterable
@@ -24,6 +25,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
+from backend.app.services.image_paths import validate_image_path  # noqa: E402
 from frontend.api_client import (  # noqa: E402 - sys.path setup must run first
     BackendClient,
     BackendError,
@@ -301,6 +303,30 @@ def _as_float(value: Any) -> float | None:
         return None
 
 
+def _load_category_rules() -> dict[str, dict[str, Any]]:
+    """Read local category guidance rules without making any network request."""
+    rules_path = _PROJECT_ROOT / "data" / "category_rules.json"
+    try:
+        payload = json.loads(rules_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        return {}
+    categories = payload.get("categories") if isinstance(payload, dict) else None
+    return categories if isinstance(categories, dict) else {}
+
+
+def _safe_local_image(image_path: Any) -> Path | None:
+    """Resolve only trusted upload/demo images for safe Streamlit rendering."""
+    if not isinstance(image_path, str) or not image_path.strip():
+        return None
+    upload_dir = _env_text("UPLOAD_DIR", "uploads")
+    raw_dir = Path(upload_dir)
+    resolved_upload = raw_dir if raw_dir.is_absolute() else (_PROJECT_ROOT / raw_dir)
+    resolved = validate_image_path(image_path, resolved_upload)
+    if resolved is not None:
+        return resolved
+    return validate_image_path(image_path, upload_dir)
+
+
 def _content_type_for(uploaded: Any) -> str:
     declared = getattr(uploaded, "type", None)
     if isinstance(declared, str) and declared.strip():
@@ -367,6 +393,22 @@ def _render_post_tab(backend_url: str) -> None:
         horizontal=True,
         key="execution_mode_input",
     )
+    category_rules = _load_category_rules()
+    category_options = ["自动识别（提交后由 Agent 归类）"] + list(category_rules.keys())
+    selected_cat = st.selectbox(
+        "物品分类填写引导（可选，帮助提高匹配信任度）",
+        options=category_options,
+        index=0,
+        key="category_guidance_select",
+    )
+    if selected_cat in category_rules:
+        rule = category_rules[selected_cat]
+        guidance = str(rule.get("form_guidance") or "").strip()
+        ladder = " ｜ ".join(str(x) for x in (rule.get("trust_ladder") or []))
+        if guidance:
+            st.info(f"**{selected_cat}填写建议**：{guidance}" + (f"\n\n**匹配信任度阶梯**：{ladder}" if ladder else ""))
+    elif post_type == "found":
+        st.caption("招领提示：如有设备序列号、卡号尾号或隐藏记号，建议填入下方「核验暗语」防冒领。")
     with st.form("post_form"):
         raw_text = st.text_area(
             "物品描述（raw_text）",
@@ -551,6 +593,8 @@ def _enrich_matches(
                 match["structured_attrs"] = detail["structured_attrs"]
             if isinstance(detail, dict) and detail.get("raw_text"):
                 match.setdefault("raw_text", detail["raw_text"])
+            if isinstance(detail, dict) and detail.get("image_path"):
+                match.setdefault("image_path", detail["image_path"])
         enriched.append(match)
     return enriched
 
@@ -591,6 +635,9 @@ def _render_match_cards(matches: list[dict], nodes: list[str]) -> None:
                         if isinstance(attrs, dict) and attrs
                         else "公开属性：未获取到公开详情"
                     )
+                    thumb = _safe_local_image(match.get("image_path"))
+                    if thumb is not None:
+                        st.image(str(thumb), width=180)
     agent_steps = st.session_state.get("post_agent_steps")
     if isinstance(agent_steps, list) and agent_steps:
         with st.expander("Agent 自主决策与工具调用轨迹（Skill + ReAct）", expanded=True):
@@ -682,24 +729,33 @@ def _render_lobby_card(
     item: dict[str, Any], backend_url: str, demo_user_id: str, demo_mode: bool
 ) -> None:
     with st.container(border=True):
-        st.markdown(f"**{item.get('raw_text') or '（无描述）'}**")
-        attrs = item.get("structured_attrs")
-        if isinstance(attrs, dict) and attrs:
-            st.caption("公开属性：" + _format_attrs(attrs))
-        question = item.get("verification_question")
-        if question:
-            st.caption(f"公开核验题：{question}")
-        elif demo_mode:
-            st.caption("公开核验题：未设暗语（DEMO_MODE 下可手动通过）")
+        thumb = _safe_local_image(item.get("image_path"))
+        if thumb is not None:
+            img_col, text_col = st.columns([1, 4])
+            with img_col:
+                st.image(str(thumb), width=160)
+            target_container = text_col
         else:
-            st.caption("公开核验题：未设暗语（非 DEMO_MODE 下不可认领）")
-        has_clue = bool(item.get("has_secret_clue"))
-        st.caption(
-            f"状态：{item.get('status') or 'open'} · "
-            f"{'设有暗语' if has_clue else '未设暗语'}"
-        )
-        if st.button("我要认领", key=f"claim_button_{item.get('id', 'unknown')}"):
-            _start_claim(item, backend_url, demo_user_id)
+            target_container = st.container()
+        with target_container:
+            st.markdown(f"**{item.get('raw_text') or '（无描述）'}**")
+            attrs = item.get("structured_attrs")
+            if isinstance(attrs, dict) and attrs:
+                st.caption("公开属性：" + _format_attrs(attrs))
+            question = item.get("verification_question")
+            if question:
+                st.caption(f"公开核验题：{question}")
+            elif demo_mode:
+                st.caption("公开核验题：未设暗语（DEMO_MODE 下可手动通过）")
+            else:
+                st.caption("公开核验题：未设暗语（非 DEMO_MODE 下不可认领）")
+            has_clue = bool(item.get("has_secret_clue"))
+            st.caption(
+                f"状态：{item.get('status') or 'open'} · "
+                f"{'设有暗语' if has_clue else '未设暗语'}"
+            )
+            if st.button("我要认领", key=f"claim_button_{item.get('id', 'unknown')}"):
+                _start_claim(item, backend_url, demo_user_id)
 
 
 def _start_claim(

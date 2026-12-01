@@ -326,3 +326,22 @@ def test_query_param_synced_on_interrupt_and_cleared_on_new_post(monkeypatch):
     assert "thread_id" not in app.query_params
     assert any("请填写物品描述" in error.value for error in app.error)
     assert network == []
+
+
+def test_category_guidance_displays_rules_without_network(monkeypatch):
+    network: list[httpx.Request] = []
+
+    def deny_send(self, request, *args, **kwargs):  # noqa: ANN001
+        network.append(request)
+        raise AssertionError(f"unexpected network call: {request.url}")
+
+    monkeypatch.setattr(httpx.Client, "send", deny_send)
+    app = _run_app(monkeypatch)
+    selector = next(
+        sb for sb in app.selectbox if "物品分类填写引导" in sb.label
+    )
+    selector.select("电子数码").run()
+
+    assert app.exception == []
+    assert any("电子数码填写建议" in info.value for info in app.info)
+    assert network == []
