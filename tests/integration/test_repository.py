@@ -549,6 +549,35 @@ async def test_keyword_recall_mixed_language_sanitizes_and_filters(
     assert ranks == sorted(ranks, reverse=True)
 
 
+async def test_keyword_recall_long_sentence_uses_or_fallback(
+    repository: Repository,
+):
+    mouse = await _persist(
+        repository,
+        raw_text="第一食堂拾获黑色罗技鼠标，滚轮旁贴着小星星",
+        attrs={"category": "数码配件", "brand": "罗技", "color": "黑色", "location_norm": "第一食堂"},
+        contact_info="c-mouse",
+    )
+    umbrella = await _persist(
+        repository,
+        raw_text="教学楼C栋拾获红色雨伞",
+        attrs={"category": "生活用品", "color": "红色", "location_norm": "教学楼C栋"},
+        contact_info="c-umbrella",
+    )
+
+    long_query_tokens = tokens_str(
+        "昨天下午我在一食堂不小心弄丢了一只黑色罗技无线鼠标，滚轮旁有贴纸"
+    )
+    rows = await repository.keyword_recall(
+        target_post_type="found",
+        tokens_str=long_query_tokens,
+        top_k=10,
+    )
+    ids = [row["id"] for row in rows]
+    assert ids[0] == mouse["item_id"]
+    assert umbrella["item_id"] not in ids
+
+
 async def test_recall_and_public_list_isolate_live_from_eval(
     repository: Repository, embedder: HashingEmbedding
 ):

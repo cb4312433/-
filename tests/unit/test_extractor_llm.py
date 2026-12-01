@@ -60,6 +60,16 @@ def test_m0_rule_extract_function_is_unchanged():
     assert payload["attributes"]["location_norm"] == "教学楼B栋-3楼"
 
 
+def test_rule_extract_resolves_campus_location_aliases_and_cn_floors():
+    payload = rule_extract("昨天下午在图书馆三楼丢了一副黑色索尼耳机")
+
+    assert payload["attributes"]["category"] == "电子数码"
+    assert payload["attributes"]["brand"] == "索尼"
+    assert payload["attributes"]["color"] == "黑色"
+    assert payload["attributes"]["location_norm"] == "图文信息中心-3楼"
+    assert payload["missing_fields"] == []
+
+
 async def test_rule_only_extractor_returns_extract_result_contract():
     extractor = Extractor()
     result = await extractor.extract(raw_text="我的黑色耳机掉在教学楼B栋-3楼")

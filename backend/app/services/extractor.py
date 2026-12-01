@@ -81,18 +81,46 @@ def detect_brand(text: str) -> str | None:
     return None
 
 
-def detect_location(text: str, regions: list[dict]) -> str | None:
+_CN_FLOOR_DIGITS = {
+    "十": "10", "十一": "11", "十二": "12", "十三": "13", "十四": "14",
+    "十五": "15", "十六": "16", "十七": "17", "十八": "18", "十九": "19",
+    "二十": "20", "一": "1", "二": "2", "两": "2", "三": "3", "四": "4",
+    "五": "5", "六": "6", "七": "7", "八": "8", "九": "9",
+}
+_CN_FLOOR_RE = re.compile(r"(二十|十[一二三四五六七八九]?|[一二两三四五六七八九])[楼层]")
+
+
+def _normalize_location_text(text: str, location_aliases: dict[str, str] | None) -> str:
+    """Normalize campus location aliases and Chinese floor numerals in one pass."""
+    normalized = text
+    if location_aliases:
+        ordered = [s for s in sorted(location_aliases, key=len, reverse=True) if s and location_aliases[s]]
+        if ordered:
+            lookup = {s.lower(): location_aliases[s] for s in ordered}
+            pattern = re.compile("|".join(re.escape(s) for s in ordered), flags=re.I)
+            normalized = pattern.sub(lambda m: lookup[m.group(0).lower()], normalized)
+    return _CN_FLOOR_RE.sub(lambda m: f"{_CN_FLOOR_DIGITS[m.group(1)]}楼", normalized)
+
+
+def detect_location(
+    text: str,
+    regions: list[dict],
+    *,
+    location_aliases: dict[str, str] | None = None,
+) -> str | None:
     """拿校园地点词典做最长匹配：先找具体区域，再找楼层，最后找楼"""
+    normalized = _normalize_location_text(text, location_aliases)
     best = None
     best_len = 0
     for r in regions:
         name = r["name"]
-        short = None
-        # "教学楼B栋-3楼-301教室" 这类名字里，取后半段作为可匹配词
+        # "教学楼B栋-3楼-301教室" 这类名字里，取后半段作为可匹配词；同时兼容去掉连字符的别名拼写
         parts = name.split("-")
-        candidates = [name] + parts[1:]
+        candidates = [name, name.replace("-", "")] + parts[1:]
         for cand in candidates:
-            if cand and cand in text and len(cand) > best_len:
+            if not cand:
+                continue
+            if (cand in text or cand in normalized) and len(cand) > best_len:
                 best, best_len = name, len(cand)
     return best
 
@@ -100,6 +128,7 @@ def detect_location(text: str, regions: list[dict]) -> str | None:
 def extract(text: str) -> dict:
     campus = load_campus()
     regions = campus.get("regions", [])
+    location_aliases = (campus.get("aliases") or {}).get("locations") or {}
 
     attrs = {
         "category": detect_category(text),
@@ -107,7 +136,7 @@ def extract(text: str) -> dict:
         "model": detect_model(text),
         "color": detect_color(text),
         "distinctive_features": None,
-        "location_norm": detect_location(text, regions),
+        "location_norm": detect_location(text, regions, location_aliases=location_aliases),
         "time_hint": None,
     }
 

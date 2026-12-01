@@ -539,7 +539,15 @@ def _render_match_cards(matches: list[dict], nodes: list[str]) -> None:
     if not matches:
         st.info("没有找到候选匹配；可以补充更具体的特征后重新发帖。")
     else:
-        st.success(f"匹配完成：共 {len(matches)} 条候选。")
+        scores = [s for s in (_as_float(m.get("score")) for m in matches) if s is not None]
+        top_score = max(scores) if scores else None
+        if top_score is not None and top_score < 0.25:
+            st.warning(
+                f"未找到高度匹配的招领物品（最高匹配度 {top_score:.3f} < 0.25）。"
+                "以下仅为相近参考，建议确认招领大厅是否有同类物品，或在 .env 中接入真实大模型 API 后再试。"
+            )
+        else:
+            st.success(f"匹配完成：共 {len(matches)} 条候选。")
         for index, match in enumerate(matches, start=1):
             with st.container(border=True):
                 score_column, body_column = st.columns([1, 4])

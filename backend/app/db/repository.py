@@ -630,43 +630,26 @@ class Repository:
             for row in rows
         ]
 
-    async def keyword_recall(
+    async def _run_fts_recall(
         self,
         *,
+        tsquery_fn: str,
+        query_text: str,
         target_post_type: str,
-        tokens_str: str,
-        exclude_id: str | None = None,
-        top_k: int = 20,
-        dataset_tag: str | None = "live",
+        exclude: str | None,
+        limit: int,
+        dataset_tag: str | None,
     ) -> list[dict]:
-        """FTS recall using ``plainto_tsquery('simple', ...)`` on sanitized tokens.
-
-        ``dataset_tag`` isolates live rows from eval rows; ``None`` disables it.
-        """
-        if target_post_type not in ("lost", "found"):
-            raise ValueError(f"unsupported post_type: {target_post_type!r}")
-        limit = int(top_k)
-        if limit <= 0:
-            return []
-
-        raw_tokens = str(tokens_str or "").split()
-        safe_query = sanitize_fts_tokens(raw_tokens)
-        if not safe_query.strip() or not any(ch.isalnum() for ch in safe_query):
-            return []
-
-        exclude = _canonical_uuid(exclude_id)
-        if exclude_id is not None and exclude is None:
-            raise ValueError("exclude_id must be a UUID string")
-
-        sql = """
+        """Execute one FTS recall query using a fixed safe tsquery function."""
+        sql = f"""
             SELECT id, search_summary AS summary, structured_attrs AS attrs,
                    image_path, ts_rank_cd(search_tsv, q) AS rank
-            FROM items, plainto_tsquery('simple', %s) AS q
+            FROM items, {tsquery_fn}('simple', %s) AS q
             WHERE post_type = %s::post_type
               AND status = 'open'
               AND search_tsv @@ q
         """
-        params: list[Any] = [safe_query, target_post_type]
+        params: list[Any] = [query_text, target_post_type]
         if dataset_tag is not None:
             sql += "  AND dataset_tag = %s\n"
             params.append(str(dataset_tag))
@@ -689,6 +672,70 @@ class Repository:
             }
             for row in rows
         ]
+
+    async def keyword_recall(
+        self,
+        *,
+        target_post_type: str,
+        tokens_str: str,
+        exclude_id: str | None = None,
+        top_k: int = 20,
+        dataset_tag: str | None = "live",
+    ) -> list[dict]:
+        """FTS recall: strict ``plainto_tsquery`` first, content-token OR fallback for long queries.
+
+        ``plainto_tsquery`` joins every token with ``AND``, which works for 1-2
+        keyword queries but returns 0 rows on full-sentence queries.  When a
+        query has >= 3 distinct tokens and strict AND finds nothing, we fall back
+        to ``websearch_to_tsquery('simple', 'kw1 OR kw2 ...')`` on content tokens
+        so ``ts_rank_cd`` still ranks multi-keyword hits highest.
+        """
+        if target_post_type not in ("lost", "found"):
+            raise ValueError(f"unsupported post_type: {target_post_type!r}")
+        limit = int(top_k)
+        if limit <= 0:
+            return []
+
+        raw_tokens = str(tokens_str or "").split()
+        safe_query = sanitize_fts_tokens(raw_tokens)
+        if not safe_query.strip() or not any(ch.isalnum() for ch in safe_query):
+            return []
+
+        exclude = _canonical_uuid(exclude_id)
+        if exclude_id is not None and exclude is None:
+            raise ValueError("exclude_id must be a UUID string")
+
+        rows = await self._run_fts_recall(
+            tsquery_fn="plainto_tsquery",
+            query_text=safe_query,
+            target_post_type=target_post_type,
+            exclude=exclude,
+            limit=limit,
+            dataset_tag=dataset_tag,
+        )
+        tokens = list(
+            dict.fromkeys(tok for tok in safe_query.split() if any(ch.isalnum() for ch in tok))
+        )
+        if rows or len(tokens) <= 2:
+            return rows
+
+        or_tokens = _content_tokens(tokens) or tokens
+        clean_or_tokens = [
+            cleaned
+            for tok in or_tokens
+            if (cleaned := tok.lstrip("-").lower()) and any(ch.isalnum() for ch in cleaned)
+        ]
+        if not clean_or_tokens:
+            return []
+
+        return await self._run_fts_recall(
+            tsquery_fn="websearch_to_tsquery",
+            query_text=" OR ".join(clean_or_tokens),
+            target_post_type=target_post_type,
+            exclude=exclude,
+            limit=limit,
+            dataset_tag=dataset_tag,
+        )
 
     # -- public reads -----------------------------------------------------
 
