@@ -86,6 +86,7 @@ class PostCreate(BaseModel):
     secret_clue: str | None = Field(default=None, max_length=500)
     image_path: str | None = None
     demo_user_id: str = Field(default="demo", max_length=64)
+    execution_mode: Literal["workflow", "agent"] = "workflow"
 
 
 class ClaimCreate(BaseModel):

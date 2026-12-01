@@ -42,6 +42,7 @@ from ..config import Settings, get_settings
 from ..db.crypto import FernetCipher
 from ..db.database import Database
 from ..db.repository import ClaimConflict, ClaimNotFound, Repository
+from ..graphs.agent_graph import build_agent_post_graph
 from ..graphs.claim_graph import ManualApprovalForbidden, build_claim_graph
 from ..graphs.post_graph import build_post_graph
 from ..graphs.state import GraphDeps
@@ -86,6 +87,7 @@ _CONTENT_TYPE_TO_EXTENSION: dict[str, str] = {
 }
 
 POST_THREAD_PREFIX = "post:"
+AGENT_THREAD_PREFIX = "agent:"
 CLAIM_THREAD_PREFIX = "claim:"
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -109,6 +111,7 @@ class GatewayState:
     claim_graph: Any
     pending_secrets: PendingSecretCache
     unlock_cache: UnlockCache
+    agent_graph: Any = None
 
 
 def _gateway(request: Request) -> GatewayState:
@@ -124,6 +127,12 @@ def _require_thread_graph(
     """Resolve the graph that owns ``thread_id`` from its documented prefix."""
     if thread_id.startswith(POST_THREAD_PREFIX):
         return gateway.post_graph, "post"
+    if thread_id.startswith(AGENT_THREAD_PREFIX):
+        if gateway.agent_graph is None:
+            raise HTTPException(
+                status_code=503, detail="autonomous agent graph is unavailable"
+            )
+        return gateway.agent_graph, "post"
     if thread_id.startswith(CLAIM_THREAD_PREFIX):
         return gateway.claim_graph, "claim"
     raise HTTPException(status_code=404, detail=f"unknown thread: {thread_id}")
@@ -238,12 +247,16 @@ def _done_event(
                 payload["contact_info"] = contact
         return payload
 
-    return {
+    done: dict[str, Any] = {
         "thread_id": thread_id,
         "status": "completed",
         "item_id": values.get("current_item_id"),
         "matches": _public_matches(values.get("matches")),
     }
+    agent_steps = values.get("agent_steps")
+    if isinstance(agent_steps, list) and agent_steps:
+        done["agent_steps"] = list(agent_steps)
+    return done
 
 
 async def _stream_graph_events(
@@ -467,7 +480,9 @@ async def create_post(request: Request, payload: PostCreate) -> StreamingRespons
     # Validate before staging any secret: an invalid path must not create a
     # pending-secret entry, and the vision adapter only ever reads uploads/.
     image_path = _validated_image_path(gateway.settings, payload.image_path)
-    thread_id = f"post:{payload.demo_user_id}:{uuid.uuid4().hex[:8]}"
+    use_agent = payload.execution_mode == "agent" and gateway.agent_graph is not None
+    prefix = AGENT_THREAD_PREFIX if use_agent else POST_THREAD_PREFIX
+    thread_id = f"{prefix}{payload.demo_user_id}:{uuid.uuid4().hex[:8]}"
     # A lost post has no verification clue by design: discard any client value.
     secret_clue = payload.secret_clue if payload.post_type is PostType.found else None
     gateway.pending_secrets.put(thread_id, payload.contact_info, secret_clue)
@@ -478,12 +493,13 @@ async def create_post(request: Request, payload: PostCreate) -> StreamingRespons
         "owner_demo_id": payload.demo_user_id,
         "pending_ref": thread_id,
     }
+    target_graph = gateway.agent_graph if use_agent else gateway.post_graph
     return sse_response(
         _stream_graph_events(
             gateway,
             kind="post",
             thread_id=thread_id,
-            graph=gateway.post_graph,
+            graph=target_graph,
             graph_input=initial_state,
         )
     )
@@ -748,6 +764,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             pending_secrets=pending_secrets,
         )
         post_graph = build_post_graph(deps, checkpointer)
+        agent_graph = build_agent_post_graph(deps, checkpointer)
         claim_graph = build_claim_graph(
             deps, checkpointer, unlock_cache=unlock_cache
         )
@@ -758,6 +775,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             repo=repo,
             mcp=mcp,
             post_graph=post_graph,
+            agent_graph=agent_graph,
             claim_graph=claim_graph,
             pending_secrets=pending_secrets,
             unlock_cache=unlock_cache,

@@ -33,8 +33,13 @@ from frontend.api_client import (  # noqa: E402 - sys.path setup must run first
 DEMO_USER_IDS = ("student_a", "student_b", "student_c")
 DEFAULT_BACKEND_URL = "http://127.0.0.1:8100"
 POST_TYPE_LABELS = {"lost": "丢失（lost）", "found": "招领（found）"}
+EXECUTION_MODE_LABELS = {
+    "agent": "自主 Agent 模式（Skill 规则 + 工具自主选择）",
+    "workflow": "固定流水线模式（Workflow 对照）",
+}
 UPLOAD_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif"]
 POST_THREAD_PREFIX = "post:"
+AGENT_THREAD_PREFIX = "agent:"
 CLAIM_THREAD_PREFIX = "claim:"
 _CONTENT_TYPES = {
     "png": "image/png",
@@ -262,7 +267,7 @@ def _restore_thread_from_query(client: BackendClient, backend_url: str) -> bool:
 
     status = str(state.get("status") or "").strip()
     question = state.get("question")
-    if thread_id.startswith(POST_THREAD_PREFIX):
+    if thread_id.startswith((POST_THREAD_PREFIX, AGENT_THREAD_PREFIX)):
         _restore_post_thread(
             thread_id,
             status=status,
@@ -355,6 +360,13 @@ def _render_post_tab(backend_url: str) -> None:
         horizontal=True,
         key="post_type_input",
     )
+    execution_mode = st.radio(
+        "执行模式（execution_mode）",
+        options=list(EXECUTION_MODE_LABELS),
+        format_func=lambda value: EXECUTION_MODE_LABELS[value],
+        horizontal=True,
+        key="execution_mode_input",
+    )
     with st.form("post_form"):
         raw_text = st.text_area(
             "物品描述（raw_text）",
@@ -381,6 +393,7 @@ def _render_post_tab(backend_url: str) -> None:
         _handle_post_submit(
             backend_url=backend_url,
             post_type=post_type,
+            execution_mode=execution_mode,
             raw_text=raw_text,
             contact_info=contact_info,
             secret_clue=secret_clue,
@@ -393,6 +406,7 @@ def _handle_post_submit(
     *,
     backend_url: str,
     post_type: str,
+    execution_mode: str = "agent",
     raw_text: str,
     contact_info: str,
     secret_clue: str,
@@ -404,6 +418,7 @@ def _handle_post_submit(
     st.session_state["post_question"] = None
     st.session_state["post_thread_id"] = None
     st.session_state["post_nodes"] = []
+    st.session_state["post_agent_steps"] = None
     if not raw_text.strip():
         st.error("请填写物品描述（raw_text）。")
         return
@@ -422,6 +437,7 @@ def _handle_post_submit(
             )
         payload: dict[str, Any] = {
             "post_type": post_type,
+            "execution_mode": execution_mode,
             "raw_text": raw_text.strip(),
             "contact_info": contact_info.strip(),
             "demo_user_id": st.session_state.get("demo_user_id") or "demo",
@@ -489,6 +505,10 @@ def _consume_post_stream(
         st.session_state["post_thread_id"] = thread_id
         st.session_state["post_question"] = None
         st.session_state["post_matches"] = _enrich_matches(matches, client)
+        raw_steps = data.get("agent_steps")
+        st.session_state["post_agent_steps"] = (
+            raw_steps if isinstance(raw_steps, list) else None
+        )
         if thread_id:
             _sync_thread_query_param(str(thread_id))
         status.update(
@@ -571,6 +591,19 @@ def _render_match_cards(matches: list[dict], nodes: list[str]) -> None:
                         if isinstance(attrs, dict) and attrs
                         else "公开属性：未获取到公开详情"
                     )
+    agent_steps = st.session_state.get("post_agent_steps")
+    if isinstance(agent_steps, list) and agent_steps:
+        with st.expander("Agent 自主决策与工具调用轨迹（Skill + ReAct）", expanded=True):
+            for entry in agent_steps:
+                if not isinstance(entry, dict):
+                    continue
+                step_no = entry.get("step", "—")
+                summary = entry.get("summary") or ""
+                args = entry.get("args")
+                if isinstance(args, dict) and args:
+                    st.caption(f"第 {step_no} 步：{summary} · 参数 `{args}`")
+                else:
+                    st.caption(f"第 {step_no} 步：{summary}")
     if nodes:
         with st.expander("查看 Agent 节点轨迹"):
             st.write(" → ".join(str(node) for node in nodes))

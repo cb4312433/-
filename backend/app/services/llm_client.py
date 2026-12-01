@@ -153,13 +153,23 @@ class LLMClient:
                 headers=self._headers(),
             )
 
-    async def _complete(self, messages: list[dict[str, Any]]) -> str:
-        payload = {
-            "model": self.model,
-            "messages": messages,
-            "temperature": 0,
-        }
+    @staticmethod
+    def _extract_text_content(content: Any) -> str | None:
+        if isinstance(content, str):
+            return content
+        if isinstance(content, list):
+            text_parts = [
+                part.get("text", "")
+                for part in content
+                if isinstance(part, dict)
+                and part.get("type") in (None, "text")
+                and isinstance(part.get("text"), str)
+            ]
+            if text_parts:
+                return "\n".join(text_parts)
+        return None
 
+    async def _post_with_retries(self, payload: dict[str, Any]) -> dict[str, Any]:
         for attempt in range(self._retries + 1):
             try:
                 response = await self._post(payload)
@@ -191,27 +201,58 @@ class LLMClient:
                 raise LLMError("LLM endpoint returned a malformed JSON envelope") from exc
 
             try:
-                content = data["choices"][0]["message"]["content"]
+                message = data["choices"][0]["message"]
             except (KeyError, IndexError, TypeError) as exc:
-                raise LLMError("LLM response did not contain message content") from exc
-
-            if isinstance(content, str):
-                return content
-            if isinstance(content, list):
-                text_parts = [
-                    part.get("text", "")
-                    for part in content
-                    if isinstance(part, dict)
-                    and part.get("type") in (None, "text")
-                    and isinstance(part.get("text"), str)
-                ]
-                if text_parts:
-                    return "\n".join(text_parts)
-
-            raise LLMError("LLM response content was not text")
+                raise LLMError("LLM response did not contain message") from exc
+            if not isinstance(message, dict):
+                raise LLMError("LLM response message was not an object")
+            return message
 
         # Defensive: the loop always returns or raises.
         raise LLMError("LLM request failed")
+
+    async def _complete(self, messages: list[dict[str, Any]]) -> str:
+        payload = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": 0,
+        }
+        message = await self._post_with_retries(payload)
+        text = self._extract_text_content(message.get("content"))
+        if text is None:
+            raise LLMError("LLM response content was not text")
+        return text
+
+    async def chat_with_tools(
+        self,
+        *,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        tool_choice: str = "auto",
+    ) -> dict[str, Any]:
+        """Single-turn tool-calling completion returning assistant content and tool_calls."""
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "tools": tools,
+            "tool_choice": tool_choice,
+            "temperature": 0,
+        }
+        message = await self._post_with_retries(payload)
+        raw_calls = message.get("tool_calls")
+        tool_calls = (
+            [call for call in raw_calls if isinstance(call, dict)]
+            if isinstance(raw_calls, list)
+            else []
+        )
+        content = self._extract_text_content(message.get("content"))
+        if content is None and not tool_calls:
+            raise LLMError("LLM tool response contained neither content nor tool_calls")
+        return {
+            "role": "assistant",
+            "content": content,
+            "tool_calls": tool_calls,
+        }
 
     async def chat_text(self, *, system: str, user: str) -> str:
         """Single-turn text completion returning the raw assistant message."""

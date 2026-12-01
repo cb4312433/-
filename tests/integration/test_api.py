@@ -1021,3 +1021,26 @@ async def test_sse_error_event_is_safe(api_harness):
             assert CLUE not in response.text
         finally:
             harness.app.state.gateway.post_graph = original
+
+
+async def test_post_execution_mode_agent_routes_to_agent_graph_and_threads(api_harness):
+    async with api_harness() as harness:
+        events = await _post_sse(
+            harness,
+            {
+                "post_type": "lost",
+                "execution_mode": "agent",
+                "raw_text": "黑色双肩包掉在实验实训中心",
+                "contact_info": CONTACT,
+            },
+        )
+        start = _event(events, "start")
+        done = _event(events, "done")
+        assert start is not None
+        assert str(start["thread_id"]).startswith("agent:")
+        assert done is not None
+        assert isinstance(done.get("agent_steps"), list)
+        assert done["agent_steps"]
+
+        state = await _thread_state(harness, str(start["thread_id"]))
+        assert state["status"] == "completed"

@@ -290,3 +290,78 @@ def test_build_vision_analyzer_returns_none_without_llm():
     assert build_vision_analyzer(None) is None
     assert isinstance(build_vision_analyzer(FakeVisionLLM([])), VisionAnalyzer)
 
+
+async def test_chat_with_tools_parses_tool_calls_and_final_content():
+    bodies: list[dict] = []
+    responses = [
+        {
+            "choices": [
+                {
+                    "message": {
+                        "role": "assistant",
+                        "content": None,
+                        "tool_calls": [
+                            {
+                                "id": "call_1",
+                                "type": "function",
+                                "function": {
+                                    "name": "keyword_search",
+                                    "arguments": '{"keywords": "罗技 鼠标 黑色"}',
+                                },
+                            }
+                        ],
+                    }
+                }
+            ]
+        },
+        {
+            "choices": [
+                {
+                    "message": {
+                        "role": "assistant",
+                        "content": '{"matches": []}',
+                    }
+                }
+            ]
+        },
+    ]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=responses.pop(0))
+
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "keyword_search",
+                "description": "search by keywords",
+                "parameters": {"type": "object", "properties": {"keywords": {"type": "string"}}},
+            },
+        }
+    ]
+    async with _client(handler) as client:
+        llm = LLMClient(
+            base_url="https://fake.example/v1",
+            api_key="sk-test",
+            model="glm-5.3",
+            http_client=client,
+            retry_backoff=0.0,
+        )
+        first = await llm.chat_with_tools(
+            messages=[{"role": "user", "content": "找鼠标"}],
+            tools=tools,
+        )
+        second = await llm.chat_with_tools(
+            messages=[{"role": "user", "content": "继续"}],
+            tools=tools,
+        )
+
+    assert first["content"] is None
+    assert len(first["tool_calls"]) == 1
+    assert first["tool_calls"][0]["function"]["name"] == "keyword_search"
+    assert second["tool_calls"] == []
+    assert second["content"] == '{"matches": []}'
+    assert bodies[0]["tools"] == tools
+    assert bodies[0]["tool_choice"] == "auto"
+
