@@ -173,6 +173,10 @@ class LLMClient:
         for attempt in range(self._retries + 1):
             try:
                 response = await self._post(payload)
+            except httpx.TimeoutException as exc:
+                raise LLMError(
+                    f"LLM request timed out after {self._timeout}s: {exc}"
+                ) from exc
             except httpx.HTTPError as exc:
                 if attempt < self._retries:
                     await asyncio.sleep(self._retry_backoff)
@@ -283,6 +287,8 @@ def build_text_llm(
         api_key=settings.text_llm_api_key,
         model=settings.text_llm_model,
         http_client=http_client,
+        timeout=45.0,
+        retries=1,
     )
 
 
@@ -297,4 +303,6 @@ def build_vision_llm(
         api_key=settings.vision_llm_api_key,
         model=settings.vision_llm_model,
         http_client=http_client,
+        timeout=60.0,
+        retries=1,
     )

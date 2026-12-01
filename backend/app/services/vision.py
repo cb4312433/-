@@ -8,11 +8,16 @@ information.
 from __future__ import annotations
 
 import base64
+import io
 import json
 from pathlib import Path
 from typing import Any
 
 from .llm_client import LLMClient
+
+_MAX_IMAGE_SIDE = 1024
+_JPEG_QUALITY = 85
+_RECOMPRESS_MIN_BYTES = 256 * 1024
 
 _MIME_BY_SUFFIX = {
     ".png": "image/png",
@@ -42,11 +47,43 @@ _FALLBACK_CATEGORIES = [
 ]
 
 
-def encode_image_data_uri(path: str | Path) -> str:
-    """Return ``data:{mime};base64,{payload}`` for a local image file."""
+def encode_image_data_uri(
+    path: str | Path,
+    *,
+    max_side: int = _MAX_IMAGE_SIDE,
+    quality: int = _JPEG_QUALITY,
+) -> str:
+    """Return ``data:{mime};base64,{payload}``, shrinking oversized photos safely."""
     image_path = Path(path)
+    raw_bytes = image_path.read_bytes()
     mime = _MIME_BY_SUFFIX.get(image_path.suffix.lower(), _DEFAULT_MIME)
-    payload = base64.b64encode(image_path.read_bytes()).decode("ascii")
+
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(io.BytesIO(raw_bytes)) as opened:
+            if max(opened.size) > max_side or len(raw_bytes) > _RECOMPRESS_MIN_BYTES:
+                img = ImageOps.exif_transpose(opened)
+                if img.mode in {"RGBA", "LA"} or (
+                    img.mode == "P" and "transparency" in img.info
+                ):
+                    rgba = img.convert("RGBA")
+                    bg = Image.new("RGB", rgba.size, (255, 255, 255))
+                    bg.paste(rgba, mask=rgba.split()[-1])
+                    img = bg
+                elif img.mode != "RGB":
+                    img = img.convert("RGB")
+                img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                img.save(buf, format="JPEG", quality=quality, optimize=True)
+                compressed = buf.getvalue()
+                if len(compressed) < len(raw_bytes):
+                    raw_bytes = compressed
+                    mime = "image/jpeg"
+    except Exception:  # noqa: BLE001 - keep raw bytes for fake test files or unsupported images
+        pass
+
+    payload = base64.b64encode(raw_bytes).decode("ascii")
     return f"data:{mime};base64,{payload}"
 
 

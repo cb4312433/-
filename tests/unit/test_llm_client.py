@@ -365,3 +365,46 @@ async def test_chat_with_tools_parses_tool_calls_and_final_content():
     assert bodies[0]["tools"] == tools
     assert bodies[0]["tool_choice"] == "auto"
 
+
+async def test_chat_text_does_not_retry_on_timeout():
+    calls: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        raise httpx.ReadTimeout("timed out", request=request)
+
+    async with _client(handler) as client:
+        llm = LLMClient(
+            base_url="https://fake.example/v1",
+            api_key="sk-test",
+            model="qwen-plus",
+            http_client=client,
+            retry_backoff=0.0,
+        )
+        with pytest.raises(LLMError):
+            await llm.chat_text(system="sys", user="user")
+
+    assert len(calls) == 1
+
+
+def test_encode_image_data_uri_shrinks_oversized_real_image(tmp_path):
+    import base64
+    import io
+    import os
+    from PIL import Image
+    from backend.app.services.vision import encode_image_data_uri
+
+    large_path = tmp_path / "large.jpg"
+    # High-entropy pixel noise simulates a real phone photo (> 256 KB raw JPEG).
+    large = Image.frombytes("RGB", (2400, 1800), os.urandom(2400 * 1800 * 3))
+    large.save(large_path, format="JPEG", quality=92)
+    raw_len = large_path.stat().st_size
+
+    uri = encode_image_data_uri(large_path, max_side=800)
+    assert uri.startswith("data:image/jpeg;base64,")
+    b64 = uri.split(",", 1)[1]
+    decoded = base64.b64decode(b64)
+    with Image.open(io.BytesIO(decoded)) as out:
+        assert max(out.size) <= 800
+    assert len(decoded) < raw_len
+

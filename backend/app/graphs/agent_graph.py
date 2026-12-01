@@ -13,6 +13,7 @@ Privacy boundaries remain code-enforced:
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import operator
 import uuid
@@ -264,6 +265,7 @@ class AgentPostState(TypedDict, total=False):
     agent_step_count: int
     pending_tool_calls: list[dict[str, Any]]
     observed_candidates: dict[str, dict[str, Any]]
+    vision_results: dict[str, Any]
     final_assistant_text: str | None
 
 
@@ -386,6 +388,7 @@ def build_agent_post_graph(
             "agent_step_count": 0,
             "pending_tool_calls": [],
             "observed_candidates": {},
+            "vision_results": {},
             "current_node": "agent_prepare",
         }
 
@@ -553,11 +556,22 @@ def build_agent_post_graph(
                 "current_node": "agent_reason",
             }
 
+    _PERSIST_REQUIRED_TOOLS = frozenset(
+        {
+            "code_search",
+            "keyword_search",
+            "vector_search",
+            "get_item_detail",
+            "cross_check_images",
+        }
+    )
+
     async def _execute_one_tool(
         name: str,
         args: dict[str, Any],
         state: AgentPostState,
         observed: dict[str, dict[str, Any]],
+        vision_results: dict[str, Any],
         warnings: list[str],
         *,
         allow_persist: bool = True,
@@ -567,18 +581,7 @@ def build_agent_post_graph(
         exclude_id = state.get("current_item_id")
         patch: dict[str, Any] = {}
 
-        if (
-            allow_persist
-            and not exclude_id
-            and name
-            in {
-                "code_search",
-                "keyword_search",
-                "vector_search",
-                "get_item_detail",
-                "cross_check_images",
-            }
-        ):
+        if allow_persist and not exclude_id and name in _PERSIST_REQUIRED_TOOLS:
             persist_patch = await _ensure_persisted(state)
             patch.update(persist_patch)
             exclude_id = persist_patch["current_item_id"]
@@ -633,6 +636,9 @@ def build_agent_post_graph(
             return {"code_norm": code_norm, "results": enriched_rows}, patch
 
         if name == "inspect_image":
+            cached = vision_results.get("inspect")
+            if isinstance(cached, dict):
+                return {**cached, "cached": True}, patch
             image_path = state.get("image_path")
             if not image_path:
                 return {"error": "no_image_uploaded"}, patch
@@ -647,7 +653,13 @@ def build_agent_post_graph(
                 features = await deps.vision.extract_features(str(validated))
             except Exception as exc:  # noqa: BLE001
                 warnings.append(f"vision_call_failed:{type(exc).__name__}")
-                return {"error": f"vision_failed:{type(exc).__name__}"}, patch
+                err_payload = {
+                    "error": f"vision_failed:{type(exc).__name__}",
+                    "do_not_retry": True,
+                    "hint": "视觉看图本次调用失败，请勿再次调用 inspect_image，请直接根据已有文字描述继续检索。",
+                }
+                vision_results["inspect"] = err_payload
+                return err_payload, patch
             if isinstance(features, dict):
                 attrs = dict(state.get("extracted_attrs") or {})
                 attrs_changed = False
@@ -664,7 +676,9 @@ def build_agent_post_graph(
                     patch["extracted_attrs"] = attrs
                 if features.get("visual_caption"):
                     patch["visual_caption"] = str(features["visual_caption"])
-            return {"features": features}, patch
+            result_payload = {"features": features}
+            vision_results["inspect"] = result_payload
+            return result_payload, patch
 
         if name == "ask_user_clarification":
             question = str(args.get("question") or "").strip() or "请补充物品的关键特征。"
@@ -789,6 +803,9 @@ def build_agent_post_graph(
 
         if name == "cross_check_images":
             cand_id = str(args.get("candidate_item_id") or "").strip()
+            cache_key = f"cross:{cand_id}" if cand_id else ""
+            if cache_key and isinstance(vision_results.get(cache_key), dict):
+                return {**vision_results[cache_key], "cached": True}, patch
             query_image = state.get("image_path")
             if not query_image:
                 return {"error": "query_has_no_image"}, patch
@@ -814,8 +831,18 @@ def build_agent_post_graph(
             try:
                 verdict = await deps.vision.cross_check(str(q_path), str(c_path))
             except Exception as exc:  # noqa: BLE001
-                return {"error": f"cross_check_failed:{type(exc).__name__}"}, patch
-            return {"verdict": verdict}, patch
+                err_payload = {
+                    "error": f"cross_check_failed:{type(exc).__name__}",
+                    "do_not_retry": True,
+                    "hint": "视觉对比本次失败，请勿对同一候选重复调用 cross_check_images，请直接结合文字与属性综合判断。",
+                }
+                if cache_key:
+                    vision_results[cache_key] = err_payload
+                return err_payload, patch
+            verdict_payload = {"verdict": verdict}
+            if cache_key:
+                vision_results[cache_key] = verdict_payload
+            return verdict_payload, patch
 
         return {"error": f"unknown_tool:{name}"}, patch
 
@@ -824,6 +851,7 @@ def build_agent_post_graph(
         messages = list(state.get("agent_messages") or [])
         steps = list(state.get("agent_steps") or [])
         observed = dict(state.get("observed_candidates") or {})
+        vision_results = dict(state.get("vision_results") or {})
         warnings: list[str] = []
         merged_patch: dict[str, Any] = {}
 
@@ -837,21 +865,84 @@ def build_agent_post_graph(
                 and (c.get("function") or {}).get("name") == "ask_user_clarification"
                 for c in calls
             )
+            parsed_calls: list[tuple[str, str, dict[str, Any]]] = []
             for call in calls:
                 call_id = str(call.get("id") or f"call_{uuid.uuid4().hex[:8]}")
                 fn = call.get("function") if isinstance(call, dict) else {}
                 name = str((fn or {}).get("name") or "")
                 args = _parse_tool_args((fn or {}).get("arguments"))
+                parsed_calls.append((call_id, name, args))
 
-                output, patch = await _execute_one_tool(
-                    name,
-                    args,
-                    {**state, **merged_patch},
-                    observed,
-                    warnings,
-                    allow_persist=not has_pending_clarification,
-                )
-                merged_patch.update(patch)
+            results_by_idx: dict[int, tuple[dict[str, Any], dict[str, Any]]] = {}
+            if has_pending_clarification or len(parsed_calls) <= 1:
+                for idx, (_call_id, name, args) in enumerate(parsed_calls):
+                    output, patch = await _execute_one_tool(
+                        name,
+                        args,
+                        {**state, **merged_patch},
+                        observed,
+                        vision_results,
+                        warnings,
+                        allow_persist=not has_pending_clarification,
+                    )
+                    merged_patch.update(patch)
+                    results_by_idx[idx] = (output, patch)
+            else:
+                pre_indices = [
+                    idx
+                    for idx, (_cid, name, _args) in enumerate(parsed_calls)
+                    if name not in _PERSIST_REQUIRED_TOOLS
+                ]
+                post_indices = [
+                    idx
+                    for idx, (_cid, name, _args) in enumerate(parsed_calls)
+                    if name in _PERSIST_REQUIRED_TOOLS
+                ]
+                if pre_indices:
+                    pre_outputs = await asyncio.gather(
+                        *(
+                            _execute_one_tool(
+                                parsed_calls[idx][1],
+                                parsed_calls[idx][2],
+                                {**state, **merged_patch},
+                                observed,
+                                vision_results,
+                                warnings,
+                                allow_persist=False,
+                            )
+                            for idx in pre_indices
+                        )
+                    )
+                    for idx, (output, patch) in zip(pre_indices, pre_outputs, strict=True):
+                        merged_patch.update(patch)
+                        results_by_idx[idx] = (output, patch)
+
+                if post_indices:
+                    working_state = {**state, **merged_patch}
+                    if not working_state.get("current_item_id"):
+                        persist_patch = await _ensure_persisted(working_state)
+                        merged_patch.update(persist_patch)
+                        working_state = {**state, **merged_patch}
+                    post_outputs = await asyncio.gather(
+                        *(
+                            _execute_one_tool(
+                                parsed_calls[idx][1],
+                                parsed_calls[idx][2],
+                                working_state,
+                                observed,
+                                vision_results,
+                                warnings,
+                                allow_persist=False,
+                            )
+                            for idx in post_indices
+                        )
+                    )
+                    for idx, (output, patch) in zip(post_indices, post_outputs, strict=True):
+                        merged_patch.update(patch)
+                        results_by_idx[idx] = (output, patch)
+
+            for idx, (call_id, name, args) in enumerate(parsed_calls):
+                output, _patch = results_by_idx[idx]
                 messages.append(
                     {
                         "role": "tool",
@@ -859,7 +950,11 @@ def build_agent_post_graph(
                         "content": json.dumps(output, ensure_ascii=False, default=str),
                     }
                 )
-                result_count = len(output.get("results", [])) if isinstance(output.get("results"), list) else None
+                result_count = (
+                    len(output.get("results", []))
+                    if isinstance(output.get("results"), list)
+                    else None
+                )
                 steps.append(
                     {
                         "step": int(state.get("agent_step_count") or 0),
@@ -880,6 +975,7 @@ def build_agent_post_graph(
             "agent_messages": messages,
             "agent_steps": steps,
             "observed_candidates": observed,
+            "vision_results": vision_results,
             "pending_tool_calls": [],
             "current_node": "agent_tools",
         }

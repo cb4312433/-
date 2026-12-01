@@ -473,3 +473,97 @@ async def test_autonomous_agent_falls_back_cleanly_without_llm(tmp_path: Path):
     )
     assert "agent_no_llm_fallback" in final["warnings"]
     assert final["matches"][0]["item_id"] == cand_id
+
+
+async def test_autonomous_agent_caches_failed_vision_and_persists_pre_tools_first(
+    tmp_path: Path,
+):
+    cand_id = str(uuid.uuid4())
+    upload_dir = tmp_path / "uploads"
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    img_name = f"{uuid.uuid4().hex}.png"
+    (upload_dir / img_name).write_bytes(b"\x89PNG\r\n\x1a\nfake")
+
+    class FailingVision:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        async def extract_features(self, image_path: str) -> dict[str, Any]:
+            self.calls += 1
+            raise RuntimeError("simulated timeout")
+
+    vision = FailingVision()
+    mcp = FakeMCP(
+        keyword_results=[
+            {
+                "id": cand_id,
+                "rank": 0.85,
+                "summary": "黑色 耳机",
+                "attrs": {"category": "电子数码", "color": "黑色"},
+                "image_path": None,
+            }
+        ]
+    )
+    llm = ScriptedToolLLM(
+        turns=[
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": "i1",
+                        "type": "function",
+                        "function": {"name": "inspect_image", "arguments": "{}"},
+                    }
+                ],
+            },
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": "i2",
+                        "type": "function",
+                        "function": {"name": "inspect_image", "arguments": "{}"},
+                    },
+                    {
+                        "id": "k1",
+                        "type": "function",
+                        "function": {
+                            "name": "keyword_search",
+                            "arguments": '{"keywords": "黑色 耳机"}',
+                        },
+                    },
+                ],
+            },
+            {
+                "role": "assistant",
+                "content": json.dumps(
+                    {"matches": [{"item_id": cand_id, "score": 0.85, "reason": "关键词命中"}]},
+                    ensure_ascii=False,
+                ),
+                "tool_calls": [],
+            },
+        ]
+    )
+    cache = PendingSecretCache()
+    ref = "agent:student_a:vision_cache"
+    cache.put(ref, FAKE_CONTACT, None)
+    deps = _make_deps(tmp_path, llm=llm, vision=vision, mcp=mcp, cache=cache)
+    graph = build_agent_post_graph(deps, checkpointer=MemorySaver())
+
+    final = await graph.ainvoke(
+        {
+            "raw_text": "黑色耳机",
+            "image_path": f"{upload_prefix(upload_dir)}/{img_name}",
+            "post_type": "lost",
+            "owner_demo_id": "student_a",
+            "pending_ref": ref,
+        },
+        {"configurable": {"thread_id": ref}},
+    )
+    assert vision.calls == 1
+    assert [m["item_id"] for m in final["matches"]] == [cand_id]
+    tool_msgs = [json.loads(m["content"]) for m in final["agent_messages"] if m.get("role") == "tool"]
+    assert tool_msgs[0]["do_not_retry"] is True
+    assert tool_msgs[1]["cached"] is True
