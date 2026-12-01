@@ -17,6 +17,7 @@ import argparse
 import asyncio
 import contextlib
 import json
+import logging
 import os
 import re
 import socket
@@ -32,6 +33,8 @@ from typing import Any, Callable, TextIO
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_PGDATA = PROJECT_ROOT / ".localpg" / "pgdata"
 DEFAULT_DATABASE = "campus_local"
@@ -177,7 +180,11 @@ class SeedReport:
 
 
 def load_or_create_fernet_key() -> str:
-    """Return one shared key: env override, existing ``.fernet.key``, or new file."""
+    """Return the shared key: explicit env, fixed demo key, or legacy file.
+
+    The design (§5.3.4) requires the public fixed demo key when DEMO_MODE=true
+    and no key is configured; production (DEMO_MODE=false) must fail fast.
+    """
     configured = os.environ.get("FERNET_KEY", "").strip()
     if configured:
         from cryptography.fernet import Fernet
@@ -192,12 +199,23 @@ def load_or_create_fernet_key() -> str:
             ) from exc
         return configured
 
-    from backend.app.db.crypto import DEFAULT_KEY_PATH, FernetCipher
+    from backend.app.db.crypto import DEFAULT_KEY_PATH, DEMO_FERNET_KEY
 
-    # FernetCipher() atomically loads-or-creates the project-local key file,
-    # so a restarted no-Docker stack keeps decrypting the rows it wrote.
-    FernetCipher()
-    return DEFAULT_KEY_PATH.read_text(encoding="ascii").strip()
+    demo_mode = os.environ.get("DEMO_MODE", "true").strip().lower() in {
+        "1", "true", "yes", "on", "demo",
+    }
+    if demo_mode:
+        logger.warning(
+            "DEMO_MODE=true without FERNET_KEY: using the public built-in demo "
+            "key. Set FERNET_KEY for production."
+        )
+        return DEMO_FERNET_KEY
+    if DEFAULT_KEY_PATH.is_file():
+        return DEFAULT_KEY_PATH.read_text(encoding="ascii").strip()
+    raise RuntimeError(
+        "FERNET_KEY is required when DEMO_MODE=false; refusing to generate a "
+        "random key that would lose stored contact ciphertext."
+    )
 
 
 async def _seed_if_empty_async(

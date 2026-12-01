@@ -1,11 +1,16 @@
-"""Fernet symmetric encryption for contact info / secret clues.
+"""Fernet symmetric encryption for contact info.
 
 The plaintext never leaves the MCP/repository boundary; only ciphertext is
-stored in Postgres.  With no configured key we atomically create
-``<project root>/.fernet.key`` once so a demo restart does not lose the ability
-to decrypt previous rows.  The default path is anchored to the repository, not
-to the current working directory.  Production must set ``FERNET_KEY`` (design
-§5.3.4); multi-process/Docker deployments MUST share it.
+stored in Postgres.  Key resolution (design §5.3.4):
+
+1. explicit ``FERNET_KEY`` (recommended; required in production);
+2. explicit ``key_path`` argument -> legacy atomic key-file mode (tests/dev);
+3. no key + ``DEMO_MODE=true`` -> public fixed demo key + prominent warning;
+4. no key + ``DEMO_MODE=false`` -> fail fast (never generate a random key).
+
+The fixed demo key keeps separate API/MCP processes decrypting the same rows
+across restarts without a shared key file.  It is public and must never be used
+in production; set ``FERNET_KEY`` explicitly there.
 """
 from __future__ import annotations
 
@@ -23,6 +28,10 @@ logger = logging.getLogger(__name__)
 # Anchored to the project root (backend/app/db/crypto.py -> parents[3]).
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_KEY_PATH = PROJECT_ROOT / ".fernet.key"
+
+#: Public, DEMO-ONLY Fernet key.  Used only when DEMO_MODE=true and no
+#: FERNET_KEY/key file is configured.  Never use this in production.
+DEMO_FERNET_KEY = "86QMg_TEXHeE7y60-irjpPTW9TzC_kyz08Z_CN6DRvo="
 
 # A concurrent creator may have created the file but not finished writing it;
 # briefly retry reads before declaring the existing file invalid.
@@ -129,7 +138,21 @@ class FernetCipher:
         configured = (settings.fernet_key or "").strip()
         if configured:
             return cls(configured, key_path=key_path)
-        return cls(None, key_path=key_path)
+        # An explicit key_path is the legacy/development key-file mode used by
+        # tests and by callers that want a project-local persistent key.
+        if key_path is not None:
+            return cls(None, key_path=key_path)
+        if settings.demo_mode:
+            logger.warning(
+                "DEMO_MODE=true with no FERNET_KEY: using the public built-in "
+                "demo key. This is NOT safe for production; set FERNET_KEY."
+            )
+            return cls(DEMO_FERNET_KEY, key_path=key_path)
+        raise RuntimeError(
+            "FERNET_KEY is required when DEMO_MODE=false; refusing to generate "
+            "an ephemeral key because it would make stored contact_info_enc "
+            "undecryptable after restart."
+        )
 
     def encrypt(self, plaintext: str) -> str:
         """Return a URL-safe base64 Fernet token as text."""

@@ -92,9 +92,9 @@ def test_default_key_path_is_project_root_anchored(monkeypatch, tmp_path):
     second_cwd.mkdir()
 
     monkeypatch.chdir(first_cwd)
-    first_cipher = FernetCipher.from_settings(settings)
+    first_cipher = FernetCipher.from_settings(settings, key_path=shared_key_path)
     monkeypatch.chdir(second_cwd)
-    second_cipher = FernetCipher.from_settings(settings)
+    second_cipher = FernetCipher.from_settings(settings, key_path=shared_key_path)
 
     assert shared_key_path.exists()
     assert first_cipher.decrypt(second_cipher.encrypt("from-second")) == "from-second"
@@ -146,3 +146,27 @@ def test_partial_key_file_is_retried_until_creator_finishes(tmp_path):
 
     direct = FernetCipher(generated)
     assert direct.decrypt(cipher.encrypt("raced")) == "raced"
+
+
+def test_demo_mode_without_key_uses_fixed_public_key_and_warns(monkeypatch, tmp_path, caplog):
+    import backend.app.db.crypto as crypto_module
+
+    monkeypatch.setattr(crypto_module, "DEFAULT_KEY_PATH", tmp_path / ".fernet.key")
+    settings = _settings(fernet_key="", demo_mode=True)
+
+    with caplog.at_level(logging.WARNING):
+        first = FernetCipher.from_settings(settings)
+        second = FernetCipher.from_settings(settings)
+
+    assert not (tmp_path / ".fernet.key").exists()
+    assert "demo" in caplog.text.lower()
+    assert "not safe for production" in caplog.text.lower()
+    assert first.decrypt(second.encrypt("共享演示密钥")) == "共享演示密钥"
+    assert FernetCipher(crypto_module.DEMO_FERNET_KEY).decrypt(first.encrypt("direct")) == "direct"
+
+
+def test_non_demo_without_key_fails_fast(tmp_path):
+    settings = _settings(fernet_key="", demo_mode=False)
+
+    with pytest.raises(RuntimeError, match="FERNET_KEY is required"):
+        FernetCipher.from_settings(settings, key_path=None)

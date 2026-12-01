@@ -98,8 +98,7 @@ python scripts/run_all.py --mcp-port 8001 --api-port 8100
 4. FastAPI `127.0.0.1:8100`（轮询 `GET /health`，要求 `status=ok` 且 `mcp=connected`）；
 5. Streamlit `127.0.0.1:8501`（`BACKEND_URL=http://127.0.0.1:8100`）。
 
-脚本为所有子进程注入同一个 `FERNET_KEY`：未配置时复用/生成项目内 `.fernet.key` 并打印
-明显告警（**不会修改 `.env`**），生产/多主机部署仍应显式设置 `FERNET_KEY`。
+脚本为所有子进程注入同一个 `FERNET_KEY`：未配置且 `DEMO_MODE=true` 时使用代码内置的公开演示密钥并打印告警（**不会修改 `.env`**）；`DEMO_MODE=false` 时未配置会直接失败。生产/多主机部署仍应显式设置 `FERNET_KEY`。
 PID 与日志写入 `.tmp/run_all/`；任一子进程提前退出会打印该进程日志尾部并停止其余进程，
 Ctrl+C 会终止所有子进程，`--use-pgserver` 时同时关闭本机 PostgreSQL。
 
@@ -148,7 +147,7 @@ python scripts/run_local.py --no-demo-mode  # 关闭演示后门（manual_approv
 ```
 
 脚本会：启动/复用 `.localpg/pgdata` → 创建 `campus_local`（若不存在）→ 装 schema → 空库时 seed demo →
-生成/复用共享 `FERNET_KEY` → 启动 `python -m backend.app.mcp_server.server` 与 `python -m backend.app.run_api`
+生成/复用共享 `FERNET_KEY`（DEMO_MODE=true 时可用内置演示密钥）→ 启动 `python -m backend.app.mcp_server.server` 与 `python -m backend.app.run_api`
 → 等健康检查。Ctrl+C 会终止子进程并关闭本机 PostgreSQL。
 
 ### 4) 开发模式（两个进程分别启动）
@@ -213,7 +212,7 @@ python -m backend.app.db.init_db --database-url "postgresql://USER:PASSWORD@HOST
 | `EMBEDDING_BASE_URL` / `_API_KEY` / `_MODEL` / `_DIM` | 空 / `1024` | 向量模型；pgvector 列宽固定 1024 |
 | `RERANK_PROVIDER` / `_BASE_URL` / `_API_KEY` / `_MODEL` | `local` | `local` 本地重排；`llm_fallback`/`none` 跳过；http 厂商三项齐全才启用 |
 | `LANGFUSE_PUBLIC_KEY` / `_SECRET_KEY` / `_HOST` | 空 / cloud | 两项 Key 齐全才外发；否则写本地 `TRACE_LOG_PATH` |
-| `FERNET_KEY` | 空 | 只加密联系方式（`contact_info_enc`）；**暗语 `secret_clue` 是 MCP 侧明文，不加密**；MCP 与 API 两个进程必须相同。空时 `run_all.py`/`run_local.py` 复用或生成项目内 `.fernet.key` 并注入所有子进程（打印告警，**不修改 `.env`**）；生产/多主机部署必须显式设置 |
+| `FERNET_KEY` | 空 | 只加密联系方式（`contact_info_enc`）；**暗语 `secret_clue` 是 MCP 侧明文，不加密**；MCP 与 API 两个进程必须相同。`DEMO_MODE=true` 且留空时使用代码内置的公开演示密钥并打印告警；`DEMO_MODE=false` 时留空会**启动失败**（生产/多主机必须显式设置；`run_all.py`/`run_local.py` 会为子进程注入同一个共享值） |
 | `API_HOST` / `API_PORT` | `127.0.0.1` / `8100` | `run_api` 监听；Docker 中 `0.0.0.0` |
 | `UPLOAD_DIR` | `uploads` | 图片上传目录（只允许 `uploads/<32hex>.<png/jpg/jpeg/webp/gif>`） |
 | `TRACE_LOG_PATH` | `logs/traces.jsonl` | 无 Langfuse 时的本地 trace |
