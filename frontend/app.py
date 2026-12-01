@@ -34,6 +34,8 @@ DEMO_USER_IDS = ("student_a", "student_b", "student_c")
 DEFAULT_BACKEND_URL = "http://127.0.0.1:8100"
 POST_TYPE_LABELS = {"lost": "丢失（lost）", "found": "招领（found）"}
 UPLOAD_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif"]
+POST_THREAD_PREFIX = "post:"
+CLAIM_THREAD_PREFIX = "claim:"
 _CONTENT_TYPES = {
     "png": "image/png",
     "jpg": "image/jpeg",
@@ -109,6 +111,168 @@ def _show_claim_error(exc: Exception, backend_url: str) -> None:
             st.error(message)
     else:
         _show_request_error(exc, backend_url)
+
+
+# ---------------------------------------------------------------------------
+# Refresh recovery (?thread_id=...) helpers
+# ---------------------------------------------------------------------------
+
+
+def _query_param_text(name: str) -> str | None:
+    """Read one query parameter as a non-empty string (last value wins)."""
+    value = st.query_params.get(name)
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else None
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def _sync_thread_query_param(thread_id: str | None) -> None:
+    """Mirror the active thread into ``?thread_id=`` without rerun loops.
+
+    Streamlit treats an unchanged ``st.query_params`` write as a no-op but a
+    repeated write in a rerun-driven render can still cause needless churn; only
+    touch the mapping when the desired value actually differs.
+    """
+    current = _query_param_text("thread_id")
+    desired = str(thread_id).strip() if thread_id else ""
+
+    if desired:
+        if current != desired:
+            st.query_params["thread_id"] = desired
+        return
+
+    if "thread_id" in st.query_params:
+        try:
+            del st.query_params["thread_id"]
+        except KeyError:
+            pass
+
+
+def _thread_owned_by_session(thread_id: str) -> bool:
+    """True when the current session already owns this thread.
+
+    A successful submit/resume writes the thread id into session state *and*
+    ``?thread_id=``; without this check the next rerun would re-fetch the thread
+    and overwrite live local state (for example the freshly rendered matches).
+    """
+    if st.session_state.get("post_thread_id") == thread_id:
+        return True
+    ctx = st.session_state.get("claim_ctx")
+    if isinstance(ctx, dict):
+        result = ctx.get("result")
+        if isinstance(result, dict):
+            return str(result.get("thread_id") or "") == thread_id
+    return False
+
+
+def _restore_post_thread(
+    thread_id: str, *, status: str, question: str | None
+) -> None:
+    st.session_state["post_thread_id"] = thread_id
+    st.session_state["post_nodes"] = []
+    st.session_state["post_matches"] = None
+    if status == "interrupted":
+        st.session_state["post_question"] = (
+            str(question) if question else "请补充必要信息后继续匹配。"
+        )
+        st.caption(f"已从页面链接恢复线程 {thread_id}（等待补充信息）。")
+    elif status == "completed":
+        st.session_state["post_question"] = None
+        st.info(
+            f"已从页面链接恢复线程 {thread_id}：该帖子此前已完成匹配。"
+            "GET 线程接口不返回候选列表；如需查看候选，请重新发帖。"
+        )
+    else:
+        st.session_state["post_question"] = None
+        st.info(f"已从页面链接恢复线程 {thread_id}（状态：{status or 'running'}）。")
+
+
+def _restore_claim_thread(thread_id: str, state: dict[str, Any]) -> None:
+    previous = st.session_state.get("claim_ctx")
+    item: dict[str, Any] = {}
+    attempt = 0
+    nodes: list[str] = []
+    if isinstance(previous, dict):
+        if isinstance(previous.get("item"), dict):
+            item = previous["item"]
+        try:
+            attempt = int(previous.get("attempt") or 0)
+        except (TypeError, ValueError):
+            attempt = 0
+        if isinstance(previous.get("nodes"), list):
+            nodes = previous["nodes"]
+
+    claim_id = state.get("claim_id")
+    if claim_id is None and thread_id.startswith(CLAIM_THREAD_PREFIX):
+        claim_id = thread_id[len(CLAIM_THREAD_PREFIX) :]
+    status = str(state.get("status") or "running")
+    st.session_state["claim_ctx"] = {
+        "item": item,
+        "result": {
+            "thread_id": thread_id,
+            "claim_id": str(claim_id) if claim_id else "",
+            "status": status,
+            "verification_question": state.get("question"),
+            "has_secret_clue": state.get("has_secret_clue"),
+        },
+        # contact_info is deliberately never restored: it is unavailable from
+        # GET /threads and must not be exposed outside the single unlock event.
+        "contact_info": None,
+        "attempt": attempt,
+        "nodes": nodes,
+    }
+    if status == "interrupted":
+        st.caption(f"已从页面链接恢复认领线程 {thread_id}（等待核验）。")
+    else:
+        st.info(f"已从页面链接恢复认领线程 {thread_id}（状态：{status}）。")
+
+
+def _restore_thread_from_query(client: BackendClient, backend_url: str) -> bool:
+    """Recover the thread named by ``?thread_id=`` exactly once per session.
+
+    Returns ``True`` when a backend thread was restored.  Backend errors are
+    rendered with :func:`_show_request_error` and marked as handled, so a
+    permanently failing URL cannot trigger an infinite rerun loop.
+    """
+    thread_id = _query_param_text("thread_id")
+    if not thread_id:
+        return False
+    if st.session_state.get("_restored_thread") == thread_id:
+        return False
+    if _thread_owned_by_session(thread_id):
+        st.session_state["_restored_thread"] = thread_id
+        return False
+
+    # Mark before the request: a failed recovery should not be retried on every
+    # widget rerun.  A manual refresh can try again because that is a new session.
+    st.session_state["_restored_thread"] = thread_id
+    try:
+        state = client.thread(thread_id)
+    except Exception as exc:  # noqa: BLE001 - demo must never expose a traceback
+        _show_request_error(exc, backend_url)
+        st.caption(f"未能恢复线程 {thread_id}；可重新发帖或重新发起认领。")
+        return False
+
+    if not isinstance(state, dict):
+        st.error(f"线程 {thread_id} 的恢复响应格式不正确（应为 JSON object）。")
+        return False
+
+    status = str(state.get("status") or "").strip()
+    question = state.get("question")
+    if thread_id.startswith(POST_THREAD_PREFIX):
+        _restore_post_thread(
+            thread_id,
+            status=status,
+            question=str(question) if question else None,
+        )
+    elif thread_id.startswith(CLAIM_THREAD_PREFIX):
+        _restore_claim_thread(thread_id, state)
+    else:
+        st.info(f"已从页面链接恢复线程 {thread_id}（状态：{status or 'unknown'}）。")
+    return True
 
 
 def _format_attrs(attrs: Any) -> str:
@@ -234,6 +398,8 @@ def _handle_post_submit(
     secret_clue: str,
     uploaded: Any,
 ) -> None:
+    st.session_state["_restored_thread"] = None
+    _sync_thread_query_param(None)
     st.session_state["post_matches"] = None
     st.session_state["post_question"] = None
     st.session_state["post_thread_id"] = None
@@ -266,6 +432,7 @@ def _handle_post_submit(
             payload["secret_clue"] = secret_clue.strip()
         _consume_post_stream(client.post_stream(payload), client)
     except Exception as exc:  # noqa: BLE001 - demo must never expose a traceback
+        _sync_thread_query_param(None)
         _show_request_error(exc, backend_url)
 
 
@@ -286,6 +453,7 @@ def _consume_post_stream(
                     thread_id = event.data.get("thread_id")
                     if thread_id:
                         st.session_state["post_thread_id"] = str(thread_id)
+                        _sync_thread_query_param(str(thread_id))
                     st.caption(f"线程：`{thread_id or '—'}`")
                 elif event.event == "node":
                     node = str(event.data.get("node") or "unknown")
@@ -300,6 +468,7 @@ def _consume_post_stream(
     if terminal is None:
         status.update(label="未收到终止事件", state="error", expanded=True)
         st.error("后端流已结束，但没有返回 interrupt/done/error，请重试。")
+        _sync_thread_query_param(None)
         return
 
     if terminal.event == "interrupt":
@@ -309,6 +478,8 @@ def _consume_post_stream(
         st.session_state["post_thread_id"] = thread_id
         st.session_state["post_question"] = str(question)
         st.session_state["post_matches"] = None
+        if thread_id:
+            _sync_thread_query_param(str(thread_id))
         status.update(label="等待补充信息", state="complete", expanded=True)
     elif terminal.event == "done":
         data = terminal.data
@@ -318,6 +489,8 @@ def _consume_post_stream(
         st.session_state["post_thread_id"] = thread_id
         st.session_state["post_question"] = None
         st.session_state["post_matches"] = _enrich_matches(matches, client)
+        if thread_id:
+            _sync_thread_query_param(str(thread_id))
         status.update(
             label=f"匹配完成 · {len(matches)} 条候选",
             state="complete",
@@ -328,6 +501,8 @@ def _consume_post_stream(
         message = data.get("message") or data.get("code") or "Agent 处理失败。"
         st.session_state["post_question"] = None
         st.session_state["post_matches"] = None
+        st.session_state["_restored_thread"] = None
+        _sync_thread_query_param(None)
         status.update(label="处理失败", state="error", expanded=True)
         st.error(f"Agent 处理失败：{message}")
 
@@ -414,6 +589,7 @@ def _render_post_outcome(backend_url: str) -> None:
                         client,
                     )
                 except Exception as exc:  # noqa: BLE001
+                    _sync_thread_query_param(None)
                     _show_request_error(exc, backend_url)
                 if st.session_state.get("post_matches") is not None:
                     _render_match_cards(
@@ -509,6 +685,9 @@ def _start_claim(
             "attempt": 0,
             "nodes": [],
         }
+        thread_id = result.get("thread_id") if isinstance(result, dict) else None
+        if thread_id:
+            _sync_thread_query_param(str(thread_id))
 
 
 def _render_claim_panel(backend_url: str, demo_mode: bool) -> None:
@@ -622,6 +801,8 @@ def _consume_claim_stream(events: Iterable[SSEEvent], ctx: dict[str, Any]) -> No
         )
         ctx["result"] = updated
         ctx["contact_info"] = None
+        if updated.get("thread_id"):
+            _sync_thread_query_param(str(updated["thread_id"]))
         status.update(label="需要再次核验", state="complete", expanded=False)
     elif terminal.event == "done":
         data = terminal.data
@@ -636,6 +817,8 @@ def _consume_claim_stream(events: Iterable[SSEEvent], ctx: dict[str, Any]) -> No
         contact = data.get("contact_info")
         if isinstance(contact, str) and contact.strip():
             ctx["contact_info"] = contact.strip()
+        if updated.get("thread_id"):
+            _sync_thread_query_param(str(updated["thread_id"]))
         status.update(label="认领流程结束", state="complete", expanded=False)
     else:
         data = terminal.data
@@ -847,6 +1030,10 @@ def _render_eval_report(report: dict[str, Any]) -> None:
 
 def main() -> None:
     demo_user_id, backend_url, demo_mode = _render_sidebar()
+    # Refresh recovery must run before tabs: the post tab reads the restored
+    # session_state question, and the lobby tab reads the restored claim_ctx.
+    if _query_param_text("thread_id"):
+        _restore_thread_from_query(_get_client(backend_url), backend_url)
     tabs = st.tabs(["📝 发帖匹配", "🔎 招领大厅", "📊 评测看板"])
     with tabs[0]:
         _render_post_tab(backend_url)

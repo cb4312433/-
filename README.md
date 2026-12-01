@@ -66,9 +66,47 @@
 | M4 | streamable-http MCP 五工具 + Fernet + 三级核验 + 乐观锁 409 + Graph B HITL | `backend/app/mcp_server/`、`backend/app/db/repository.py`、`backend/app/graphs/claim_graph.py` |
 | M5 | SSE 网关、Streamlit 三页签、Langfuse 降级、评测四组消融、Docker/无 Docker 交付与 selfcheck | `backend/app/api/`、`frontend/`、`eval/`、`docker-compose.yml`、`scripts/` |
 
-## 三种启动方式
+## 四种启动方式
 
-### 1) Docker Compose（有 Docker 时）
+### 1) 一键按序启动（`scripts/run_all.py`，跨平台推荐）
+
+`run_all.py` **不假设本机 5432**：`DATABASE_URL` 可以是云数据库、远端 PostgreSQL
+或本机 pgserver，主机/端口/库名全部来自 DSN。
+
+```bash
+# 已有 PostgreSQL（云数据库/远端/本机均可）
+export DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
+python scripts/run_all.py
+
+# Windows PowerShell
+$env:DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"; python scripts/run_all.py
+
+# 无 Docker 且本机没有 PostgreSQL：自动在 .localpg 启动 pgserver
+python scripts/run_all.py --use-pgserver
+
+# 常用选项
+python scripts/run_all.py --skip-seed        # 跳过 demo seed
+python scripts/run_all.py --no-frontend      # 只启动 MCP + API
+python scripts/run_all.py --mcp-port 8001 --api-port 8100
+```
+
+固定启动顺序（全部通过探测后才打印 URL）：
+
+1. 校验数据库连通性 → `init_db`（schema、pgvector 索引、LangGraph checkpoint 表）；
+2. 空库时 `seed_demo`（已有 demo 数据则跳过）；
+3. MCP `127.0.0.1:8001`（启动后 TCP 探测，最多约 20s）；
+4. FastAPI `127.0.0.1:8100`（轮询 `GET /health`，要求 `status=ok` 且 `mcp=connected`）；
+5. Streamlit `127.0.0.1:8501`（`BACKEND_URL=http://127.0.0.1:8100`）。
+
+脚本为所有子进程注入同一个 `FERNET_KEY`：未配置时复用/生成项目内 `.fernet.key` 并打印
+明显告警（**不会修改 `.env`**），生产/多主机部署仍应显式设置 `FERNET_KEY`。
+PID 与日志写入 `.tmp/run_all/`；任一子进程提前退出会打印该进程日志尾部并停止其余进程，
+Ctrl+C 会终止所有子进程，`--use-pgserver` 时同时关闭本机 PostgreSQL。
+
+> 注意端口差异：`run_all.py` 默认 MCP **8001**；`run_local.py` 与
+> `.env.example` 的独立启动默认 MCP **8200**。两者都不发布 Docker 端口。
+
+### 2) Docker Compose（有 Docker 时）
 
 ```bash
 cp .env.example .env
@@ -95,7 +133,7 @@ docker compose logs -f api
 docker compose down -v   # 连同数据库 volume 一起清理
 ```
 
-### 2) 无 Docker（Windows/macOS/Linux 均可，推荐先跑这个）
+### 3) 无 Docker（Windows/macOS/Linux 均可，推荐先跑这个）
 
 不需要安装 PostgreSQL：`pgserver` 0.1.4 会在 `.localpg/pgdata` 启动 PostgreSQL 16.2 + pgvector。
 
@@ -113,7 +151,7 @@ python scripts/run_local.py --no-demo-mode  # 关闭演示后门（manual_approv
 生成/复用共享 `FERNET_KEY` → 启动 `python -m backend.app.mcp_server.server` 与 `python -m backend.app.run_api`
 → 等健康检查。Ctrl+C 会终止子进程并关闭本机 PostgreSQL。
 
-### 3) 开发模式（两个进程分别启动）
+### 4) 开发模式（两个进程分别启动）
 
 需要先准备可用的 PostgreSQL + pgvector 与 `DATABASE_URL`（也可用 `scripts/run_local.py` 起数据库后用它的 DSN）。
 
@@ -127,6 +165,38 @@ python -m backend.app.run_api
 # 终端 C（可选前端）
 BACKEND_URL=http://127.0.0.1:8100 streamlit run frontend/app.py
 ```
+
+## 数据库初始化（`init_db`）
+
+schema（`items` / `match_claims` / HNSW / GIN）与 LangGraph checkpoint 表可以单独初始化；
+命令是**幂等**的，可在首次启动前或每次部署时执行：
+
+```bash
+python -m backend.app.db.init_db
+python -m backend.app.db.init_db --database-url "postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
+```
+
+成功时输出一行 JSON 摘要（数据库密码已脱敏）：
+
+```json
+{"claims_table": true, "checkpoint_tables": ["checkpoint_blobs", "checkpoint_migrations", "checkpoint_writes", "checkpoints"], "database_url": "postgresql://...:***@...", "items_table": true}
+```
+
+数据库不可达时以非零状态退出并给出可执行提示（检查 `DATABASE_URL` 主机/端口/凭据/网络；
+云数据库可能需要 VPN 或 IP allowlist）。第一次运行会创建 `vector` 扩展，数据库用户需要
+相应权限（pgserver 与官方 pgvector 镜像已自带）。
+
+## Streamlit 刷新恢复（`?thread_id=`）
+
+发帖/认领开始或进入 `interrupt` 时，当前线程 `thread_id` 会同步到浏览器 URL
+`?thread_id=...`；刷新页面后前端在渲染三页签之前调用 `GET /threads/{thread_id}`：
+
+- 发帖线程 `interrupted`：恢复追问表单与问题，可直接继续回答；
+- 发帖线程 `completed`：恢复“已完成”状态（GET 不返回候选列表，候选需重新发帖查看）；
+- 认领线程：恢复核验表单/状态，但**不会**恢复或展示联系方式（联系方式只在单次
+  `done` 事件中解锁）；
+- 后端错误用 `st.error` 安全提示；`session_state["_restored_thread"]` 防止重复请求/无限重跑；
+- 提交新帖或流失败时会清除 `?thread_id=`，避免刷新后恢复到过期线程。
 
 ## Key 配置
 
@@ -143,7 +213,7 @@ BACKEND_URL=http://127.0.0.1:8100 streamlit run frontend/app.py
 | `EMBEDDING_BASE_URL` / `_API_KEY` / `_MODEL` / `_DIM` | 空 / `1024` | 向量模型；pgvector 列宽固定 1024 |
 | `RERANK_PROVIDER` / `_BASE_URL` / `_API_KEY` / `_MODEL` | `local` | `local` 本地重排；`llm_fallback`/`none` 跳过；http 厂商三项齐全才启用 |
 | `LANGFUSE_PUBLIC_KEY` / `_SECRET_KEY` / `_HOST` | 空 / cloud | 两项 Key 齐全才外发；否则写本地 `TRACE_LOG_PATH` |
-| `FERNET_KEY` | 空 | 只加密联系方式（`contact_info_enc`）；**暗语 `secret_clue` 是 MCP 侧明文，不加密**；MCP 与 API 两个进程必须相同；空时单进程自动生成 `.fernet.key` |
+| `FERNET_KEY` | 空 | 只加密联系方式（`contact_info_enc`）；**暗语 `secret_clue` 是 MCP 侧明文，不加密**；MCP 与 API 两个进程必须相同。空时 `run_all.py`/`run_local.py` 复用或生成项目内 `.fernet.key` 并注入所有子进程（打印告警，**不修改 `.env`**）；生产/多主机部署必须显式设置 |
 | `API_HOST` / `API_PORT` | `127.0.0.1` / `8100` | `run_api` 监听；Docker 中 `0.0.0.0` |
 | `UPLOAD_DIR` | `uploads` | 图片上传目录（只允许 `uploads/<32hex>.<png/jpg/jpeg/webp/gif>`） |
 | `TRACE_LOG_PATH` | `logs/traces.jsonl` | 无 Langfuse 时的本地 trace |
@@ -165,6 +235,10 @@ python -m pytest -q
 python -m pytest tests/unit -q
 python -m pytest tests/integration -q
 python -m pytest tests/e2e -q
+
+# 数据库初始化 / 一键启动参数
+python -m backend.app.db.init_db
+python scripts/run_all.py --help
 
 # 打包契约（compose / .env / requirements / README / dry-run）
 python -m pytest tests/integration/test_packaging.py -q
@@ -258,7 +332,7 @@ Docker 模式在无 Docker 时会明确输出 `SKIP: docker not installed` 并�
 campus-agent/
 ├─ backend/app/
 │  ├─ api/            # FastAPI 路由 + SSE
-│  ├─ db/             # Database/pool、ddl.sql、Repository、Fernet
+│  ├─ db/             # Database/pool、init_db、ddl.sql、Repository、Fernet
 │  ├─ graphs/         # Graph A（发帖匹配）/ Graph B（认领核验）/ state
 │  ├─ mcp_server/     # streamable-http MCP server + client
 │  ├─ services/       # 抽取/向量/LLM/重排/分词/追踪/UnlockCache
@@ -268,7 +342,7 @@ campus-agent/
 ├─ frontend/          # Streamlit 三页签：发帖匹配 / 招领大厅 / 评测看板
 ├─ data/              # campus.json、demo_seed.json、eval_dataset.json
 ├─ eval/              # 四组消融评测 + report.json
-├─ scripts/           # run_local.py、selfcheck.py、seed_demo.py、reembed.py
+├─ scripts/           # run_all.py、run_local.py、selfcheck.py、seed_demo.py、reembed.py
 ├─ tests/             # unit / integration / e2e
 ├─ docker-compose.yml
 ├─ Dockerfile

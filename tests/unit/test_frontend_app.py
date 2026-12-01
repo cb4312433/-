@@ -212,3 +212,117 @@ def test_lobby_load_with_backend_down_shows_safe_error(monkeypatch):
     errors = [error.value for error in app.error]
     assert any("后端未启动或无法连接" in error for error in errors)
     assert len(calls) == 1
+
+
+def test_restore_interrupted_post_from_query_params(monkeypatch):
+    """A refresh with ?thread_id=... restores the interrupt question, no network."""
+    thread_id = "post:student_a:fake1234"
+    thread_calls: list[str] = []
+    network: list[httpx.Request] = []
+
+    def deny_send(self, request, *args, **kwargs):  # noqa: ANN001
+        network.append(request)
+        raise AssertionError(f"unexpected real network call: {request.url}")
+
+    class FakeBackendClient:
+        def __init__(self, base_url: str) -> None:
+            self.base_url = base_url
+
+        def close(self) -> None:
+            pass
+
+        def thread(self, thread_id_arg: str) -> dict[str, Any]:
+            thread_calls.append(thread_id_arg)
+            return {
+                "status": "interrupted",
+                "node": "ask_clarification",
+                "question": "请问它是什么颜色？",
+                "allowed_actions": ["resume"],
+            }
+
+    monkeypatch.setattr(frontend_client, "BackendClient", FakeBackendClient)
+    monkeypatch.setattr(httpx.Client, "send", deny_send)
+    monkeypatch.setenv("BACKEND_URL", UNREACHABLE_URL)
+    monkeypatch.setenv("DEMO_MODE", "true")
+
+    app = AppTest.from_file(str(APP_PATH), default_timeout=20)
+    app.query_params["thread_id"] = thread_id
+    app.run()
+
+    assert app.exception == []
+    assert app.error == []
+    assert thread_calls == [thread_id]
+    assert app.session_state["post_thread_id"] == thread_id
+    assert any("请问它是什么颜色" in info.value for info in app.info)
+    assert app.query_params.get("thread_id") == thread_id
+
+    # A rerun must not call GET /threads again (session_state["_restored_thread"]).
+    app.run()
+    assert thread_calls == [thread_id]
+    assert network == []
+
+
+def test_query_param_synced_on_interrupt_and_cleared_on_new_post(monkeypatch):
+    """Interrupt stores thread_id in the URL; a fresh submit clears it."""
+    thread_id = "post:student_a:fake1234"
+    network: list[httpx.Request] = []
+
+    def deny_send(self, request, *args, **kwargs):  # noqa: ANN001
+        network.append(request)
+        raise AssertionError(f"unexpected real network call: {request.url}")
+
+    class FakeBackendClient:
+        def __init__(self, base_url: str) -> None:
+            self.base_url = base_url
+
+        def close(self) -> None:
+            pass
+
+        def thread(self, thread_id_arg: str) -> dict[str, Any]:
+            raise AssertionError(
+                "restore must not run while the session owns the thread"
+            )
+
+        def post_stream(self, payload: dict[str, Any]):
+            yield SSEEvent("start", {"thread_id": thread_id})
+            yield SSEEvent("node", {"node": "extract_attributes"})
+            yield SSEEvent(
+                "interrupt",
+                {
+                    "thread_id": thread_id,
+                    "node": "ask_clarification",
+                    "question": "请问它是什么颜色？",
+                    "allowed_actions": ["resume"],
+                },
+            )
+
+    monkeypatch.setattr(frontend_client, "BackendClient", FakeBackendClient)
+    monkeypatch.setattr(httpx.Client, "send", deny_send)
+
+    app = _run_app(monkeypatch)
+    app.text_area[0].input("我的黑色耳机丢在教学楼B栋-3楼了")
+    next(
+        widget for widget in app.text_input if "联系方式" in widget.label
+    ).input("demo_student@example.com")
+    next(
+        button for button in app.button if button.label == "提交并发帖匹配"
+    ).click()
+    app.run()
+
+    assert app.exception == []
+    assert app.query_params.get("thread_id") == thread_id
+
+    # Submitting a new (invalid) post clears the stale recovery parameter.
+    app.text_area[0].input("")
+    next(
+        widget for widget in app.text_input if "联系方式" in widget.label
+    ).input("")
+    next(
+        button for button in app.button if button.label == "提交并发帖匹配"
+    ).click()
+    app.run()
+
+    assert app.exception == []
+    assert "thread_id" not in app.query_params
+    assert any("请填写物品描述" in error.value for error in app.error)
+    assert network == []
