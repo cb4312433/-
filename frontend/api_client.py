@@ -235,6 +235,9 @@ class BackendClient:
         post_type: str | None = None,
         status: str | None = None,
         limit: int = 50,
+        *,
+        q: str | None = None,
+        category: str | None = None,
     ) -> list[dict]:
         """``GET /items`` with optional filters; returns public item dicts."""
         params: dict[str, Any] = {"limit": limit}
@@ -242,6 +245,10 @@ class BackendClient:
             params["post_type"] = post_type
         if status is not None:
             params["status"] = status
+        if q is not None and q.strip():
+            params["q"] = q.strip()
+        if category is not None and category.strip():
+            params["category"] = category.strip()
         url = self._url("/items")
         response = self._client.get(
             url, params=params, timeout=DEFAULT_TIMEOUT_SECONDS

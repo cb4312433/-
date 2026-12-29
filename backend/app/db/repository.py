@@ -759,12 +759,15 @@ class Repository:
         post_type: str | None = None,
         status: str | None = None,
         dataset_tag: str | None = "live",
+        q: str | None = None,
+        category: str | None = None,
         limit: int = 50,
     ) -> list[dict]:
-        """Public listing with optional post-type/status/dataset filters.
+        """Public listing with optional post-type/status/dataset/search filters.
 
         The default is ``dataset_tag='live'`` so eval rows never leak into the
-        demo UI; ``None`` explicitly lists every dataset.
+        demo UI; ``None`` explicitly lists every dataset.  ``q`` only searches
+        public fields (never ``secret_clue`` or ``contact_info_enc``).
         """
         if post_type is not None and post_type not in ("lost", "found"):
             raise ValueError(f"unsupported post_type: {post_type!r}")
@@ -786,6 +789,22 @@ class Repository:
         if dataset_tag is not None:
             clauses.append("dataset_tag = %s")
             params.append(str(dataset_tag))
+        category_clean = category.strip() if isinstance(category, str) else ""
+        if category_clean:
+            clauses.append("structured_attrs ->> 'category' = %s")
+            params.append(category_clean)
+        terms = [t for t in (q.strip().split() if isinstance(q, str) else []) if t][:8]
+        for term in terms:
+            escaped = (
+                term.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            )
+            clauses.append(
+                "concat_ws(' ', raw_text, search_summary, structured_attrs::text, "
+                "verification_question) ILIKE %s ESCAPE '\\'"
+            )
+            params.append(f"%{escaped}%")
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         params.append(limit_value)
 

@@ -339,7 +339,30 @@ def test_items_omits_unset_filters():
         assert dict(request.url.params) == {"limit": "50"}
         return httpx.Response(200, json=[])
 
-    assert _client(handler).items() == []
+    assert _client(handler).items(q="   ", category=" ") == []
+
+
+def test_items_forwards_search_and_category_filters():
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/items"
+        assert dict(request.url.params) == {
+            "post_type": "found",
+            "status": "open",
+            "q": "蓝色 图书馆",
+            "category": "生活用品",
+            "limit": "50",
+        }
+        return httpx.Response(200, json=[])
+
+    assert (
+        _client(handler).items(
+            post_type="found",
+            status="open",
+            q=" 蓝色 图书馆 ",
+            category=" 生活用品 ",
+        )
+        == []
+    )
 
 
 def test_thread_reads_state_and_maps_404():

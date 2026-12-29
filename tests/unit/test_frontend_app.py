@@ -345,3 +345,135 @@ def test_category_guidance_displays_rules_without_network(monkeypatch):
     assert app.exception == []
     assert any("电子数码填写建议" in info.value for info in app.info)
     assert network == []
+
+
+def test_lobby_search_and_category_filter_calls_backend(monkeypatch):
+    item_calls: list[dict[str, Any]] = []
+    network: list[httpx.Request] = []
+
+    def deny_send(self, request, *args, **kwargs):  # noqa: ANN001
+        network.append(request)
+        raise AssertionError(f"unexpected real network call: {request.url}")
+
+    class FakeBackendClient:
+        def __init__(self, base_url: str) -> None:
+            self.base_url = base_url
+
+        def close(self) -> None:
+            pass
+
+        def items(
+            self,
+            post_type: str | None = None,
+            status: str | None = None,
+            limit: int = 50,
+            *,
+            q: str | None = None,
+            category: str | None = None,
+        ) -> list[dict[str, Any]]:
+            item_calls.append(
+                {
+                    "post_type": post_type,
+                    "status": status,
+                    "q": q,
+                    "category": category,
+                }
+            )
+            if q == "耳机" and category == "电子数码":
+                return [
+                    {
+                        "id": "found-earbuds",
+                        "post_type": "found",
+                        "status": "open",
+                        "raw_text": "图书馆三楼捡到黑色索尼耳机",
+                        "structured_attrs": {"category": "电子数码", "color": "黑色"},
+                        "has_secret_clue": True,
+                    }
+                ]
+            if q is None and category is None:
+                return [
+                    {
+                        "id": "found-earbuds",
+                        "post_type": "found",
+                        "status": "open",
+                        "raw_text": "图书馆三楼捡到黑色索尼耳机",
+                        "structured_attrs": {"category": "电子数码", "color": "黑色"},
+                        "has_secret_clue": True,
+                    },
+                    {
+                        "id": "found-cup",
+                        "post_type": "found",
+                        "status": "open",
+                        "raw_text": "食堂门口捡到蓝色保温杯",
+                        "structured_attrs": {"category": "生活用品", "color": "蓝色"},
+                        "has_secret_clue": False,
+                    },
+                ]
+            return []
+
+    monkeypatch.setattr(frontend_client, "BackendClient", FakeBackendClient)
+    monkeypatch.setattr(httpx.Client, "send", deny_send)
+
+    app = _run_app(monkeypatch)
+    assert item_calls == []
+
+    # Simulate user switching to the lobby tab; subsequent interactions must
+    # keep active_tab pinned on "🔎 招领大厅" instead of snapping back to tab 0.
+    app.session_state["active_tab"] = "🔎 招领大厅"
+    app.run()
+    assert app.session_state["active_tab"] == "🔎 招领大厅"
+
+    # Full browsing still works with a single click when search is empty.
+    next(
+        btn for btn in app.button if btn.key == "lobby_load_button"
+    ).click().run()
+    assert app.session_state["active_tab"] == "🔎 招领大厅"
+    assert item_calls[-1] == {
+        "post_type": "found",
+        "status": "open",
+        "q": None,
+        "category": None,
+    }
+    assert any("食堂门口捡到蓝色保温杯" in md.value for md in app.markdown)
+
+    search_box = next(
+        ti for ti in app.text_input if ti.key == "lobby_search_query"
+    )
+    search_box.input("耳机").run()
+    assert app.session_state["active_tab"] == "🔎 招领大厅"
+    assert item_calls[-1] == {
+        "post_type": "found",
+        "status": "open",
+        "q": "耳机",
+        "category": None,
+    }
+    assert any("没有找到符合" in info.value for info in app.info)
+
+    cat_box = next(
+        sb for sb in app.selectbox if sb.key == "lobby_search_category"
+    )
+    cat_box.select("电子数码").run()
+    assert app.exception == []
+    assert app.session_state["active_tab"] == "🔎 招领大厅"
+    assert item_calls[-1] == {
+        "post_type": "found",
+        "status": "open",
+        "q": "耳机",
+        "category": "电子数码",
+    }
+    assert any("图书馆三楼捡到黑色索尼耳机" in md.value for md in app.markdown)
+
+    # One-click reset returns to full browsable list without leaving the tab.
+    next(
+        btn for btn in app.button if btn.key == "lobby_reset_button"
+    ).click().run()
+    assert app.exception == []
+    assert app.session_state["active_tab"] == "🔎 招领大厅"
+    assert item_calls[-1] == {
+        "post_type": "found",
+        "status": "open",
+        "q": None,
+        "category": None,
+    }
+    assert any("食堂门口捡到蓝色保温杯" in md.value for md in app.markdown)
+    assert network == []

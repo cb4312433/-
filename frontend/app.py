@@ -694,30 +694,95 @@ def _render_post_outcome(backend_url: str) -> None:
 # ---------------------------------------------------------------------------
 
 
+_ALL_CATEGORIES_LABEL = "全部品类"
+
+
+def _reset_lobby_filters() -> None:
+    st.session_state["lobby_search_query"] = ""
+    st.session_state["lobby_search_category"] = _ALL_CATEGORIES_LABEL
+
+
 def _render_lobby_tab(backend_url: str, demo_user_id: str, demo_mode: bool) -> None:
     st.subheader("招领大厅")
     st.caption(
-        "列出所有 open 状态的招领（found）帖；认领时需要回答核验暗语，"
-        "DEMO_MODE 下可勾选手动通过。"
+        "列出所有 open 状态的招领（found）帖，可直接翻阅，也可按关键词和品类搜索；"
+        "认领时需要回答核验暗语，DEMO_MODE 下可勾选手动通过。"
     )
-    if st.button("加载 / 刷新招领列表", key="lobby_load_button"):
+    col_q, col_cat, col_btn = st.columns([3, 1.5, 1.4], vertical_alignment="bottom")
+    category_options = [_ALL_CATEGORIES_LABEL] + list(_load_category_rules().keys())
+    with col_q:
+        query_text = st.text_input(
+            "关键词搜索（可选，留空即看全部）",
+            placeholder="输入物品名、颜色、品牌、地点等（空格分隔多词，如：蓝色 图书馆）",
+            key="lobby_search_query",
+        ).strip()
+    with col_cat:
+        selected_category = st.selectbox(
+            "按品类筛选",
+            options=category_options,
+            key="lobby_search_category",
+        )
+    with col_btn:
+        clicked = st.button("加载 / 刷新招领列表", key="lobby_load_button")
+
+    category_filter = (
+        None if selected_category == _ALL_CATEGORIES_LABEL else selected_category
+    )
+    has_filter = bool(query_text) or category_filter is not None
+    if has_filter:
+        st.button(
+            "清空筛选 · 查看全部",
+            key="lobby_reset_button",
+            on_click=_reset_lobby_filters,
+        )
+
+    current_filter = (query_text or None, category_filter)
+    already_loaded = st.session_state.get("lobby_items") is not None
+    filter_changed = (
+        st.session_state.get("lobby_filter") != current_filter
+        and (already_loaded or has_filter)
+    )
+
+    if clicked or filter_changed:
+        st.session_state["lobby_filter"] = current_filter
         try:
             client = _get_client(backend_url)
             st.session_state["lobby_items"] = client.items(
-                post_type="found", status="open"
+                post_type="found",
+                status="open",
+                q=query_text or None,
+                category=category_filter,
             )
         except Exception as exc:  # noqa: BLE001
             _show_request_error(exc, backend_url)
 
     items = st.session_state.get("lobby_items")
     if items is None:
-        st.info("点击“加载 / 刷新招领列表”读取公开数据（首屏不自动请求后端）。")
-        return
-    if not isinstance(items, list) or not items:
-        st.info("当前没有 open 状态的招领帖。")
+        st.info(
+            "点击“加载 / 刷新招领列表”翻阅全部公开招领帖，或直接在上方输入关键词搜索（首屏不自动请求后端）。"
+        )
         return
 
-    st.caption(f"共 {len(items)} 条 open 招领帖")
+    active_filters: list[str] = []
+    if query_text:
+        active_filters.append(f"关键词「{query_text}」")
+    if category_filter:
+        active_filters.append(f"品类「{category_filter}」")
+
+    if not isinstance(items, list) or not items:
+        if active_filters:
+            st.info(
+                f"没有找到符合 {' · '.join(active_filters)} 的 open 招领帖，"
+                "可以缩短关键词或切换“全部品类”重试。"
+            )
+        else:
+            st.info("当前没有 open 状态的招领帖。")
+        return
+
+    summary = f"共 {len(items)} 条 open 招领帖"
+    if active_filters:
+        summary = f"筛选：{' · '.join(active_filters)} ｜ {summary}"
+    st.caption(summary)
     for item in items:
         if isinstance(item, dict):
             _render_lobby_card(item, backend_url, demo_user_id, demo_mode)
@@ -1131,7 +1196,11 @@ def main() -> None:
     # session_state question, and the lobby tab reads the restored claim_ctx.
     if _query_param_text("thread_id"):
         _restore_thread_from_query(_get_client(backend_url), backend_url)
-    tabs = st.tabs(["📝 发帖匹配", "🔎 招领大厅", "📊 评测看板"])
+    tabs = st.tabs(
+        ["📝 发帖匹配", "🔎 招领大厅", "📊 评测看板"],
+        key="active_tab",
+        on_change="rerun",
+    )
     with tabs[0]:
         _render_post_tab(backend_url)
     with tabs[1]:

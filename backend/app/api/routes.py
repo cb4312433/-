@@ -662,6 +662,8 @@ async def list_items(
     request: Request,
     post_type: PostType | None = None,
     status: ItemStatus | None = None,
+    q: str | None = Query(default=None, max_length=200),
+    category: str | None = Query(default=None, max_length=64),
     limit: int = Query(default=50, ge=1, le=200),
 ) -> list[dict[str, Any]]:
     """Public item listing; ``secret_clue``/``contact_info`` never selected."""
@@ -669,6 +671,8 @@ async def list_items(
     return await gateway.repo.list_public_items(
         post_type=post_type.value if post_type is not None else None,
         status=status.value if status is not None else None,
+        q=q.strip() or None if q is not None else None,
+        category=category.strip() or None if category is not None else None,
         limit=limit,
     )
 

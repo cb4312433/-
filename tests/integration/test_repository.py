@@ -1282,6 +1282,48 @@ async def test_list_public_items_filters_and_limit(repository: Repository):
     assert await repository.list_public_items(limit=0) == []
 
 
+async def test_list_public_items_search_and_category_never_match_secrets(
+    repository: Repository,
+):
+    cup = await _persist(
+        repository,
+        raw_text="图书馆三楼捡到蓝色保温杯",
+        attrs={"category": "生活用品", "color": "蓝色", "location_norm": "图书馆-3楼"},
+        contact_info="secret_contact_9988",
+        secret_clue="杯底刻字XYZ777",
+    )
+    earbuds = await _persist(
+        repository,
+        raw_text="教学楼捡到黑色 Sony 耳机 100%_正品",
+        attrs={"category": "电子数码", "brand": "Sony", "color": "黑色"},
+        contact_info="c-sony",
+    )
+
+    by_multi_kw = await repository.list_public_items(
+        post_type="found", status="open", q="蓝色 图书馆"
+    )
+    assert [row["id"] for row in by_multi_kw] == [cup["item_id"]]
+
+    by_case_insensitive = await repository.list_public_items(
+        post_type="found", status="open", q="sony"
+    )
+    assert [row["id"] for row in by_case_insensitive] == [earbuds["item_id"]]
+
+    by_category = await repository.list_public_items(
+        post_type="found", status="open", category="电子数码"
+    )
+    assert [row["id"] for row in by_category] == [earbuds["item_id"]]
+
+    by_literal_percent = await repository.list_public_items(
+        post_type="found", status="open", q="100%_"
+    )
+    assert [row["id"] for row in by_literal_percent] == [earbuds["item_id"]]
+
+    # Security boundary: search must never match secret_clue or contact_info.
+    assert await repository.list_public_items(q="XYZ777") == []
+    assert await repository.list_public_items(q="secret_contact_9988") == []
+
+
 async def test_reembed_all_recomputes_every_row(
     repository: Repository, database: Database, embedder: HashingEmbedding
 ):
