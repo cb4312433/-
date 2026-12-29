@@ -29,6 +29,11 @@ try:  # Langfuse is optional at runtime (tracing must never block boot).
 except Exception:  # pragma: no cover - depends on installed extras
     Langfuse = None  # type: ignore[assignment,misc]
 
+try:  # LangGraph HITL pause signal; control flow, not a span error.
+    from langgraph.errors import GraphBubbleUp as _GraphBubbleUp
+except Exception:  # pragma: no cover
+    _GraphBubbleUp = None  # type: ignore[assignment,misc]
+
 logger = logging.getLogger(__name__)
 
 _SENSITIVE_KEYS = {
@@ -93,6 +98,14 @@ def safe_payload(value: Any, *, max_string: int = _MAX_STRING) -> Any:
         return None
 
 
+def _is_graph_interrupt(exc_type: Any, exc: Any) -> bool:
+    if exc_type is None:
+        return False
+    if _GraphBubbleUp is not None and isinstance(exc, _GraphBubbleUp):
+        return True
+    return exc_type.__name__ in {"GraphInterrupt", "GraphBubbleUp"}
+
+
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -139,17 +152,27 @@ class _SpanContext:
 
     async def __aexit__(self, exc_type, exc, traceback) -> bool:
         latency_ms = round((time.perf_counter() - self._started_at) * 1000, 3)
-        raw_error = f"{exc_type.__name__}: {exc}" if exc_type is not None else None
+        interrupted = _is_graph_interrupt(exc_type, exc)
+        is_error = exc_type is not None and not interrupted
+        raw_error = f"{exc_type.__name__}: {exc}" if is_error else None
         error = _redact_text(raw_error) if raw_error is not None else None
+        output = (
+            self._output
+            if self._output is not None or not interrupted
+            else {"interrupted": True}
+        )
 
         if self._langfuse_span is not None:
             try:
-                if exc_type is not None:
+                if is_error:
                     self._langfuse_span.update(
                         level="ERROR",
                         status_message=_redact_text(str(exc)),
                     )
-                self._langfuse_cm.__exit__(exc_type, exc, traceback)
+                elif interrupted and self._output is None:
+                    self._langfuse_span.update(output=output)
+                exit_args = (exc_type, exc, traceback) if is_error else (None, None, None)
+                self._langfuse_cm.__exit__(*exit_args)
             except Exception as export_error:  # pragma: no cover - SDK issue
                 logger.warning("Langfuse span export failed: %s", export_error)
 
@@ -158,7 +181,7 @@ class _SpanContext:
                 "type": "span",
                 "name": self._name,
                 "metadata": self._metadata,
-                "output": self._output,
+                "output": output,
                 "latency_ms": latency_ms,
                 "error": error,
             }

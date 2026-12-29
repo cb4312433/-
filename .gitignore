@@ -6,6 +6,7 @@ __pycache__/
 .env.local
 
 # local env / runtime artifacts
+.idea/
 .venv/
 .tmp/
 .localpg/

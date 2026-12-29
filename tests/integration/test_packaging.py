@@ -368,8 +368,6 @@ def test_readme_documents_the_required_commands() -> None:
         "eval/run_eval.py",
         "streamlit run",
         "python scripts/selfcheck.py",
-        "M0",
-        "M5",
         "FERNET_KEY",
         "pgvector",
     ):

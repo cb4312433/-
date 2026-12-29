@@ -733,28 +733,54 @@ def _score_extraction(
     }
 
 
+_LLM_CONCURRENCY = 5
+
+
+def _sample_evenly(
+    items: Sequence[Mapping[str, Any]], limit: int | None
+) -> list[Mapping[str, Any]]:
+    if limit is None or limit >= len(items):
+        return list(items)
+    if limit <= 0:
+        return []
+    total = len(items)
+    return [items[idx * total // limit] for idx in range(limit)]
+
+
 async def _evaluate_extraction(
     items: Sequence[Mapping[str, Any]],
     extractor: Any,
     *,
     text_llm: Any,
 ) -> dict[str, Any]:
-    golds: list[Mapping[str, Any]] = []
-    rule_predictions: list[Mapping[str, Any]] = []
-    llm_predictions: list[Mapping[str, Any]] = []
-    llm_methods: Counter[str] = Counter()
+    golds: list[Mapping[str, Any]] = [
+        dict(item.get("structured_attrs") or {}) for item in items
+    ]
+    rule_predictions: list[Mapping[str, Any]] = [
+        dict(rule_extract(str(item.get("raw_text") or "")).get("attributes") or {})
+        for item in items
+    ]
 
-    for item in items:
-        raw_text = str(item.get("raw_text") or "")
-        gold = dict(item.get("structured_attrs") or {})
-        golds.append(gold)
+    if text_llm is None:
+        results = [
+            await extractor.extract(raw_text=str(item.get("raw_text") or ""))
+            for item in items
+        ]
+    else:
+        sem = asyncio.Semaphore(_LLM_CONCURRENCY)
 
-        rule_payload = rule_extract(raw_text)
-        rule_predictions.append(dict(rule_payload.get("attributes") or {}))
+        async def _extract_one(raw_text: str):
+            async with sem:
+                return await extractor.extract(raw_text=raw_text)
 
-        result = await extractor.extract(raw_text=raw_text)
-        llm_predictions.append(result.attributes.model_dump())
-        llm_methods[str(result.method)] += 1
+        results = list(
+            await asyncio.gather(
+                *(_extract_one(str(item.get("raw_text") or "")) for item in items)
+            )
+        )
+
+    llm_predictions = [result.attributes.model_dump() for result in results]
+    llm_methods: Counter[str] = Counter(str(result.method) for result in results)
 
     llm_mode = "mock/rule fallback" if text_llm is None else "llm"
     most_common_method = llm_methods.most_common(1)[0][0] if llm_methods else "rule"
@@ -818,29 +844,33 @@ async def _evaluate_judge_alignment(
     best_group: str,
     text_llm: Any,
 ) -> dict[str, Any]:
-    pairs: list[tuple[float, float]] = []
     evaluated_results = query_results.get(best_group, {})
+    sem = asyncio.Semaphore(_LLM_CONCURRENCY)
 
-    for entry in alignment:
+    async def _score_entry(entry: Mapping[str, Any]) -> tuple[float, float] | None:
         query_id = str(entry.get("query_id") or "")
         query_row = queries_by_id.get(query_id)
         # Only judge entries whose query was actually part of this run (limit).
         if query_row is None or query_id not in evaluated_results:
-            continue
+            return None
         ranked = list(evaluated_results.get(query_id) or [])
         expected = [str(item_id) for item_id in query_row.get("expected_item_ids") or []]
 
         predicted: float | None = None
         if text_llm is not None and ranked:
-            predicted = await _llm_judge_score(
-                text_llm,
-                query=str(query_row.get("query") or ""),
-                top_item=items_by_id.get(ranked[0]),
-            )
+            async with sem:
+                predicted = await _llm_judge_score(
+                    text_llm,
+                    query=str(query_row.get("query") or ""),
+                    top_item=items_by_id.get(ranked[0]),
+                )
         if predicted is None:
             predicted = _rank_relevance(ranked, expected)
 
-        pairs.append((float(entry.get("human_score")), float(predicted)))
+        return (float(entry.get("human_score")), float(predicted))
+
+    scored = await asyncio.gather(*(_score_entry(entry) for entry in alignment))
+    pairs = [pair for pair in scored if pair is not None]
 
     rho = spearman(pairs) if pairs else 0.0
     return {
@@ -988,6 +1018,12 @@ def _render_markdown(report: Mapping[str, Any], trace: Mapping[str, Any]) -> str
         f"- 数据集：{meta['dataset_size']} 个物品 / "
         f"{meta['query_count']} 条 Query"
     )
+    if meta.get("embedder") or meta.get("text_llm") or meta.get("reranker"):
+        lines.append(
+            f"- 模型配置：embedder=`{meta.get('embedder', 'unknown')}` / "
+            f"reranker=`{meta.get('reranker', 'none')}` / "
+            f"text_llm=`{meta.get('text_llm', 'none')}`"
+        )
     types = meta.get("query_types") or {}
     types_text = " / ".join(f"{key} {value}" for key, value in types.items())
     if types_text:
@@ -1074,6 +1110,15 @@ def _render_markdown(report: Mapping[str, Any], trace: Mapping[str, Any]) -> str
     lines.append("## 抽取质量（rule vs llm）")
     lines.append("")
     lines.append(f"- llm_mode：`{extraction.get('llm_mode')}`")
+    extraction_n = (extraction.get("rule") or {}).get("n")
+    if extraction_n is not None:
+        dataset_size = meta.get("dataset_size")
+        if dataset_size and extraction_n < dataset_size:
+            lines.append(
+                f"- 抽样规模：{extraction_n} / {dataset_size} 条物品（按索引均匀分层抽样，覆盖全部品类；rule 与 llm 在同一子集上对比）"
+            )
+        else:
+            lines.append(f"- 样本数 n：{extraction_n}")
     lines.append("")
     lines.append("| 方法 | completeness | overall |")
     lines.append("|---|---|---|")
@@ -1154,6 +1199,7 @@ async def run_eval(
     out_path: str | Path = "eval/report.json",
     db_url: str | None = None,
     limit: int | None = None,
+    extraction_limit: int | None = None,
     groups: Sequence[str] = ("A", "B", "C", "D"),
     settings: Settings | None = None,
 ) -> dict:
@@ -1245,8 +1291,9 @@ async def run_eval(
             top_errors=top_errors,
         )
 
+        extraction_items = _sample_evenly(items, extraction_limit)
         extraction = await _evaluate_extraction(
-            items, extractor, text_llm=text_llm
+            extraction_items, extractor, text_llm=text_llm
         )
 
         best_group = next(
@@ -1263,6 +1310,15 @@ async def run_eval(
             text_llm=text_llm,
         )
 
+        embedder_label = type(embedder).__name__
+        embedder_model = getattr(embedder, "model_name", None) or getattr(
+            embedder, "model", None
+        )
+        if embedder_model:
+            embedder_label = f"{embedder_label}({embedder_model})"
+        reranker_label = type(reranker).__name__ if reranker is not None else "none"
+        text_llm_label = getattr(text_llm, "model", None) or "none"
+
         query_types = dict(Counter(str(query.get("query_type")) for query in evaluated_queries))
         report: dict[str, Any] = {
             "meta": {
@@ -1272,6 +1328,10 @@ async def run_eval(
                 "dataset_size": len(items),
                 "query_count": len(evaluated_queries),
                 "query_types": query_types,
+                "embedder": embedder_label,
+                "reranker": reranker_label,
+                "text_llm": text_llm_label,
+                "extraction_sample_size": len(extraction_items),
                 "group_defs": {
                     group: _GROUP_DEFS[group] for group in requested_groups
                 },
@@ -1324,6 +1384,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--limit", type=int, default=None, help="only run N queries")
     parser.add_argument(
+        "--extraction-limit",
+        type=int,
+        default=None,
+        help="evenly sample N items for rule vs llm extraction comparison",
+    )
+    parser.add_argument(
         "--db-url",
         default=None,
         help=(
@@ -1346,6 +1412,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             out_path=args.out,
             db_url=args.db_url,
             limit=args.limit,
+            extraction_limit=args.extraction_limit,
             groups=groups,
         )
     )

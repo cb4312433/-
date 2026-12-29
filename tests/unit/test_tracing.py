@@ -263,3 +263,25 @@ def test_build_tracer_never_raises_when_langfuse_init_fails(tmp_path, monkeypatc
     tracer = build_tracer(settings)
 
     assert isinstance(tracer, Tracer)
+
+
+async def test_graph_interrupt_is_not_recorded_as_span_error(tmp_path):
+    from langgraph.errors import GraphInterrupt
+
+    fake = _FakeLangfuse()
+    log_path = tmp_path / "traces.jsonl"
+    tracer = Tracer(
+        trace_log_path=str(log_path),
+        trace_id="trace-interrupt",
+        langfuse_client=fake,
+    )
+
+    with pytest.raises(GraphInterrupt):
+        async with tracer.span("ask_clarification", metadata={"node": "ask_clarification"}):
+            raise GraphInterrupt(())
+
+    record = _records(log_path)[0]
+    assert record["name"] == "ask_clarification"
+    assert record["error"] is None
+    assert record["output"] == {"interrupted": True}
+    assert not any(update.get("level") == "ERROR" for update in fake.spans[0].updates)
